@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>My Products - GraminStock</title>
+    {% load static %}
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; }
+        body { max-width: 480px; margin: 0 auto; padding: 20px; }
+        h1 { font-size: 22px; margin-bottom: 4px; }
+        .subtitle { color: #6b7280; font-size: 14px; margin-bottom: 20px; }
+        .add-link {
+            display: block;
+            text-align: center;
+            background: #2e7d32;
+            color: #fff;
+            text-decoration: none;
+            font-weight: 700;
+            padding: 12px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        .message {
+            font-size: 13px;
+            padding: 10px 12px;
+            border-radius: 8px;
+            margin-bottom: 12px;
+        }
+        .message.success { background: #e8f5e9; color: #1b5e20; }
+        .message.error { background: #fdecea; color: #c62828; }
+
+        .product-row {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            border: 1px solid #eeeeee;
+            border-radius: 12px;
+            padding: 12px;
+            margin-bottom: 10px;
+        }
+        .product-row img {
+            width: 56px;
+            height: 56px;
+            border-radius: 8px;
+            object-fit: cover;
+            background: #f4f7f4;
+            flex-shrink: 0;
+        }
+        .product-info { flex: 1; min-width: 0; }
+        .product-info h3 { font-size: 15px; }
+        .product-info p { font-size: 13px; color: #6b7280; margin-bottom: 8px; }
+
+        .stock-tag {
+            font-size: 12px;
+            font-weight: 700;
+            padding: 4px 8px;
+            border-radius: 20px;
+            white-space: nowrap;
+            display: inline-block;
+            margin-bottom: 8px;
+        }
+        .stock-tag.in { background: #e8f5e9; color: #1b5e20; }
+        .stock-tag.out { background: #fdecea; color: #c62828; }
+        .stock-tag.low { background: #fff8e1; color: #f9a825; }
+
+        .row-actions { display: flex; gap: 8px; }
+        .row-actions a, .row-actions button {
+            font-size: 12px;
+            font-weight: 700;
+            padding: 6px 12px;
+            border-radius: 8px;
+            border: none;
+            text-decoration: none;
+            cursor: pointer;
+        }
+        .edit-btn { background: #eef2ff; color: #3730a3; }
+        .delete-btn { background: #fdecea; color: #c62828; }
+        .delete-form { display: inline; margin: 0; }
+
+        .empty { color: #9ca3af; text-align: center; margin-top: 40px; }
+
+        /* In-page delete confirmation modal */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.45);
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            padding: 20px;
+        }
+        .modal-overlay.open { display: flex; }
+        .modal-box {
+            background: #fff;
+            border-radius: 14px;
+            padding: 22px;
+            width: 100%;
+            max-width: 340px;
+            text-align: center;
+        }
+        .modal-box h3 { font-size: 16px; margin-bottom: 8px; }
+        .modal-box p { font-size: 13px; color: #6b7280; margin-bottom: 20px; }
+        .modal-actions { display: flex; gap: 10px; }
+        .modal-actions button {
+            flex: 1;
+            padding: 11px;
+            border-radius: 10px;
+            border: none;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+        }
+        .modal-cancel { background: #f3f4f6; color: #374151; }
+        .modal-confirm { background: #c62828; color: #fff; }
+    </style>
+</head>
+<body>
+    <h1>My Products</h1>
+    <p class="subtitle">{{ shopkeeper.shop_name }}</p>
+
+    {% if messages %}
+        {% for message in messages %}
+            <p class="message {{ message.tags }}">{{ message }}</p>
+        {% endfor %}
+    {% endif %}
+
+    <a href="{% url 'add_product' %}" class="add-link">+ Add Product</a>
+
+    {% if products %}
+        {% for product in products %}
+        <div class="product-row">
+            {% if product.photo %}
+                <img src="{{ product.photo.url }}" alt="{{ product.name }}">
+            {% else %}
+                <img src="" alt="">
+            {% endif %}
+            <div class="product-info">
+                <h3>{{ product.name }}{% if product.brand %} · {{ product.brand }}{% endif %}</h3>
+                <p>{{ product.get_category_display }} · ₹{{ product.price }}</p>
+
+                {% if not product.in_stock %}
+                    <span class="stock-tag out">Out of stock</span>
+                {% elif product.is_low_stock %}
+                    <span class="stock-tag low">Low: {{ product.stock }} left</span>
+                {% else %}
+                    <span class="stock-tag in">{{ product.stock }} in stock</span>
+                {% endif %}
+
+                <div class="row-actions">
+                    <a href="{% url 'edit_product' product.pk %}" class="edit-btn">Edit</a>
+                    <form id="delete-form-{{ product.pk }}" class="delete-form" method="POST" action="{% url 'delete_product' product.pk %}">
+                        {% csrf_token %}
+                        <button type="button" class="delete-btn"
+                                onclick="openDeleteModal('{{ product.pk }}', '{{ product.name|escapejs }}')">
+                            Delete
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+        <p class="empty">No products added yet.</p>
+    {% endif %}
+
+    <!-- Shared in-page delete confirmation modal -->
+    <div class="modal-overlay" id="deleteModal">
+        <div class="modal-box">
+            <h3 id="deleteModalTitle">Delete this product?</h3>
+            <p>This cannot be undone.</p>
+            <div class="modal-actions">
+                <button type="button" class="modal-cancel" onclick="closeDeleteModal()">Cancel</button>
+                <button type="button" class="modal-confirm" id="deleteModalConfirm">Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let pendingDeletePk = null;
+
+        function openDeleteModal(pk, name) {
+            pendingDeletePk = pk;
+            document.getElementById('deleteModalTitle').textContent = 'Delete ' + name + '?';
+            document.getElementById('deleteModal').classList.add('open');
+        }
+
+        function closeDeleteModal() {
+            pendingDeletePk = null;
+            document.getElementById('deleteModal').classList.remove('open');
+        }
+
+        document.getElementById('deleteModalConfirm').addEventListener('click', function () {
+            if (pendingDeletePk) {
+                document.getElementById('delete-form-' + pendingDeletePk).submit();
+            }
+        });
+
+        // Close modal if the dark overlay itself is tapped (not the box)
+        document.getElementById('deleteModal').addEventListener('click', function (e) {
+            if (e.target === this) closeDeleteModal();
+        });
+    </script>
+</body>
+</html>

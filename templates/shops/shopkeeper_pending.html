@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Under Review - GraminStock</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/login.css' %}">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        .pending-icon {
+            width: 90px;
+            height: 90px;
+            background-color: #fff8e1;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 32px auto 20px;
+            font-size: 40px;
+        }
+    </style>
+</head>
+<body>
+    <div class="auth-container">
+        <img src="{% static 'images/Graminstocklogo.png' %}" alt="GraminStock" class="logo">
+
+        <div class="pending-icon">⏳</div>
+
+        <h1>Your shop registration is under review</h1>
+        <p>This usually takes up to 2 days. We'll notify you once your shop, <strong>{{ shopkeeper.shop_name }}</strong>, is approved.</p>
+
+        <p style="margin-top: 24px;"><a href="{% url 'shopkeeper_logout' %}">Logout</a></p>
+    </div>
+</body>
+</html>

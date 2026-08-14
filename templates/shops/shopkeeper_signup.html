@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en" xmlns="http://www.w3.org/1999/html">
+<head>
+    <meta charset="UTF-8">
+    <title>Shopkeeper Signup - GraminStock</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/login.css' %}">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+    .delivery-toggle {
+    display: flex;
+    gap: 10px;
+    margin-top: 6px;
+}
+.delivery-toggle label {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 0;
+    border: 2px solid #c8e6c9;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #2e7d32;
+    cursor: pointer;
+}
+.delivery-toggle input {
+    display: none;
+}
+.delivery-toggle label.selected {
+    background: #2e7d32;
+    border-color: #2e7d32;
+    color: #ffffff;
+}
+    </style>
+</head>
+<body>
+    <div class="auth-container">
+        <img src="{% static 'images/Graminstocklogo.png' %}" alt="GraminStock" class="logo">
+
+        <h1>Register your shop</h1>
+
+        {% if messages %}
+            {% for message in messages %}
+                <p class="message {{ message.tags }}">{{ message }}</p>
+            {% endfor %}
+        {% endif %}
+
+        <form method="POST" action="{% url 'shopkeeper_signup' %}" autocomplete="off" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            <h2>Owner details</h2>
+
+            <label for="owner_name">Owner Name</label>
+            <input type="text" id="owner_name" name="owner_name" placeholder="Enter your full name" minlength="3" required autocomplete="off">
+
+            <label for="mobile_number">Mobile Number</label>
+            <input type="tel" id="mobile_number" name="mobile_number" placeholder="Enter your mobile number"
+                   pattern="[6-9][0-9]{9}" maxlength="10" title="Enter a valid 10-digit mobile number" required autocomplete="off">
+
+            <label for="email">Email</label>
+            <input type="email" id="email" name="email" placeholder="Enter your email address" required autocomplete="off">
+
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" placeholder="Enter your password"
+                   minlength="6" title="At least 6 characters, including a letter and a number" required autocomplete="new-password">
+
+            <label for="confirm_password">Confirm Password</label>
+            <input type="password" id="confirm_password" name="confirm_password" placeholder="Confirm your password" required autocomplete="new-password">
+
+            <h2>Shop address</h2>
+
+            <label for="shop_name">Shop Name</label>
+            <input type="text" id="shop_name" name="shop_name" placeholder="Enter your shop name" minlength="2" required>
+
+            <label for="house_number">House/Shop Number</label>
+            <input type="text" id="house_number" name="house_number" placeholder="e.g. 12-3-45" required>
+
+            <label for="street">Street</label>
+            <input type="text" id="street" name="street" placeholder="Enter street name" required>
+
+            <label for="village">Village</label>
+            <input type="text" id="village" name="village" placeholder="Enter village name" required>
+
+            <label for="mandal">Mandal</label>
+            <input type="text" id="mandal" name="mandal" placeholder="Enter mandal" required>
+
+            <label for="district">District</label>
+            <input type="text" id="district" name="district" placeholder="Enter district" required>
+
+            <label for="state">State</label>
+            <input type="text" id="state" name="state" placeholder="Enter state" required>
+
+            <label for="pincode">Pincode</label>
+            <input type="text" id="pincode" name="pincode" placeholder="6-digit pincode" pattern="[0-9]{6}" maxlength="6" title="Enter a valid 6-digit pincode" required>
+
+            <h2>Shop details</h2>
+
+            <label for="shop_photo">Shop Photo</label>
+            <input type="file" id="shop_photo" name="shop_photo" accept="image/*">
+
+            <label for="shop_logo">Shop Logo</label>
+            <input type="file" id="shop_logo" name="shop_logo" accept="image/*">
+
+            <label for="opening_time">Opening Time</label>
+            <select id="opening_time" name="opening_time" required>
+                <option value="">Select hour</option>
+                <option value="00:00">12 AM</option>
+                <option value="01:00">1 AM</option>
+                <option value="02:00">2 AM</option>
+                <option value="03:00">3 AM</option>
+                <option value="04:00">4 AM</option>
+                <option value="05:00">5 AM</option>
+                <option value="06:00">6 AM</option>
+                <option value="07:00">7 AM</option>
+                <option value="08:00">8 AM</option>
+                <option value="09:00" selected>9 AM</option>
+                <option value="10:00">10 AM</option>
+                <option value="11:00">11 AM</option>
+                <option value="12:00">12 PM</option>
+                <option value="13:00">1 PM</option>
+                <option value="14:00">2 PM</option>
+                <option value="15:00">3 PM</option>
+                <option value="16:00">4 PM</option>
+                <option value="17:00">5 PM</option>
+                <option value="18:00">6 PM</option>
+                <option value="19:00">7 PM</option>
+                <option value="20:00">8 PM</option>
+                <option value="21:00">9 PM</option>
+                <option value="22:00">10 PM</option>
+                <option value="23:00">11 PM</option>
+            </select>
+
+            <label for="closing_time">Closing Time</label>
+            <select id="closing_time" name="closing_time" required>
+                <option value="">Select hour</option>
+                <option value="00:00">12 AM</option>
+                <option value="01:00">1 AM</option>
+                <option value="02:00">2 AM</option>
+                <option value="03:00">3 AM</option>
+                <option value="04:00">4 AM</option>
+                <option value="05:00">5 AM</option>
+                <option value="06:00">6 AM</option>
+                <option value="07:00">7 AM</option>
+                <option value="08:00">8 AM</option>
+                <option value="09:00">9 AM</option>
+                <option value="10:00">10 AM</option>
+                <option value="11:00">11 AM</option>
+                <option value="12:00">12 PM</option>
+                <option value="13:00">1 PM</option>
+                <option value="14:00">2 PM</option>
+                <option value="15:00">3 PM</option>
+                <option value="16:00">4 PM</option>
+                <option value="17:00">5 PM</option>
+                <option value="18:00">6 PM</option>
+                <option value="19:00">7 PM</option>
+                <option value="20:00">8 PM</option>
+                <option value="21:00" selected>9 PM</option>
+                <option value="22:00">10 PM</option>
+                <option value="23:00">11 PM</option>
+            </select>
+
+            <label>Delivery Available?</label>
+            <div class="delivery-toggle">
+                <label id="delivery_yes_label"><input type="radio" name="delivery_available" value="yes" required> Yes</label>
+                <label id="delivery_no_label"><input type="radio" name="delivery_available" value="no" required> No</label>
+            </div>
+
+            <div id="delivery_radius_wrap" style="display:none;">
+                <label for="delivery_radius_km">Delivery Radius (km)</label>
+                <input type="number" id="delivery_radius_km" name="delivery_radius_km" placeholder="e.g. 5" min="0.5" step="0.5">
+            </div>
+
+            <button type="submit">Create Shop Account</button>
+        </form>
+
+        <p>Already have a shop account? <a href="{% url 'shopkeeper_login' %}">Login</a></p>
+    </div>
+
+    <script>
+        const yesRadio = document.querySelector('input[name="delivery_available"][value="yes"]');
+        const noRadio = document.querySelector('input[name="delivery_available"][value="no"]');
+        const yesLabel = document.getElementById('delivery_yes_label');
+        const noLabel = document.getElementById('delivery_no_label');
+        const radiusWrap = document.getElementById('delivery_radius_wrap');
+        const radiusInput = document.getElementById('delivery_radius_km');
+
+        function updateDeliveryUI() {
+            yesLabel.classList.toggle('selected', yesRadio.checked);
+            noLabel.classList.toggle('selected', noRadio.checked);
+
+            if (yesRadio.checked) {
+                radiusWrap.style.display = 'block';
+                radiusInput.setAttribute('required', 'required');
+            } else {
+                radiusWrap.style.display = 'none';
+                radiusInput.removeAttribute('required');
+                radiusInput.value = '';
+            }
+        }
+
+        yesRadio.addEventListener('change', updateDeliveryUI);
+        noRadio.addEventListener('change', updateDeliveryUI);
+    </script>
+</body>
+</html>

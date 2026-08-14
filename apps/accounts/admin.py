@@ -1,0 +1,22 @@
+from django.contrib import admin
+from django.utils.html import format_html
+from apps.accounts.models import Customer, Address
+
+class CustomerAdmin(admin.ModelAdmin):
+    list_display = ['name', 'mobile_number', 'email', 'address', 'view_on_map','location_updated_at', 'created_at']
+
+    def view_on_map(self, obj):
+        if obj.latitude and obj.longitude:
+            url = f"https://www.google.com/maps?q={obj.latitude},{obj.longitude}"
+            return format_html('<a href="{}" target="_blank">📍 View</a>', url)
+        return "Not captured"
+    view_on_map.short_description = "Location"
+
+admin.site.register(Customer, CustomerAdmin)
+
+
+class AddressAdmin(admin.ModelAdmin):
+    list_display = ['customer', 'label', 'full_address', 'is_selected', 'created_at']
+    list_filter = ['label', 'is_selected']
+
+admin.site.register(Address, AddressAdmin)

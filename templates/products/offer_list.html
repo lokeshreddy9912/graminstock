@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>My Offers - GraminStock</title>
+    {% load static %}
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; }
+        body { max-width: 480px; margin: 0 auto; padding: 20px; }
+        h1 { font-size: 22px; margin-bottom: 4px; }
+        .subtitle { color: #6b7280; font-size: 14px; margin-bottom: 20px; }
+        .add-link {
+            display: block;
+            text-align: center;
+            background: #2e7d32;
+            color: #fff;
+            text-decoration: none;
+            font-weight: 700;
+            padding: 12px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        .message {
+            font-size: 13px;
+            padding: 10px 12px;
+            border-radius: 8px;
+            margin-bottom: 12px;
+        }
+        .message.success { background: #e8f5e9; color: #1b5e20; }
+        .message.error { background: #fdecea; color: #c62828; }
+
+        .offer-row {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            border: 1px solid #eeeeee;
+            border-radius: 12px;
+            padding: 12px;
+            margin-bottom: 10px;
+        }
+        .discount-badge {
+            width: 56px;
+            height: 56px;
+            border-radius: 12px;
+            background: #f5f0fb;
+            color: #7b3fbf;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+        .discount-badge .pct { font-size: 15px; line-height: 1; }
+        .discount-badge .off { font-size: 9px; margin-top: 2px; }
+
+        .offer-info { flex: 1; min-width: 0; }
+        .offer-info h3 { font-size: 15px; }
+        .offer-info p { font-size: 13px; color: #6b7280; margin-top: 2px; margin-bottom: 8px; }
+
+        .status-tag {
+            font-size: 12px;
+            font-weight: 700;
+            padding: 4px 8px;
+            border-radius: 20px;
+            white-space: nowrap;
+            display: inline-block;
+            margin-bottom: 8px;
+        }
+        .status-tag.live { background: #e8f5e9; color: #1b5e20; }
+        .status-tag.expired { background: #f3f4f6; color: #6b7280; }
+        .status-tag.paused { background: #fff8e1; color: #f9a825; }
+        .status-tag.upcoming { background: #eef2ff; color: #3730a3; }
+
+        .row-actions { display: flex; gap: 8px; }
+        .row-actions button {
+            font-size: 12px;
+            font-weight: 700;
+            padding: 6px 12px;
+            border-radius: 8px;
+            border: none;
+            text-decoration: none;
+            cursor: pointer;
+        }
+        .toggle-btn { background: #eef2ff; color: #3730a3; }
+        .delete-btn { background: #fdecea; color: #c62828; }
+        .row-form { display: inline; margin: 0; }
+
+        .empty { color: #9ca3af; text-align: center; margin-top: 40px; }
+
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.45);
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            padding: 20px;
+        }
+        .modal-overlay.open { display: flex; }
+        .modal-box {
+            background: #fff;
+            border-radius: 14px;
+            padding: 22px;
+            width: 100%;
+            max-width: 340px;
+            text-align: center;
+        }
+        .modal-box h3 { font-size: 16px; margin-bottom: 8px; }
+        .modal-box p { font-size: 13px; color: #6b7280; margin-bottom: 20px; }
+        .modal-actions { display: flex; gap: 10px; }
+        .modal-actions button {
+            flex: 1;
+            padding: 11px;
+            border-radius: 10px;
+            border: none;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+        }
+        .modal-cancel { background: #f3f4f6; color: #374151; }
+        .modal-confirm { background: #c62828; color: #fff; }
+    </style>
+</head>
+<body>
+    <h1>My Offers</h1>
+    <p class="subtitle">{{ shopkeeper.shop_name }}</p>
+
+    {% if messages %}
+        {% for message in messages %}
+            <p class="message {{ message.tags }}">{{ message }}</p>
+        {% endfor %}
+    {% endif %}
+
+    <a href="{% url 'add_offer' %}" class="add-link">+ Create Offer</a>
+
+    {% if offers %}
+        {% for offer in offers %}
+        <div class="offer-row">
+            <div class="discount-badge">
+                <span class="pct">{{ offer.discount_percent }}%</span>
+                <span class="off">OFF</span>
+            </div>
+            <div class="offer-info">
+                <h3>{{ offer.title }}</h3>
+                <p>
+                    {% if offer.product %}On {{ offer.product.name }}{% else %}Whole shop{% endif %}
+                    · {{ offer.start_date|date:"d M" }} – {{ offer.end_date|date:"d M Y" }}
+                </p>
+
+                {% if offer.is_expired %}
+                    <span class="status-tag expired">Expired</span>
+                {% elif not offer.is_active %}
+                    <span class="status-tag paused">Paused</span>
+                {% elif offer.is_live %}
+                    <span class="status-tag live">Live</span>
+                {% else %}
+                    <span class="status-tag upcoming">Upcoming</span>
+                {% endif %}
+
+                <div class="row-actions">
+                    {% if not offer.is_expired %}
+                    <form class="row-form" method="POST" action="{% url 'toggle_offer' offer.pk %}">
+                        {% csrf_token %}
+                        <button type="submit" class="toggle-btn">
+                            {% if offer.is_active %}Pause{% else %}Resume{% endif %}
+                        </button>
+                    </form>
+                    {% endif %}
+                    <form id="delete-form-{{ offer.pk }}" class="row-form" method="POST" action="{% url 'delete_offer' offer.pk %}">
+                        {% csrf_token %}
+                        <button type="button" class="delete-btn"
+                                onclick="openDeleteModal('{{ offer.pk }}', '{{ offer.title|escapejs }}')">
+                            Delete
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+        <p class="empty">No offers created yet.</p>
+    {% endif %}
+
+    <div class="modal-overlay" id="deleteModal">
+        <div class="modal-box">
+            <h3 id="deleteModalTitle">Delete this offer?</h3>
+            <p>This cannot be undone.</p>
+            <div class="modal-actions">
+                <button type="button" class="modal-cancel" onclick="closeDeleteModal()">Cancel</button>
+                <button type="button" class="modal-confirm" id="deleteModalConfirm">Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let pendingDeletePk = null;
+
+        function openDeleteModal(pk, title) {
+            pendingDeletePk = pk;
+            document.getElementById('deleteModalTitle').textContent = 'Delete ' + title + '?';
+            document.getElementById('deleteModal').classList.add('open');
+        }
+
+        function closeDeleteModal() {
+            pendingDeletePk = null;
+            document.getElementById('deleteModal').classList.remove('open');
+        }
+
+        document.getElementById('deleteModalConfirm').addEventListener('click', function () {
+            if (pendingDeletePk) {
+                document.getElementById('delete-form-' + pendingDeletePk).submit();
+            }
+        });
+
+        document.getElementById('deleteModal').addEventListener('click', function (e) {
+            if (e.target === this) closeDeleteModal();
+        });
+    </script>
+</body>
+</html>

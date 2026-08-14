@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Home - GraminStock</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    {% load static %}
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; }
+        body { max-width: 480px; margin: 0 auto; padding-bottom: 76px; background: #fff; color: #1f2937; }
+
+        /* Top bar */
+        .topbar {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 16px; border-bottom: 1px solid #f1f1f1;
+        }
+        .location { display: flex; align-items: center; gap: 10px; }
+        .location svg { flex-shrink: 0; color: #2e7d32; }
+        .location .label { font-size: 12px; color: #6b7280; }
+        .location .place { font-size: 15px; font-weight: 700; }
+        .bell-wrap { position: relative; color: #1f2937; }
+
+        /* Search */
+        .search-wrap { padding: 14px 16px 0; }
+        .search-box {
+            display: flex; align-items: center; gap: 10px;
+            border: 1px solid #e5e7eb; border-radius: 12px; padding: 11px 14px;
+        }
+        .search-box input {
+            border: none; outline: none; flex: 1; font-size: 14px; color: #1f2937; background: transparent;
+        }
+        .search-box input::placeholder { color: #9ca3af; }
+        .search-box button { background: none; border: none; display: flex; }
+
+        /* Section headers */
+        .section { padding: 22px 16px 0; }
+        .section-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 14px; }
+        .section-head h2 { font-size: 18px; font-weight: 700; }
+        .section-head a.clear-link { font-size: 13px; color: #2e7d32; font-weight: 600; text-decoration: none; }
+
+        /* Category grid — small, uniform, image-only cards */
+         .cat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.cat-card {
+    display: block;
+    border-radius: 12px;
+    overflow: hidden;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    text-decoration: none;
+    border: 2px solid transparent;
+}
+.cat-card.active { border-color: #2e7d32; }
+.cat-card img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+        /* Products */
+        .product-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 4px; }
+        .product-card { border: 1px solid #eee; border-radius: 14px; padding: 10px; position: relative; }
+        .stock-pill {
+            display: inline-block; font-size: 10px; font-weight: 700; padding: 4px 9px;
+            border-radius: 20px; margin-bottom: 8px;
+        }
+        .stock-pill.in { background: #e8f5e9; color: #1b5e20; }
+        .stock-pill.low { background: #fff8e1; color: #f9a825; }
+        .stock-pill.out { background: #fdecea; color: #c62828; }
+        .product-card img {
+            width: 100%; height: 96px; object-fit: cover; border-radius: 8px;
+            background: #f4f7f4; margin-bottom: 8px;
+        }
+        .product-card .no-photo {
+            width: 100%; height: 96px; border-radius: 8px; background: #f4f7f4;
+            display: flex; align-items: center; justify-content: center; color: #c7ccd1;
+            font-size: 11px; margin-bottom: 8px;
+        }
+        .product-card h3 { font-size: 14px; margin-bottom: 2px; }
+        .product-card .spec { font-size: 12px; color: #9ca3af; margin-bottom: 6px; }
+        .product-card .price { font-size: 15px; font-weight: 700; }
+        .notify-btn {
+            margin-top: 6px; display: inline-block; font-size: 11px; font-weight: 700;
+            color: #c62828; background: #fdecea; border: none; border-radius: 8px; padding: 6px 10px;
+        }
+
+        .empty { color: #9ca3af; text-align: center; margin-top: 30px; font-size: 14px; }
+
+        /* Bottom nav */
+        .bottom-nav {
+            position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+            width: 100%; max-width: 480px; background: #fff; border-top: 1px solid #f1f1f1;
+            display: flex; justify-content: space-around; padding: 10px 0 12px;
+        }
+        .nav-item {
+            display: flex; flex-direction: column; align-items: center; gap: 4px;
+            font-size: 11px; color: #9ca3af; text-decoration: none; background: none; border: none;
+        }
+        .nav-item.active { color: #2e7d32; font-weight: 700; }
+        .nav-item.disabled { color: #d1d5db; }
+    </style>
+</head>
+<body>
+
+<form style="display:none;">{% csrf_token %}</form>
+
+<!-- Top bar -->
+<div class="topbar">
+    <a class="location" href="{% url 'manage_addresses' %}" style="text-decoration:none; color:inherit;">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+        <div>
+            <div class="label">Deliver to</div>
+            <div class="place">{{ customer.address|default:"Set your location"|truncatechars:28 }}</div>
+        </div>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="2" style="margin-left:2px;"><path d="m9 18 6-6-6-6"/></svg>
+    </a>
+    <div class="bell-wrap">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+    </div>
+</div>
+
+<!-- Search -->
+<div class="search-wrap">
+    <form method="get" action="{% url 'home' %}">
+        <div class="search-box">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input type="text" name="q" value="{{ search_query }}" placeholder="Search for products, categories...">
+            {% if selected_category %}<input type="hidden" name="category" value="{{ selected_category }}">{% endif %}
+            <button type="submit">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6b7280" stroke-width="2"><path d="m21 21-4.3-4.3"/><circle cx="11" cy="11" r="8"/></svg>
+            </button>
+        </div>
+    </form>
+</div>
+
+<!-- Categories (single block, all 5 in one row) -->
+<div class="section" id="categories">
+    <div class="section-head">
+        <h2>Shop by Categories</h2>
+        {% if selected_category or search_query %}
+        <a href="{% url 'home' %}" class="clear-link">Clear</a>
+        {% endif %}
+    </div>
+    <div class="cat-grid">
+        {% for card in category_cards %}
+        <a href="{% url 'category_products' card.value %}" class="cat-card {% if card.active %}active{% endif %}" title="{{ card.label }} ({{ card.count }})">
+            {% if card.value == 'groceries' %}
+                <img src="{% static 'images/groceries.png' %}" alt="{{ card.label }}">
+            {% elif card.value == 'tools' %}
+                <img src="{% static 'images/tools.png' %}" alt="{{ card.label }}">
+            {% elif card.value == 'pumps_pipes' %}
+                <img src="{% static 'images/pumps&pies.png' %}" alt="{{ card.label }}">
+            {% elif card.value == 'plants_seeds' %}
+                <img src="{% static 'images/agriculture.png' %}" alt="{{ card.label }}">
+            {% elif card.value == 'medicine' %}
+                <img src="{% static 'images/medicine.png' %}" alt="{{ card.label }}">
+            {% endif %}
+        </a>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- Products -->
+<div class="section">
+    <div class="section-head">
+        <h2>{% if search_query %}Results for "{{ search_query }}"{% elif selected_category_label %}{{ selected_category_label }}{% else %}Popular Products{% endif %}</h2>
+    </div>
+
+    {% if popular_products %}
+    <div class="product-grid">
+        {% for product in popular_products %}
+        <div class="product-card">
+            {% if not product.in_stock %}
+                <span class="stock-pill out">OUT OF STOCK</span>
+            {% elif product.is_low_stock %}
+                <span class="stock-pill low">{{ product.stock }} LEFT</span>
+            {% else %}
+                <span class="stock-pill in">IN STOCK</span>
+            {% endif %}
+            <a href="{% url 'product_detail' product.pk %}">
+                {% if product.photo %}
+                    <img src="{{ product.photo.url }}" alt="{{ product.name }}">
+                {% else %}
+                    <div class="no-photo">No photo</div>
+                {% endif %}
+            </a>
+            <a href="{% url 'product_detail' product.pk %}" style="text-decoration:none; color:inherit;">
+                <h3>{{ product.name }}</h3>
+                <p class="spec">{% if product.brand %}{{ product.brand }}{% else %}{{ product.shopkeeper.shop_name }}{% endif %}</p>
+                <div class="price">₹{{ product.price }}</div>
+            </a>
+            {% if not product.in_stock %}
+                <button class="notify-btn" type="button" title="Notifications aren't set up yet">Notify Me</button>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+        <p class="empty">No products found{% if search_query %} for "{{ search_query }}"{% endif %}.</p>
+    {% endif %}
+</div>
+
+<!-- Bottom nav -->
+<div class="bottom-nav">
+    <a href="{% url 'home' %}" class="nav-item active">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><path d="M9 22V12h6v10"/></svg>
+        Home
+    </a>
+    <a href="#categories" class="nav-item">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        Categories
+    </a>
+    <a href="{% url 'customer_offers' %}" class="nav-item">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 12V8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v4"/><path d="M4 12h16l-1.4 8.4a2 2 0 0 1-2 1.6H7.4a2 2 0 0 1-2-1.6Z"/></svg>
+        Offers
+    </a>
+    <span class="nav-item disabled" title="Coming soon">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+        Nearby
+    </span>
+    <span class="nav-item disabled" title="Coming soon">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"/></svg>
+        Cart
+    </span>
+    <a href="{% url 'logout' %}" class="nav-item">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        Profile
+    </a>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    {% if customer.address %}
+    // Customer already has a saved/selected address — don't silently overwrite it.
+    return;
+    {% endif %}
+    if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(function(position) {
+            const lat = position.coords.latitude;
+            const lng = position.coords.longitude;
+
+            fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}`)
+                .then(res => res.json())
+                .then(data => {
+                    const csrftoken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+                    const formData = new FormData();
+                    formData.append('latitude', lat);
+                    formData.append('longitude', lng);
+                    formData.append('address', data.display_name || '');
+
+                    fetch("{% url 'update_location' %}", {
+                        method: 'POST',
+                        headers: { 'X-CSRFToken': csrftoken },
+                        body: formData
+                    });
+                })
+                .catch(() => {});
+        }, function() {
+            // Silently ignore if denied — home page still shows normally
+        });
+    }
+});
+</script>
+</body>
+</html>

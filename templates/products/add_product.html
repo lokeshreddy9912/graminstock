@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Add Product - GraminStock</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/login.css' %}">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        textarea {
+            width: 100%;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            padding: 10px;
+            font-family: inherit;
+            font-size: 14px;
+            resize: vertical;
+            min-height: 70px;
+            margin-bottom: 14px;
+        }
+        .hint {
+            font-size: 12px;
+            color: #6b7280;
+            margin-top: -10px;
+            margin-bottom: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="auth-container">
+        <img src="{% static 'images/Graminstocklogo.png' %}" alt="GraminStock" class="logo">
+
+        <h1>Add a Product</h1>
+        <p>{{ shopkeeper.shop_name }}</p>
+
+        {% if messages %}
+            {% for message in messages %}
+                <p class="message {{ message.tags }}">{{ message }}</p>
+            {% endfor %}
+        {% endif %}
+
+        <form method="POST" action="{% url 'add_product' %}" enctype="multipart/form-data" autocomplete="off">
+            {% csrf_token %}
+
+            <label for="name">Product Name</label>
+            <input type="text" id="name" name="name" placeholder="e.g. Rice, Water Pump" minlength="2" required>
+
+            <label for="brand">Brand</label>
+            <input type="text" id="brand" name="brand" placeholder="e.g. Fortune, Havells (optional)">
+
+            <label for="category">Category</label>
+            <select id="category" name="category" required>
+                <option value="">Select category</option>
+                <option value="groceries">Groceries</option>
+                <option value="tools">Tools</option>
+                <option value="pumps_pipes">Pumps & Pipes</option>
+                <option value="plants_seeds">Plants & Seeds</option>
+                <option value="medicine">Medicine</option>
+            </select>
+
+            <label for="description">Description</label>
+            <textarea id="description" name="description" placeholder="Short details about the product (optional)"></textarea>
+
+            <label for="price">Price (₹)</label>
+            <input type="number" id="price" name="price" placeholder="e.g. 250" min="0.01" step="0.01" required>
+
+            <label for="stock">Stock Quantity</label>
+            <input type="number" id="stock" name="stock" placeholder="e.g. 20" min="0" step="1" required>
+
+            <label for="low_stock_threshold">Low Stock Alert</label>
+            <input type="number" id="low_stock_threshold" name="low_stock_threshold" placeholder="e.g. 5" min="0" step="1">
+            <p class="hint">You'll be flagged when stock falls to or below this number. Leave blank for default (5).</p>
+
+            <label for="photo">Product Photo</label>
+            <input type="file" id="photo" name="photo" accept="image/*">
+
+            <button type="submit">Add Product</button>
+        </form>
+
+        <p><a href="{% url 'product_list' %}">View my products</a></p>
+    </div>
+</body>
+</html>

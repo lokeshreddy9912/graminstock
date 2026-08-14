@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Create Account - GraminStock</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/login.css' %}">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+</head>
+<body>
+    <div class="auth-container">
+        <img src="{% static 'images/Graminstocklogo.png' %}" alt="GraminStock" class="logo">
+
+        <h1>Create your account</h1>
+
+        {% if messages %}
+            {% for message in messages %}
+                <p class="message {{ message.tags }}">{{ message }}</p>
+            {% endfor %}
+        {% endif %}
+
+       <form method="POST" action="{% url 'signup' %}" autocomplete="off">
+        {% csrf_token %}
+        <label for="name">Name</label>
+        <input type="text" id="name" name="name" placeholder="Enter your full name" minlength="2" required autocomplete="off">
+
+        <label for="mobile_number">Mobile Number</label>
+        <input type="tel" id="mobile_number" name="mobile_number" placeholder="Enter your mobile number"
+               pattern="[6-9][0-9]{9}" maxlength="10" title="Enter a valid 10-digit mobile number" required autocomplete="off">
+
+        <label for="email">Email</label>
+        <input type="email" id="email" name="email" placeholder="Enter your email address" required autocomplete="off">
+
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password" placeholder="Enter your password"
+               minlength="6" title="At least 6 characters, including a letter and a number" required autocomplete="new-password">
+
+    <label for="confirm_password">Confirm Password</label>
+    <input type="password" id="confirm_password" name="confirm_password" placeholder="Confirm your password" required autocomplete="new-password">
+
+            <input type="hidden" name="latitude" value="{{ request.session.latitude|default:'' }}">
+            <input type="hidden" name="longitude" value="{{ request.session.longitude|default:'' }}">
+            <input type="hidden" name="address" value="{{ request.session.address|default:'' }}">
+
+
+            <button type="submit">Create Account</button>
+        </form>
+
+        <p>Already have an account? <a href="{% url 'login' %}">Login</a></p>
+    </div>
+</body>
+</html>
