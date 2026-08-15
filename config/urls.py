@@ -57,6 +57,12 @@ urlpatterns = [
     path('products/<int:pk>/delete/', products_views.delete_product_view, name='delete_product'),
     path('product/<int:pk>/', accounts_views.product_detail_view, name='product_detail'),
 
+    # Cart
+    path('cart/', accounts_views.cart_view, name='cart'),
+    path('cart/add/<int:pk>/', accounts_views.add_to_cart_view, name='add_to_cart'),
+    path('cart/<int:pk>/update/', accounts_views.update_cart_item_view, name='update_cart_item'),
+    path('cart/<int:pk>/remove/', accounts_views.remove_cart_item_view, name='remove_cart_item'),
+
     # Offers
     path('offers/', products_views.offer_list_view, name='offer_list'),
     path('offers/add/', products_views.add_offer_view, name='add_offer'),
@@ -64,6 +70,8 @@ urlpatterns = [
     path('offers/<int:pk>/delete/', products_views.delete_offer_view, name='delete_offer'),
 
     path('category/<str:category>/', accounts_views.category_view, name='category_products'),
+    path('checkout/', accounts_views.checkout_view, name='checkout'),
+    path('checkout/success/', accounts_views.order_success_view, name='order_success'),
 
 ]
 

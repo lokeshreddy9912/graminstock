@@ -1,6 +1,6 @@
 from django.contrib import admin
 from django.utils.html import format_html
-from apps.accounts.models import Customer, Address
+from apps.accounts.models import Customer, Address, Order, OrderItem
 
 class CustomerAdmin(admin.ModelAdmin):
     list_display = ['name', 'mobile_number', 'email', 'address', 'view_on_map','location_updated_at', 'created_at']
@@ -20,3 +20,18 @@ class AddressAdmin(admin.ModelAdmin):
     list_filter = ['label', 'is_selected']
 
 admin.site.register(Address, AddressAdmin)
+
+
+class OrderItemInline(admin.TabularInline):
+    model = OrderItem
+    extra = 0
+    readonly_fields = ['product', 'product_name', 'unit_price', 'quantity']
+
+
+class OrderAdmin(admin.ModelAdmin):
+    list_display = ['id', 'customer', 'shopkeeper', 'payment_method', 'status', 'total_amount', 'created_at']
+    list_filter = ['status', 'payment_method']
+    readonly_fields = ['payment_method']
+    inlines = [OrderItemInline]
+
+admin.site.register(Order, OrderAdmin)

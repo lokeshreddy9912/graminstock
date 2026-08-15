@@ -23,7 +23,10 @@
         .offer-card {
             display: flex; gap: 12px; align-items: center;
             border: 1px solid #eee; border-radius: 14px; padding: 12px; margin-bottom: 12px;
+            text-decoration: none; color: inherit;
         }
+        a.offer-card:active { background: #f9fafb; }
+        .offer-info .product-name { font-size: 13px; font-weight: 600; color: #1f2937; margin-top: 4px; }
         .offer-img-wrap {
             position: relative; width: 64px; height: 64px; flex-shrink: 0;
         }
@@ -80,7 +83,7 @@
 <div class="section">
     {% if offers %}
         {% for offer in offers %}
-        <div class="offer-card">
+        {% if offer.product %}<a class="offer-card" href="{% url 'product_detail' offer.product.pk %}">{% else %}<div class="offer-card">{% endif %}
             <div class="offer-img-wrap">
                 <span class="discount-ribbon">{{ offer.discount_percent }}% OFF</span>
                 {% if offer.product and offer.product.photo %}
@@ -96,17 +99,18 @@
                 <p class="shop-name">{{ offer.shopkeeper.shop_name }}</p>
 
                 {% if offer.product %}
+                    <p class="product-name">{{ offer.product.name }}</p>
                     <div class="price-row">
                         <span class="new-price">₹{{ offer.discounted_price }}</span>
                         <span class="old-price">₹{{ offer.product.price }}</span>
                     </div>
-                    <p class="date-range">on {{ offer.product.name }} · {{ offer.start_date|date:"d M" }} – {{ offer.end_date|date:"d M Y" }}</p>
+                    <p class="date-range">{{ offer.start_date|date:"d M" }} – {{ offer.end_date|date:"d M Y" }}</p>
                 {% else %}
                     <span class="whole-shop-tag">Whole shop</span>
                     <p class="date-range">{{ offer.start_date|date:"d M" }} – {{ offer.end_date|date:"d M Y" }}</p>
                 {% endif %}
             </div>
-        </div>
+        {% if offer.product %}</a>{% else %}</div>{% endif %}
         {% endfor %}
     {% else %}
         <p class="empty">No active offers right now. Check back soon!</p>

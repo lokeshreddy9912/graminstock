@@ -21,10 +21,10 @@
         .topbar h1 { font-size: 18px; font-weight: 700; }
 
         .photo-wrap {
-            width: 100%; height: 260px; background: #f4f7f4;
-            display: flex; align-items: center; justify-content: center;
-            overflow: hidden;
-        }
+    width: 90px; max-width: 90px; aspect-ratio: 1 / 1; background: #f4f7f4;
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden; margin: 16px auto 0; border-radius: 14px;
+}
         .photo-wrap img { width: 100%; height: 100%; object-fit: cover; }
         .photo-wrap .no-photo { color: #c7ccd1; font-size: 14px; }
 
@@ -141,7 +141,10 @@
             Delivery available
         </div>
 
-        <button class="cart-btn" type="button" title="Cart isn't set up yet">Add to Cart</button>
+        <form method="POST" action="{% url 'add_to_cart' product.pk %}">
+            {% csrf_token %}
+            <button class="cart-btn" type="submit">Add to Cart</button>
+        </form>
 
         <a class="address-bar" href="{% url 'manage_addresses' %}">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0Z"/><circle cx="12" cy="10" r="3"/></svg>

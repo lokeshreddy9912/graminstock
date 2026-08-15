@@ -24,10 +24,26 @@
             margin-top: -10px;
             margin-bottom: 14px;
         }
+        .back-link {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: #f4f7f4;
+            color: #1f2937;
+            text-decoration: none;
+            margin-bottom: 16px;
+            margin-right: auto;
+        }
     </style>
 </head>
 <body>
     <div class="auth-container">
+        <a href="{% url 'product_list' %}" class="back-link" aria-label="Back">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg>
+        </a>
         <img src="{% static 'images/Graminstocklogo.png' %}" alt="GraminStock" class="logo">
 
         <h1>Add a Product</h1>
