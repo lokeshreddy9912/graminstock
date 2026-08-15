@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Order Placed - GraminStock</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    {% load static %}
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; }
+        body { max-width: 480px; margin: 0 auto; padding-bottom: 40px; background: #fff; color: #1f2937; }
+
+        .success-banner {
+            display: flex; flex-direction: column; align-items: center;
+            text-align: center; padding: 40px 24px 26px; background: #f3fbf3;
+            border-bottom: 8px solid #f7f8f7;
+        }
+        .success-icon {
+            width: 64px; height: 64px; border-radius: 50%; background: #e8f5e9;
+            display: flex; align-items: center; justify-content: center;
+            color: #2e7d32; margin-bottom: 16px;
+        }
+        .success-banner h1 { font-size: 20px; font-weight: 700; margin-bottom: 6px; }
+        .success-banner p { font-size: 13px; color: #6b7280; }
+
+        .section { padding: 16px; border-bottom: 8px solid #f7f8f7; }
+        .section-title {
+            font-size: 14px; font-weight: 700; color: #1b5e20; margin-bottom: 10px;
+        }
+
+        .order-card {
+            border: 1px solid #eee; border-radius: 14px; padding: 14px; margin-bottom: 12px;
+        }
+        .order-card:last-child { margin-bottom: 0; }
+        .order-card-head {
+            display: flex; align-items: center; justify-content: space-between;
+            margin-bottom: 10px;
+        }
+        .order-id { font-size: 13px; font-weight: 700; color: #1f2937; }
+        .status-pill {
+            font-size: 10.5px; font-weight: 700; padding: 4px 10px;
+            border-radius: 20px; background: #e8f5e9; color: #1b5e20; text-transform: capitalize;
+        }
+
+        .shop-header {
+            display: flex; align-items: center; gap: 8px;
+            font-size: 13px; font-weight: 700; color: #374151; margin-bottom: 8px;
+        }
+        .shop-header svg { flex-shrink: 0; color: #2e7d32; }
+
+        .order-item {
+            display: flex; justify-content: space-between; align-items: baseline;
+            font-size: 13px; color: #374151; padding: 5px 0;
+        }
+        .order-item .qty { color: #6b7280; margin-right: 6px; }
+
+        .order-total-row {
+            display: flex; justify-content: space-between; font-size: 13px; font-weight: 700;
+            margin-top: 8px; padding-top: 8px; border-top: 1px dashed #e5e7eb;
+        }
+
+        .address-card {
+            border: 1px solid #eee; border-radius: 14px; padding: 12px 14px;
+            font-size: 13px; color: #374151; line-height: 1.5;
+        }
+
+        .grand-total-row {
+            display: flex; justify-content: space-between; align-items: baseline;
+        }
+        .grand-total-row .label { font-size: 13px; color: #6b7280; }
+        .grand-total-row .amount { font-size: 20px; font-weight: 700; color: #1f2937; }
+
+        .actions { padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+        .btn {
+            display: block; width: 100%; text-align: center;
+            font-weight: 700; font-size: 15px; padding: 13px; border-radius: 10px;
+            text-decoration: none; border: none; cursor: pointer;
+        }
+        .btn-primary { background: #2e7d32; color: #fff; }
+        .btn-secondary { background: #f4f7f4; color: #1f2937; }
+    </style>
+</head>
+<body>
+
+<div class="success-banner">
+    <div class="success-icon">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg>
+    </div>
+    <h1>Order placed successfully!</h1>
+    <p>Pay in cash when your order arrives at your doorstep.</p>
+</div>
+
+<div class="section">
+    <div class="section-title">Order details</div>
+    {% for order in orders %}
+        <div class="order-card">
+            <div class="order-card-head">
+                <span class="order-id">Order #{{ order.pk }}</span>
+                <span class="status-pill">{{ order.get_status_display }}</span>
+            </div>
+            <div class="shop-header">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l1-5h16l1 5"/><path d="M3 9a2 2 0 0 0 4 0 2 2 0 0 0 4 0 2 2 0 0 0 4 0 2 2 0 0 0 4 0"/><path d="M4 9v9a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V9"/></svg>
+                {{ order.shopkeeper.shop_name }}
+            </div>
+            {% for item in order.items.all %}
+                <div class="order-item">
+                    <span><span class="qty">{{ item.quantity }}×</span>{{ item.product_name }}</span>
+                    <span>₹{{ item.line_total }}</span>
+                </div>
+            {% endfor %}
+            <div class="order-total-row">
+                <span>Order total</span>
+                <span>₹{{ order.total_amount }}</span>
+            </div>
+        </div>
+    {% endfor %}
+</div>
+
+<div class="section">
+    <div class="section-title">Delivering to</div>
+    <div class="address-card">{{ orders.0.delivery_address }}</div>
+</div>
+
+<div class="section">
+    <div class="grand-total-row">
+        <span class="label">Total paid on delivery</span>
+        <span class="amount">₹{{ grand_total }}</span>
+    </div>
+</div>
+
+<div class="actions">
+    <a href="{% url 'my_orders' %}" class="btn btn-primary">View My Orders</a>
+    <a href="{% url 'home' %}" class="btn btn-secondary">Continue Shopping</a>
+</div>
+
+</body>
+</html>

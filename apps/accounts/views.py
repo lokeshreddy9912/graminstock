@@ -750,3 +750,27 @@ def order_success_view(request):
         'grand_total': round(sum(float(o.total_amount) for o in orders), 2),
     }
     return render(request, 'accounts/order_success.html', context)
+
+
+def my_orders_view(request):
+    if not request.session.get('customer_id'):
+        return redirect('login')
+
+    try:
+        customer = Customer.objects.get(id=request.session['customer_id'])
+    except Customer.DoesNotExist:
+        request.session.flush()
+        return redirect('login')
+
+    orders = list(
+        Order.objects.filter(customer=customer)
+        .select_related('shopkeeper')
+        .prefetch_related('items')
+        .order_by('-created_at')
+    )
+
+    context = {
+        'customer': customer,
+        'orders': orders,
+    }
+    return render(request, 'accounts/my_orders.html', context)

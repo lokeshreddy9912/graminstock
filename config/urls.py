@@ -72,6 +72,7 @@ urlpatterns = [
     path('category/<str:category>/', accounts_views.category_view, name='category_products'),
     path('checkout/', accounts_views.checkout_view, name='checkout'),
     path('checkout/success/', accounts_views.order_success_view, name='order_success'),
+    path('my-orders/', accounts_views.my_orders_view, name='my_orders'),
 
 ]
 
