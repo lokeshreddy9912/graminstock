@@ -3,107 +3,413 @@
 <head>
     <meta charset="UTF-8">
     <title>GraminStock — Choose Your Role</title>
+
     {% load static %}
-    <link rel="stylesheet" href="{% static 'css/landing.css' %}">
+
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link rel="stylesheet" href="{% static 'css/landing.css' %}">
 </head>
+
 <body>
-    <div class="landing-container">
 
-        <header class="landing-header">
-            <h1>Choose Your Role</h1>
-            <p>Select one option to get started</p>
-        </header>
+<div class="landing-container">
 
-        <div class="role-options">
+    <!-- HEADER -->
+    <header class="landing-header">
+        <h1>Choose Your Role</h1>
+        <p>Select one option to get started</p>
+    </header>
 
-            <a href="{% url 'login' %}" class="role-card role-card--customer">
-                <span class="role-badge role-badge--customer" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M3 3h2l.4 2M7 13h10l3-8H5.4M7 13L5.4 5M7 13l-1.7 3.4A1 1 0 0 0 6.2 18H17M9 21a1 1 0 1 0 0-2 1 1 0 0 0 0 2Zm8 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-                    </svg>
-                </span>
 
-                <span class="role-illustration" aria-hidden="true">
-                    <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
-                        <circle cx="60" cy="60" r="56" fill="#eaf6ec"/>
-                        <path d="M34 96c2-16 10-24 20-24s18 8 20 24" fill="#2e7d32"/>
-                        <circle cx="50" cy="46" r="15" fill="#f4c9a0"/>
-                        <path d="M36 44c0-11 7-19 16-19s16 7 17 18c-3-4-8-3-11-6-2 3-6 4-9 3-4 4-9 3-13 4Z" fill="#1e1e1e"/>
-                        <path d="M35 46c-1 5 1 9 3 11" stroke="#1e1e1e" stroke-width="3" fill="none" stroke-linecap="round"/>
-                        <circle cx="45" cy="47" r="1.6" fill="#2b2b2b"/>
-                        <circle cx="55" cy="47" r="1.6" fill="#2b2b2b"/>
-                        <path d="M47 52c1.5 1.5 4 1.5 5.5 0" stroke="#a8663f" stroke-width="1.6" fill="none" stroke-linecap="round"/>
-                        <path d="M40 68c-2 2-3 5-3 8v14h10V70Z" fill="#f4c9a0"/>
-                        <rect x="34" y="82" width="26" height="24" rx="2" fill="#e0a24a"/>
-                        <path d="M39 82v-6a8 8 0 0 1 16 0v6" stroke="#c98a34" stroke-width="2.4" fill="none" stroke-linecap="round"/>
-                        <circle cx="42" cy="90" r="4.5" fill="#e05a3a"/>
-                        <path d="M50 87l4 3.5-4 3.5" stroke="#5a9e46" stroke-width="0" fill="#7bc142"/>
-                        <ellipse cx="51" cy="90" rx="4.5" ry="4" fill="#f2ad3d"/>
-                        <path d="M68 90h10v20a2 2 0 0 1-2 2H70a2 2 0 0 1-2-2Z" fill="#2b2b2b"/>
-                        <rect x="70" y="95" width="6" height="9" rx="1" fill="#8fd0f0"/>
-                        <circle cx="94" cy="90" r="16" fill="#2e7d32"/>
-                        <path d="M87 90a7 7 0 0 1 14 0M94 83v-1M87 90h14" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/>
-                        <circle cx="90" cy="97" r="1.6" fill="#fff"/>
-                        <circle cx="98" cy="97" r="1.6" fill="#fff"/>
-                    </svg>
-                </span>
+    <div class="role-options">
 
-                <p class="role-title role-title--customer">Customer</p>
-                <p class="role-subtitle">Browse shops, order products, and get delivery to your doorstep.</p>
+        <!-- ================= CUSTOMER ================= -->
 
-                <span class="role-cta role-cta--customer">
-                    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <circle cx="12" cy="8" r="4" stroke="currentColor" stroke-width="1.8"/>
-                        <path d="M4 20c0-4.4 3.6-8 8-8s8 3.6 8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-                    </svg>
-                    Continue as Customer
-                </span>
-            </a>
+        <a href="{% url 'login' %}"
+           class="role-card role-card--customer">
 
-            <a href="{% url 'shopkeeper_login' %}" class="role-card role-card--shop">
-                <span class="role-badge role-badge--shop" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M4 10v9a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-9M2 6l1.5-3h17L22 6M2 6l1 4a2.5 2.5 0 0 0 5 0V6M8 6v4a2.5 2.5 0 0 0 5 0V6m0 0v4a2.5 2.5 0 0 0 5 0V6m0 0 1 4a2.5 2.5 0 0 0 5 0l-1-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
-                    </svg>
-                </span>
+            <!-- Customer Badge -->
+            <span class="role-badge role-badge--customer">
+                <svg viewBox="0 0 24 24"
+                     fill="none"
+                     xmlns="http://www.w3.org/2000/svg">
 
-                <span class="role-illustration" aria-hidden="true">
-                    <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
-                        <circle cx="60" cy="60" r="56" fill="#e8f0fe"/>
-                        <rect x="34" y="60" width="52" height="34" rx="2" fill="#ffffff" stroke="#dbe6fb" stroke-width="1.5"/>
-                        <path d="M30 44h60l6 16a8 8 0 0 1-16 0 8 8 0 0 1-16 0 8 8 0 0 1-16 0 8 8 0 0 1-16 0 8 8 0 0 1-16 0Z" fill="#2e7d32"/>
-                        <path d="M38 44l4 16M52 44l2 16M68 44l-2 16M82 44l-4 16" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
-                        <rect x="41" y="68" width="14" height="14" rx="1.5" fill="#2563eb"/>
-                        <rect x="63" y="68" width="16" height="26" rx="1.5" fill="#1e40af"/>
-                        <rect x="67" y="72" width="8" height="6" fill="#bfd3fb"/>
-                        <circle cx="94" cy="90" r="16" fill="#2563eb"/>
-                        <path d="M88 96V85a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v11" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-                        <path d="M86 85l8-4 8 4" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-                    </svg>
-                </span>
+                    <path d="M3 3h2l.4 2M7 13h10l3-8H5.4M7 13L5.4 5M7 13l-1.7 3.4A1 1 0 0 0 6.2 18H17"
+                          stroke="currentColor"
+                          stroke-width="1.8"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"/>
 
-                <p class="role-title role-title--shop">Shop Owner</p>
-                <p class="role-subtitle">Manage your shop, list products, and grow your business.</p>
+                    <circle cx="9" cy="21" r="1.5"
+                            stroke="currentColor"
+                            stroke-width="1.8"/>
 
-                <span class="role-cta role-cta--shop">
-                    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M4 10v9a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-9M2 6l1.5-3h17L22 6M2 6l1 4a2.5 2.5 0 0 0 5 0V6M8 6v4a2.5 2.5 0 0 0 5 0V6m0 0v4a2.5 2.5 0 0 0 5 0V6m0 0 1 4a2.5 2.5 0 0 0 5 0l-1-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
-                    </svg>
-                    Continue as Shop Owner
-                </span>
-            </a>
+                    <circle cx="17" cy="21" r="1.5"
+                            stroke="currentColor"
+                            stroke-width="1.8"/>
+                </svg>
+            </span>
 
-        </div>
 
-        <p class="landing-trust">
-            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M12 3l7 3v6c0 5-3.4 8.4-7 9-3.6-.6-7-4-7-9V6l7-3Z" stroke="#2e7d32" stroke-width="1.6" stroke-linejoin="round"/>
-                <path d="M9 12l2 2 4-4.5" stroke="#2e7d32" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-            Your information is safe and secure with us.
-        </p>
+            <!-- SINGLE CUSTOMER -->
+            <div class="customer-image">
+
+                <svg viewBox="0 0 180 200"
+                     xmlns="http://www.w3.org/2000/svg">
+
+                    <!-- Head -->
+                    <circle cx="90"
+                            cy="55"
+                            r="35"
+                            fill="#f4c9a0"/>
+
+                    <!-- Hair -->
+                    <path d="M55 52
+                             C53 20 75 10 94 14
+                             C120 17 130 38 124 58
+                             C114 42 103 39 91 43
+                             C80 47 68 42 55 52Z"
+                          fill="#241c1a"/>
+
+                    <!-- Eyes -->
+                    <circle cx="78"
+                            cy="56"
+                            r="3"
+                            fill="#222"/>
+
+                    <circle cx="101"
+                            cy="56"
+                            r="3"
+                            fill="#222"/>
+
+                    <!-- Smile -->
+                    <path d="M82 70
+                             Q90 77 99 70"
+                          fill="none"
+                          stroke="#a8663f"
+                          stroke-width="3"
+                          stroke-linecap="round"/>
+
+                    <!-- Neck -->
+                    <rect x="78"
+                          y="84"
+                          width="24"
+                          height="20"
+                          rx="6"
+                          fill="#f4c9a0"/>
+
+                    <!-- Green Shirt -->
+                    <path d="M48 105
+                             Q90 88 132 105
+                             L145 190
+                             L35 190Z"
+                          fill="#238b45"/>
+
+                    <!-- Shirt center -->
+                    <path d="M90 105
+                             L90 190"
+                          stroke="#176c35"
+                          stroke-width="3"/>
+
+                    <!-- White T-Shirt -->
+                    <path d="M76 105
+                             L90 120
+                             L104 105
+                             L110 190
+                             L70 190Z"
+                          fill="#ffffff"/>
+
+                    <!-- Left arm -->
+                    <path d="M48 110
+                             Q30 125 35 160"
+                          fill="none"
+                          stroke="#238b45"
+                          stroke-width="18"
+                          stroke-linecap="round"/>
+
+                    <!-- Right arm -->
+                    <path d="M132 110
+                             Q150 130 145 160"
+                          fill="none"
+                          stroke="#238b45"
+                          stroke-width="18"
+                          stroke-linecap="round"/>
+
+                </svg>
+
+            </div>
+
+
+            <!-- Customer Title -->
+            <p class="role-title role-title--customer">
+                Customer
+            </p>
+
+
+            <!-- Customer Description -->
+            <p class="role-subtitle">
+                Browse shops, order products, and get delivery to your doorstep.
+            </p>
+
+
+            <!-- Customer Button -->
+            <span class="role-cta role-cta--customer">
+
+                <svg viewBox="0 0 24 24"
+                     fill="none"
+                     xmlns="http://www.w3.org/2000/svg">
+
+                    <circle cx="12"
+                            cy="8"
+                            r="4"
+                            stroke="currentColor"
+                            stroke-width="1.8"/>
+
+                    <path d="M4 20
+                             C4 15.6 7.6 12 12 12
+                             C16.4 12 20 15.6 20 20"
+                          stroke="currentColor"
+                          stroke-width="1.8"
+                          stroke-linecap="round"/>
+                </svg>
+
+                Continue as Customer
+
+                <span class="arrow">→</span>
+
+            </span>
+
+        </a>
+
+
+
+        <!-- ================= SHOP OWNER ================= -->
+
+        <a href="{% url 'shopkeeper_login' %}"
+           class="role-card role-card--shop">
+
+            <!-- Shop Badge -->
+            <span class="role-badge role-badge--shop">
+
+                <svg viewBox="0 0 24 24"
+                     fill="none"
+                     xmlns="http://www.w3.org/2000/svg">
+
+                    <path d="M4 10v9
+                             a1 1 0 0 0 1 1
+                             h14
+                             a1 1 0 0 0 1-1
+                             v-9"
+
+                          stroke="currentColor"
+                          stroke-width="1.7"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"/>
+
+                    <path d="M2 6
+                             l1.5-3
+                             h17
+                             L22 6"
+
+                          stroke="currentColor"
+                          stroke-width="1.7"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"/>
+
+                    <path d="M2 6
+                             l1 4
+                             a2.5 2.5 0 0 0 5 0
+                             V6
+
+                             M8 6
+                             v4
+                             a2.5 2.5 0 0 0 5 0
+                             V6
+
+                             M13 6
+                             v4
+                             a2.5 2.5 0 0 0 5 0
+                             V6"
+
+                          stroke="currentColor"
+                          stroke-width="1.7"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"/>
+
+                </svg>
+
+            </span>
+
+
+            <!-- SHOP SYMBOL ONLY -->
+            <div class="shop-image">
+
+                <svg viewBox="0 0 180 180"
+                     xmlns="http://www.w3.org/2000/svg">
+
+                    <!-- Building -->
+                    <rect x="35"
+                          y="70"
+                          width="110"
+                          height="80"
+                          rx="4"
+                          fill="#ffffff"
+                          stroke="#2563eb"
+                          stroke-width="4"/>
+
+
+                    <!-- Roof -->
+                    <path d="M25 70
+                             L35 40
+                             H145
+                             L155 70Z"
+                          fill="#2563eb"/>
+
+
+                    <!-- Shop Awning -->
+                    <path d="M25 70
+                             H155
+                             V82
+
+                             C155 92 145 98 135 92
+                             C125 98 115 98 105 92
+                             C95 98 85 98 75 92
+                             C65 98 55 98 45 92
+                             C35 98 25 92 25 82Z"
+
+                          fill="#ffffff"
+                          stroke="#2563eb"
+                          stroke-width="3"/>
+
+
+                    <!-- Door -->
+                    <rect x="72"
+                          y="105"
+                          width="36"
+                          height="45"
+                          rx="2"
+                          fill="#2563eb"/>
+
+
+                    <!-- Door Handle -->
+                    <circle cx="101"
+                            cy="128"
+                            r="3"
+                            fill="#ffffff"/>
+
+
+                    <!-- Left Window -->
+                    <rect x="45"
+                          y="105"
+                          width="18"
+                          height="20"
+                          rx="2"
+                          fill="#bfdbfe"/>
+
+
+                    <!-- Right Window -->
+                    <rect x="117"
+                          y="105"
+                          width="18"
+                          height="20"
+                          rx="2"
+                          fill="#bfdbfe"/>
+
+                </svg>
+
+            </div>
+
+
+            <!-- Shop Owner Title -->
+            <p class="role-title role-title--shop">
+                Shop Owner
+            </p>
+
+
+            <!-- Shop Owner Description -->
+            <p class="role-subtitle">
+                Manage your shop, list products, and grow your business.
+            </p>
+
+
+            <!-- Shop Owner Button -->
+            <span class="role-cta role-cta--shop">
+
+                <svg viewBox="0 0 24 24"
+                     fill="none"
+                     xmlns="http://www.w3.org/2000/svg">
+
+                    <path d="M4 10v9
+                             a1 1 0 0 0 1 1
+                             h14
+                             a1 1 0 0 0 1-1
+                             v-9"
+
+                          stroke="currentColor"
+                          stroke-width="1.7"
+                          stroke-linecap="round"/>
+
+                    <path d="M2 6
+                             l1.5-3
+                             h17
+                             L22 6"
+
+                          stroke="currentColor"
+                          stroke-width="1.7"
+                          stroke-linecap="round"/>
+
+                </svg>
+
+                Continue as Shop Owner
+
+                <span class="arrow">→</span>
+
+            </span>
+
+        </a>
 
     </div>
+
+
+    <!-- SECURITY MESSAGE -->
+    <p class="landing-trust">
+
+        <svg viewBox="0 0 24 24"
+             fill="none"
+             xmlns="http://www.w3.org/2000/svg">
+
+            <path d="M12 3
+                     L19 6
+                     V12
+                     C19 17
+                     15.6 20.4
+                     12 21
+                     C8.4 20.4
+                     5 17
+                     5 12
+                     V6Z"
+
+                  stroke="#16a34a"
+                  stroke-width="1.6"
+                  stroke-linejoin="round"/>
+
+            <path d="M9 12
+                     L11 14
+                     L15 9.5"
+
+                  stroke="#16a34a"
+                  stroke-width="1.6"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"/>
+
+        </svg>
+
+        Your information is safe and secure with us.
+
+    </p>
+
+</div>
+
 </body>
 </html>
