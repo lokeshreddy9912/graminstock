@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Order Details - GraminStock</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    {% load static %}
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; }
+        body { max-width: 480px; margin: 0 auto; padding-bottom: 30px; background: #fff; color: #1f2937; }
+
+        .topbar {
+            display: flex; align-items: center; gap: 12px;
+            padding: 16px; border-bottom: 1px solid #f1f1f1;
+        }
+        .back-btn {
+            display: flex; align-items: center; justify-content: center;
+            width: 34px; height: 34px; border-radius: 50%; background: #f4f7f4;
+            color: #1f2937; flex-shrink: 0; text-decoration: none;
+        }
+        .topbar h1 { font-size: 18px; font-weight: 700; }
+
+        .section { padding: 16px; border-bottom: 8px solid #f7f8f7; }
+        .section-title { font-size: 14px; font-weight: 700; color: #1b5e20; margin-bottom: 12px; }
+
+        .shop-header {
+            display: flex; align-items: center; gap: 8px;
+            font-size: 13px; font-weight: 700; color: #374151; margin-bottom: 14px;
+        }
+        .shop-header svg { flex-shrink: 0; color: #2e7d32; }
+        .shop-phone {
+            display: inline-flex; align-items: center; gap: 5px;
+            font-size: 12.5px; color: #2e7d32; font-weight: 700; text-decoration: none;
+            margin-bottom: 14px;
+        }
+
+        /* Status line */
+        .status-track {
+            position: relative; display: flex; justify-content: space-between;
+            margin-bottom: 6px;
+        }
+        .status-track::before {
+            content: ""; position: absolute; top: 6px; left: 12px; right: 12px;
+            height: 2px; background: #e5e7eb; z-index: 0;
+        }
+        .status-track .fill {
+            content: ""; position: absolute; top: 6px; left: 12px;
+            height: 2px; background: #2e7d32; z-index: 1;
+        }
+        .status-dot {
+            position: relative; z-index: 2; width: 14px; height: 14px; border-radius: 50%;
+            background: #e5e7eb; border: 2px solid #fff;
+        }
+        .status-dot.done { background: #2e7d32; }
+        .status-labels { display: flex; justify-content: space-between; }
+        .status-labels span { font-size: 10px; color: #9ca3af; width: 60px; text-align: center; }
+        .status-labels span.done { color: #2e7d32; font-weight: 700; }
+        .status-labels span:first-child { text-align: left; }
+        .status-labels span:last-child { text-align: right; }
+
+        .cancelled-pill {
+            display: inline-block; font-size: 12px; font-weight: 700; padding: 6px 12px;
+            border-radius: 20px; background: #fdecea; color: #c62828;
+        }
+
+        /* Product rows -> clickable to product detail */
+        .product-row {
+            display: flex; align-items: center; gap: 12px; padding: 10px 0;
+            border-bottom: 1px solid #f4f7f4; text-decoration: none; color: inherit;
+        }
+        .product-row:last-child { border-bottom: none; }
+        .product-row .item-photo {
+            width: 54px; height: 54px; border-radius: 10px; background: #f4f7f4;
+            display: flex; align-items: center; justify-content: center;
+            overflow: hidden; flex-shrink: 0;
+        }
+        .product-row .item-photo img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 10px; }
+        .product-row .item-photo .no-photo { color: #c7ccd1; font-size: 9px; }
+        .product-row .item-info { flex: 1; min-width: 0; }
+        .product-row .item-name {
+            font-size: 14px; font-weight: 700;
+            overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+        }
+        .product-row .item-meta { font-size: 12px; color: #6b7280; margin-top: 2px; }
+        .product-row .item-total { font-size: 14px; font-weight: 700; flex-shrink: 0; }
+        .product-row .chevron { color: #c7ccd1; flex-shrink: 0; }
+
+        .address-card {
+            border: 1px solid #eee; border-radius: 14px; padding: 12px 14px;
+            font-size: 13px; color: #374151; line-height: 1.5;
+        }
+
+        .grand-total-row {
+            display: flex; justify-content: space-between; align-items: baseline;
+        }
+        .grand-total-row .label { font-size: 13px; color: #6b7280; }
+        .grand-total-row .amount { font-size: 20px; font-weight: 700; color: #1f2937; }
+        .order-date { font-size: 12px; color: #9ca3af; margin-top: 4px; }
+
+        .message {
+            font-size: 13px; padding: 10px 12px; border-radius: 8px;
+            margin: 12px 16px 0;
+        }
+        .message.success { background: #e8f5e9; color: #1b5e20; }
+        .message.error { background: #fdecea; color: #c62828; }
+
+        .cancel-form { padding: 4px 16px 16px; }
+        .cancel-btn {
+            display: block; width: 100%; text-align: center;
+            background: #fdecea; color: #c62828; font-weight: 700; font-size: 14px;
+            padding: 12px; border-radius: 10px; border: none; cursor: pointer;
+            text-decoration: none;
+        }
+    </style>
+     <link rel="stylesheet" href="{% static 'css/responsive.css' %}">
+</head>
+<body>
+
+<div class="topbar">
+    <a href="{% url 'my_orders' %}" class="back-btn">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg>
+    </a>
+    <h1>Order Details</h1>
+</div>
+
+{% if messages %}
+    {% for message in messages %}
+        <p class="message {{ message.tags }}">{{ message }}</p>
+    {% endfor %}
+{% endif %}
+
+
+<div class="section">
+    <div class="shop-header">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l1-5h16l1 5"/><path d="M3 9a2 2 0 0 0 4 0 2 2 0 0 0 4 0 2 2 0 0 0 4 0 2 2 0 0 0 4 0"/><path d="M4 9v9a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V9"/></svg>
+        {{ order.shopkeeper.shop_name }}
+    </div>
+
+    {% if order.fulfillment_method == 'pickup' %}
+        <a href="tel:{{ order.shopkeeper.mobile_number }}" class="shop-phone">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.362 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.338 1.85.573 2.81.7A2 2 0 0 1 22 16.92Z"/></svg>
+            {{ order.shopkeeper.mobile_number }}
+        </a>
+    {% endif %}
+
+    {% if order.is_cancelled %}
+        <span class="cancelled-pill">Cancelled</span>
+    {% else %}
+        {% if order.fulfillment_method == 'pickup' %}
+            <div class="status-track">
+                <div class="fill" style="width: {% if order.status_step == 1 %}0{% elif order.status_step == 2 %}50{% else %}100{% endif %}%;"></div>
+                <div class="status-dot {% if order.status_step >= 1 %}done{% endif %}"></div>
+                <div class="status-dot {% if order.status_step >= 2 %}done{% endif %}"></div>
+                <div class="status-dot {% if order.status_step >= 3 %}done{% endif %}"></div>
+            </div>
+            <div class="status-labels">
+                <span class="{% if order.status_step >= 1 %}done{% endif %}">Placed</span>
+                <span class="{% if order.status_step >= 2 %}done{% endif %}">Packed</span>
+                <span class="{% if order.status_step >= 3 %}done{% endif %}">Picked Up</span>
+            </div>
+        {% else %}
+            <div class="status-track">
+                <div class="fill" style="width: {% if order.status_step == 1 %}0{% elif order.status_step == 2 %}33{% elif order.status_step == 3 %}66{% else %}100{% endif %}%;"></div>
+                <div class="status-dot {% if order.status_step >= 1 %}done{% endif %}"></div>
+                <div class="status-dot {% if order.status_step >= 2 %}done{% endif %}"></div>
+                <div class="status-dot {% if order.status_step >= 3 %}done{% endif %}"></div>
+                <div class="status-dot {% if order.status_step >= 4 %}done{% endif %}"></div>
+            </div>
+            <div class="status-labels">
+                <span class="{% if order.status_step >= 1 %}done{% endif %}">Placed</span>
+                <span class="{% if order.status_step >= 2 %}done{% endif %}">Confirmed</span>
+                <span class="{% if order.status_step >= 3 %}done{% endif %}">Delivery</span>
+                <span class="{% if order.status_step >= 4 %}done{% endif %}">Delivered</span>
+            </div>
+        {% endif %}
+    {% endif %}
+    <div class="order-date">Placed on {{ order.created_at|date:"d M Y, h:i A" }}</div>
+</div>
+
+<div class="section">
+    <div class="section-title">Items — tap to view product</div>
+    {% for item in order.items.all %}
+        <a href="{% url 'product_detail' item.product.pk %}" class="product-row">
+            <div class="item-photo">
+                {% if item.product.photo %}
+                    <img src="{{ item.product.photo.url }}" alt="{{ item.product_name }}">
+                {% else %}
+                    <span class="no-photo">No photo</span>
+                {% endif %}
+            </div>
+            <div class="item-info">
+                <div class="item-name">{{ item.product_name }}</div>
+                <div class="item-meta">{{ item.quantity }} × ₹{{ item.unit_price }}</div>
+            </div>
+            <div class="item-total">₹{{ item.line_total }}</div>
+            <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
+        </a>
+    {% endfor %}
+</div>
+
+<div class="section">
+    <div class="section-title">Delivering to</div>
+    <div class="address-card">{{ order.delivery_address }}</div>
+</div>
+
+<div class="section">
+    <div class="grand-total-row">
+        <span class="label">Total {% if order.payment_method == 'cod' %}(Cash on Delivery){% endif %}</span>
+        <span class="amount">₹{{ order.total_amount }}</span>
+    </div>
+</div>
+
+{% if order.status == 'placed' or order.status == 'confirmed' or order.status == 'packed' %}
+    <div class="cancel-form">
+        <a href="{% url 'cancel_order' order.pk %}" class="cancel-btn">Cancel Order</a>
+    </div>
+{% endif %}
+
+</body>
+</html>

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Delete Notification - GraminStock</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    {% load static %}
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; }
+        body { max-width: 480px; margin: 0 auto; background: #fff; color: #1f2937; }
+
+        .topbar {
+            display: flex; align-items: center; gap: 12px;
+            padding: 16px; border-bottom: 1px solid #f1f1f1;
+        }
+        .topbar a.back { color: #1f2937; display: flex; }
+        .topbar h1 { font-size: 17px; font-weight: 700; }
+
+        .content { padding: 32px 24px; text-align: center; }
+        .icon-wrap {
+            width: 64px; height: 64px; border-radius: 50%; background: #fdecea; color: #c62828;
+            display: flex; align-items: center; justify-content: center; margin: 0 auto 18px;
+        }
+        h2 { font-size: 17px; font-weight: 700; margin-bottom: 8px; }
+        .notif-preview {
+            font-size: 13px; color: #6b7280; background: #f9fafb; border-radius: 10px;
+            padding: 12px 14px; margin: 14px 0 24px; text-align: left; line-height: 1.4;
+        }
+        .notif-preview .notif-title { font-size: 13px; font-weight: 700; color: #1f2937; margin-bottom: 2px; }
+
+        .btn-row { display: flex; flex-direction: column; gap: 10px; }
+        .btn-delete {
+            background: #c62828; color: #fff; border: none; border-radius: 10px;
+            padding: 12px; font-size: 14px; font-weight: 700; cursor: pointer;
+        }
+        .btn-cancel {
+            background: #fff; color: #1f2937; border: 1px solid #e5e7eb; border-radius: 10px;
+            padding: 12px; font-size: 14px; font-weight: 700; cursor: pointer; text-decoration: none;
+        }
+    </style>
+     <link rel="stylesheet" href="{% static 'css/responsive.css' %}">
+</head>
+<body>
+
+<div class="topbar">
+    <a class="back" href="{% url 'notifications' %}">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg>
+    </a>
+    <h1>Delete Notification</h1>
+</div>
+
+<div class="content">
+    <div class="icon-wrap">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0-1 14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2L4 6"/></svg>
+    </div>
+    <h2>Delete this notification?</h2>
+    <p style="font-size:13px; color:#9ca3af;">This can't be undone.</p>
+
+    <div class="notif-preview">
+        <div class="notif-title">{{ notification.title }}</div>
+        <div>{{ notification.message }}</div>
+    </div>
+
+    <div class="btn-row">
+        <form method="POST" action="{% url 'delete_notification' notification.pk %}">
+            {% csrf_token %}
+            <button type="submit" class="btn-delete" style="width:100%;">Yes, delete it</button>
+        </form>
+        <a class="btn-cancel" href="{% url 'notifications' %}">Cancel</a>
+    </div>
+</div>
+
+</body>
+</html>

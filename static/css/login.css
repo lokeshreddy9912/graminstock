@@ -122,6 +122,78 @@ button[type="submit"] {
     border: 1px solid #c8e6c9;
 }
 
+.location-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    background-color: #e8f5e9;
+    border: 1px solid #c8e6c9;
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin-bottom: 16px;
+    text-align: left;
+}
+
+.location-card-empty {
+    background-color: #fdf6e3;
+    border: 1px solid #f0e0a8;
+}
+
+.location-card-icon {
+    font-size: 20px;
+    line-height: 1;
+    margin-top: 2px;
+}
+
+.location-card-text {
+    flex: 1;
+    min-width: 0;
+}
+
+.location-card-text label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: #1b5e20;
+    margin: 0 0 4px;
+}
+
+.location-card-empty .location-card-text label {
+    color: #8a6d00;
+}
+
+.location-card-text input,
+.location-card-text textarea {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid #c8e6c9;
+    border-radius: 8px;
+    font-size: 14px;
+    line-height: 1.4;
+    color: #333;
+    background: #fff;
+    font-family: inherit;
+    resize: none;
+    overflow: hidden;
+    min-height: 72px;
+}
+
+.location-card-text input:focus,
+.location-card-text textarea:focus {
+    border-color: #2e7d32;
+    outline: none;
+}
+
+.location-card-change {
+    flex-shrink: 0;
+    font-size: 13px;
+    font-weight: 600;
+    color: #2e7d32;
+    text-decoration: none;
+    white-space: nowrap;
+    margin-top: 22px;
+}
+
 @media (max-width: 480px) {
     body {
         padding: 20px 12px;

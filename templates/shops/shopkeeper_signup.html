@@ -172,6 +172,15 @@
                 <input type="number" id="delivery_radius_km" name="delivery_radius_km" placeholder="e.g. 5" min="0.5" step="0.5">
             </div>
 
+            <label>Pickup Available?</label>
+            <div class="delivery-toggle">
+                <label id="pickup_yes_label"><input type="radio" name="pickup_available" value="yes" required> Yes</label>
+                <label id="pickup_no_label"><input type="radio" name="pickup_available" value="no" required> No</label>
+            </div>
+            <p style="font-size:12px;color:#6b7280;margin-top:6px;">
+                If enabled, customers can order and collect from your shop themselves — useful even if you don't offer delivery.
+            </p>
+
             <button type="submit">Create Shop Account</button>
         </form>
 
@@ -202,6 +211,21 @@
 
         yesRadio.addEventListener('change', updateDeliveryUI);
         noRadio.addEventListener('change', updateDeliveryUI);
+        updateDeliveryUI();
+
+        const pickupYesRadio = document.querySelector('input[name="pickup_available"][value="yes"]');
+        const pickupNoRadio = document.querySelector('input[name="pickup_available"][value="no"]');
+        const pickupYesLabel = document.getElementById('pickup_yes_label');
+        const pickupNoLabel = document.getElementById('pickup_no_label');
+
+        function updatePickupUI() {
+            pickupYesLabel.classList.toggle('selected', pickupYesRadio.checked);
+            pickupNoLabel.classList.toggle('selected', pickupNoRadio.checked);
+        }
+
+        pickupYesRadio.addEventListener('change', updatePickupUI);
+        pickupNoRadio.addEventListener('change', updatePickupUI);
+        updatePickupUI();
     </script>
 </body>
 </html>

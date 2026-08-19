@@ -20,18 +20,103 @@
         .location .label { font-size: 12px; color: #6b7280; }
         .location .place { font-size: 15px; font-weight: 700; }
         .bell-wrap { position: relative; color: #1f2937; }
+        .bell-badge {
+            position: absolute; top: -5px; right: -6px;
+            min-width: 16px; height: 16px; padding: 0 4px;
+            background: #e53935; color: #fff; font-size: 9.5px; font-weight: 700;
+            border-radius: 999px; display: flex; align-items: center; justify-content: center;
+            border: 1.5px solid #fff;
+        }
 
         /* Search */
-        .search-wrap { padding: 14px 16px 0; }
+        .search-wrap { position: relative; display: flex; align-items: center; gap: 8px; padding: 14px 16px 0; }
+        .search-wrap form { flex: 1; min-width: 0; }
         .search-box {
-            display: flex; align-items: center; gap: 10px;
-            border: 1px solid #e5e7eb; border-radius: 12px; padding: 11px 14px;
+            display: flex; align-items: center; gap: 12px; width: 100%;
+            border: 1.5px solid #d1d5db; border-radius: 16px; padding: 16px 18px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.04); box-sizing: border-box;
         }
         .search-box input {
-            border: none; outline: none; flex: 1; font-size: 14px; color: #1f2937; background: transparent;
+            border: none; outline: none; flex: 1; font-size: 18px; color: #1f2937; background: transparent;
         }
         .search-box input::placeholder { color: #9ca3af; }
         .search-box button { background: none; border: none; display: flex; }
+        .search-box svg { width: 20px; height: 20px; }
+
+        .search-back-btn {
+            background: none; border: none; display: flex; align-items: center; justify-content: center;
+            width: 36px; height: 36px; border-radius: 50%; color: #1f2937; cursor: pointer; flex-shrink: 0;
+            text-decoration: none;
+        }
+        .search-back-btn:hover { background: #f4f7f4; }
+
+        /* ---- Full-screen search overlay (opens on tapping the search bar) ---- */
+        .search-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: #fff;
+            z-index: 200;
+            overflow-y: auto;
+        }
+        .search-overlay.open { display: block; }
+        .overlay-header {
+            display: flex; align-items: center; gap: 8px;
+            padding: 14px 16px; border-bottom: 1px solid #f1f1f1;
+        }
+        .overlay-back {
+            background: none; border: none; display: flex; align-items: center; justify-content: center;
+            width: 34px; height: 34px; border-radius: 50%; color: #1f2937; cursor: pointer; flex-shrink: 0;
+        }
+        .overlay-back:hover { background: #f4f7f4; }
+        .overlay-search-slot { flex: 1; }
+        .overlay-search-slot .search-box { border-radius: 24px; }
+        .overlay-body { padding: 20px 16px; }
+
+        .overlay-section { margin-bottom: 28px; }
+        .overlay-section h3 { font-size: 16px; font-weight: 800; margin-bottom: 14px; }
+
+        .quick-scroll, .popcat-scroll {
+            display: flex; gap: 12px; overflow-x: auto; padding-bottom: 4px;
+            -webkit-overflow-scrolling: touch; scrollbar-width: none;
+        }
+        .quick-scroll::-webkit-scrollbar, .popcat-scroll::-webkit-scrollbar { display: none; }
+
+        .quick-card { flex: 0 0 112px; text-decoration: none; color: inherit; }
+        .quick-card-img, .quick-card-noimg {
+            width: 100%; aspect-ratio: 1 / 1; border-radius: 12px; object-fit: cover;
+            background: #f4f7f4; margin-bottom: 6px; border: 1px solid #f1f1f1;
+        }
+        .quick-card-noimg { display: flex; align-items: center; justify-content: center; color: #c7ccd1; font-size: 11px; }
+        .quick-card-name {
+            font-size: 12px; font-weight: 600; overflow: hidden; text-overflow: ellipsis;
+            white-space: nowrap; margin-bottom: 2px;
+        }
+        .quick-card-price { font-size: 12.5px; font-weight: 700; }
+
+        .popcat-item { flex: 0 0 78px; text-decoration: none; color: inherit; text-align: center; }
+        .popcat-circle {
+            width: 78px; height: 78px; border-radius: 50%; overflow: hidden;
+            background: #f4f7f4; margin-bottom: 6px; border: 1px solid #eee;
+        }
+        .popcat-circle img { width: 100%; height: 100%; object-fit: cover; }
+        .popcat-label { font-size: 11.5px; font-weight: 600; }
+
+        .overlay-results { display: none; }
+        .overlay-results.open { display: block; }
+        .overlay-suggestion-item {
+            padding: 14px 4px; font-size: 14.5px; display: flex; align-items: center; gap: 12px;
+            border-bottom: 1px solid #f3f4f6; cursor: pointer;
+        }
+        .overlay-suggestion-item svg { color: #9ca3af; flex-shrink: 0; }
+        .overlay-suggestion-item:hover { background: #f9fafb; }
+        .overlay-suggestion-thumb, .overlay-suggestion-noimg {
+            width: 38px; height: 38px; border-radius: 8px; object-fit: cover;
+            background: #f4f7f4; border: 1px solid #f1f1f1; flex-shrink: 0;
+        }
+        .overlay-suggestion-noimg { display: flex; align-items: center; justify-content: center; color: #c7ccd1; }
+        .overlay-suggestion-item span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .overlay-suggestion-empty { padding: 20px 4px; font-size: 13.5px; color: #9ca3af; text-align: center; }
 
         /* Section headers */
         .section { padding: 22px 16px 0; }
@@ -106,7 +191,9 @@
         .notify-btn {
             margin-top: 4px; display: inline-block; font-size: 9.5px; font-weight: 700;
             color: #c62828; background: #fdecea; border: none; border-radius: 8px; padding: 5px 7px;
+            cursor: pointer;
         }
+        .notify-btn.subscribed { color: #1b5e20; background: #e8f5e9; }
 
         .empty { color: #9ca3af; text-align: center; margin-top: 30px; font-size: 14px; }
 
@@ -122,11 +209,67 @@
         }
         .nav-item.active { color: #2e7d32; font-weight: 700; }
         .nav-item.disabled { color: #d1d5db; }
+
+        .nav-icon-wrap { position: relative; display: inline-flex; }
+        .nav-cart-badge {
+            position: absolute; top: -6px; right: -8px;
+            min-width: 16px; height: 16px; padding: 0 4px;
+            background: #2e7d32; color: #fff; font-size: 9.5px; font-weight: 700;
+            border-radius: 999px; display: none; align-items: center; justify-content: center;
+            border: 1.5px solid #fff;
+        }
+        .nav-cart-badge.show { display: flex; }
+
+        /* ---- Responsive: tablet & laptop/desktop ---- */
+        /* Below 600px (phones): layout is unchanged from the mobile-app design above. */
+
+        @media (min-width: 600px) {
+            body {
+                max-width: 720px;
+                padding-bottom: 30px;
+            }
+            .cat-grid { grid-template-columns: repeat(5, 1fr); gap: 14px; }
+            .product-grid { grid-template-columns: repeat(4, 1fr); gap: 14px; }
+            .product-card h3 { font-size: 13px; }
+            .product-card .spec { font-size: 11px; }
+            .product-card .price { font-size: 14px; }
+
+            .bottom-nav {
+                position: static;
+                transform: none;
+                max-width: none;
+                border-top: none;
+                border-bottom: 1px solid #f1f1f1;
+                order: -1;
+                justify-content: flex-start;
+                gap: 28px;
+                padding: 14px 20px;
+            }
+            .nav-item { flex-direction: row; font-size: 13px; }
+            body { display: flex; flex-direction: column; }
+        }
+
+        @media (min-width: 1024px) {
+            body {
+                max-width: 1100px;
+                padding-left: 24px;
+                padding-right: 24px;
+            }
+            .cat-grid { grid-template-columns: repeat(5, 1fr); gap: 18px; }
+            .cat-card { max-width: 180px; }
+            .product-grid { grid-template-columns: repeat(6, 1fr); gap: 18px; }
+            .topbar { padding-left: 0; padding-right: 0; }
+            .search-wrap { padding-left: 0; padding-right: 0; }
+            .search-box { padding: 16px 20px; }
+            .search-box input { font-size: 17px; }
+            .section { padding-left: 0; padding-right: 0; }
+        }
     </style>
+    <link rel="stylesheet" href="{% static 'css/responsive.css' %}">
 </head>
 <body>
 
-<form style="display:none;">{% csrf_token %}</form>
+<form id="csrfForm" style="display:none;">{% csrf_token %}</form>
 
 <!-- Top bar -->
 <div class="topbar">
@@ -138,27 +281,95 @@
         </div>
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="2" style="margin-left:2px;"><path d="m9 18 6-6-6-6"/></svg>
     </a>
-    <div class="bell-wrap">
+    <a href="{% url 'notifications' %}" class="bell-wrap">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
-    </div>
+        {% if unread_notifications_count > 0 %}
+        <span class="bell-badge">{{ unread_notifications_count }}</span>
+        {% endif %}
+    </a>
 </div>
 
 <!-- Search -->
 <div class="search-wrap">
-    <form method="get" action="{% url 'home' %}">
+    {% if search_query %}
+    <a href="{% url 'home' %}" class="search-back-btn" aria-label="Back to home">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg>
+    </a>
+    {% endif %}
+    <form method="get" action="{% url 'home' %}" id="searchForm">
         <div class="search-box">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-            <input type="text" name="q" value="{{ search_query }}" placeholder="Search for products, categories...">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input type="text" id="searchInput" name="q" value="{{ search_query }}" placeholder="Search for products, categories..." autocomplete="off">
             {% if selected_category %}<input type="hidden" name="category" value="{{ selected_category }}">{% endif %}
             <button type="submit">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6b7280" stroke-width="2"><path d="m21 21-4.3-4.3"/><circle cx="11" cy="11" r="8"/></svg>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6b7280" stroke-width="2"><path d="m21 21-4.3-4.3"/><circle cx="11" cy="11" r="8"/></svg>
             </button>
         </div>
     </form>
 </div>
 
+<!-- Full-screen search overlay, opens when the search bar is tapped -->
+<div class="search-overlay" id="searchOverlay">
+    <div class="overlay-header">
+        <button type="button" class="overlay-back" id="overlayBack" aria-label="Back">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg>
+        </button>
+        <div class="overlay-search-slot" id="overlaySearchSlot"></div>
+    </div>
+
+    <div class="overlay-body">
+        <div class="overlay-results" id="overlayResults"></div>
+
+        <div id="overlayEmptyState">
+            {% if popular_products %}
+            <div class="overlay-section">
+                <h3>Your quick picks</h3>
+                <div class="quick-scroll">
+                    {% for product in popular_products|slice:":8" %}
+                    <a href="{% url 'product_detail' product.pk %}" class="quick-card">
+                        {% if product.photo %}
+                            <img class="quick-card-img" src="{{ product.photo.url }}" alt="{{ product.name }}">
+                        {% else %}
+                            <div class="quick-card-noimg">No photo</div>
+                        {% endif %}
+                        <div class="quick-card-name">{{ product.name }}</div>
+                        <div class="quick-card-price">₹{{ product.price }}</div>
+                    </a>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            <div class="overlay-section">
+                <h3>Popular Category</h3>
+                <div class="popcat-scroll">
+                    {% for card in category_cards %}
+                    <a href="{% url 'category_products' card.value %}" class="popcat-item">
+                        <div class="popcat-circle">
+                            {% if card.value == 'groceries' %}
+                                <img src="{% static 'images/groceries.png' %}" alt="{{ card.label }}">
+                            {% elif card.value == 'tools' %}
+                                <img src="{% static 'images/tools.png' %}" alt="{{ card.label }}">
+                            {% elif card.value == 'pumps_pipes' %}
+                                <img src="{% static 'images/pumps&pies.png' %}" alt="{{ card.label }}">
+                            {% elif card.value == 'plants_seeds' %}
+                                <img src="{% static 'images/agriculture.png' %}" alt="{{ card.label }}">
+                            {% elif card.value == 'medicine' %}
+                                <img src="{% static 'images/medicine.png' %}" alt="{{ card.label }}">
+                            {% endif %}
+                        </div>
+                        <div class="popcat-label">{{ card.label }}</div>
+                    </a>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
 <!-- Categories (single block, all 5 in one row) -->
-<div class="section" id="categories">
+<div class="section" id="categories"{% if search_query %} style="display:none;"{% endif %}>
     <div class="section-head">
         <h2>Shop by Categories</h2>
         {% if selected_category or search_query %}
@@ -226,7 +437,10 @@
     {% endif %}
 </a>
         {% if not product.in_stock %}
-            <button class="notify-btn" type="button" title="Notifications aren't set up yet">Notify Me</button>
+            <button class="notify-btn{% if product.is_notify_subscribed %} subscribed{% endif %}"
+                    type="button"
+                    data-product-id="{{ product.pk }}"
+                    data-mode="{% if product.is_notify_subscribed %}cancel{% else %}notify{% endif %}">{% if product.is_notify_subscribed %}Notifying ✓{% else %}Notify Me{% endif %}</button>
         {% endif %}
     </div>
     {% endfor %}
@@ -260,10 +474,13 @@
         Nearby
     </span>
     <a href="{% url 'cart' %}" class="nav-item">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"/></svg>
+        <span class="nav-icon-wrap">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"/></svg>
+            <span class="nav-cart-badge {% if cart_count > 0 %}show{% endif %}">{{ cart_count }}</span>
+        </span>
         Cart
     </a>
-    <a href="{% url 'logout' %}" class="nav-item">
+    <a href="{% url 'profile' %}" class="nav-item">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
         Profile
     </a>
@@ -321,6 +538,143 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 });
+</script>
+
+<script>
+    // ---- Full-screen search overlay ----
+    const searchInput = document.getElementById('searchInput');
+    const searchForm = document.getElementById('searchForm');
+    const searchWrap = document.querySelector('.search-wrap');
+    const overlay = document.getElementById('searchOverlay');
+    const overlaySearchSlot = document.getElementById('overlaySearchSlot');
+    const overlayBack = document.getElementById('overlayBack');
+    const overlayResults = document.getElementById('overlayResults');
+    const overlayEmptyState = document.getElementById('overlayEmptyState');
+    const suggestionsUrl = "{% url 'home_search_suggestions' %}";
+    const productDetailUrlTemplate = "{% url 'product_detail' 0 %}";
+
+    let debounceTimer = null;
+
+    function openOverlay() {
+        overlaySearchSlot.appendChild(searchForm);
+        overlay.classList.add('open');
+        document.body.style.overflow = 'hidden';
+        searchInput.focus();
+        renderForCurrentQuery();
+    }
+
+    function closeOverlay() {
+        searchWrap.appendChild(searchForm);
+        overlay.classList.remove('open');
+        document.body.style.overflow = '';
+        searchInput.blur();
+    }
+
+    function renderForCurrentQuery() {
+        const query = searchInput.value.trim();
+        if (query.length < 2) {
+            overlayResults.classList.remove('open');
+            overlayEmptyState.style.display = '';
+            return;
+        }
+        overlayEmptyState.style.display = 'none';
+        overlayResults.classList.add('open');
+
+        fetch(suggestionsUrl + '?q=' + encodeURIComponent(query))
+            .then(function (res) { return res.ok ? res.json() : { suggestions: [] }; })
+            .then(function (data) { renderOverlaySuggestions(data.suggestions || []); })
+            .catch(function () { renderOverlaySuggestions([]); });
+    }
+
+    function renderOverlaySuggestions(suggestions) {
+        if (!suggestions.length) {
+            overlayResults.innerHTML = '<div class="overlay-suggestion-empty">No matches yet — try a different word, or press Enter to search anyway.</div>';
+            return;
+        }
+        overlayResults.innerHTML = suggestions.map((s) =>
+            `<div class="overlay-suggestion-item" data-value="${s.value.replace(/"/g, '&quot;')}" data-pk="${s.pk}">
+                ${s.photo
+                    ? `<img class="overlay-suggestion-thumb" src="${s.photo}" alt="${s.label.replace(/"/g, '&quot;')}">`
+                    : `<div class="overlay-suggestion-noimg"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></div>`
+                }
+                <span>${s.label}</span>
+            </div>`
+        ).join('');
+
+        overlayResults.querySelectorAll('.overlay-suggestion-item').forEach(function (el) {
+            el.addEventListener('click', function () {
+                window.location.href = productDetailUrlTemplate.replace('/0/', '/' + this.dataset.pk + '/');
+            });
+        });
+    }
+
+    searchInput.addEventListener('focus', openOverlay);
+    overlayBack.addEventListener('click', closeOverlay);
+
+    searchInput.addEventListener('input', function () {
+        clearTimeout(debounceTimer);
+        debounceTimer = setTimeout(renderForCurrentQuery, 250);
+    });
+
+    searchInput.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+            closeOverlay();
+        }
+    });
+
+    // --- Notify Me (out-of-stock alerts) ---
+    (function () {
+        var csrfToken = document.querySelector('#csrfForm [name=csrfmiddlewaretoken]').value;
+        var NOTIFY_URL_TEMPLATE = "{% url 'notify_me' 0 %}";
+        var CANCEL_URL_TEMPLATE = "{% url 'cancel_notify_me' 0 %}";
+
+        document.body.addEventListener('click', function (e) {
+            var btn = e.target.closest('.notify-btn');
+            if (!btn) return;
+
+            var mode = btn.dataset.mode;
+            var pk = btn.dataset.productId;
+            var url = (mode === 'cancel' ? CANCEL_URL_TEMPLATE : NOTIFY_URL_TEMPLATE).replace('/0/', '/' + pk + '/');
+
+            btn.disabled = true;
+            var originalText = btn.textContent;
+            btn.textContent = mode === 'cancel' ? 'Cancelling...' : 'Submitting...';
+
+            var formData = new FormData();
+            formData.append('csrfmiddlewaretoken', csrfToken);
+
+            fetch(url, {
+                method: 'POST',
+                headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                body: formData,
+            })
+                .then(function (res) { return res.json(); })
+                .then(function (data) {
+                    btn.disabled = false;
+                    if (data.status === 'ok') {
+                        if (mode === 'cancel') {
+                            btn.dataset.mode = 'notify';
+                            btn.classList.remove('subscribed');
+                            btn.textContent = 'Notify Me';
+                        } else {
+                            btn.dataset.mode = 'cancel';
+                            btn.classList.add('subscribed');
+                            btn.textContent = 'Notifying ✓';
+                        }
+                    } else if (data.status === 'already_in_stock') {
+                        btn.textContent = 'Back in stock!';
+                    } else {
+                        btn.textContent = originalText;
+                        alert(data.message || 'Something went wrong');
+                    }
+                })
+                .catch(function () {
+                    btn.disabled = false;
+                    btn.textContent = originalText;
+                    alert('Network error - please try again');
+                });
+        });
+    })();
 </script>
 </body>
 </html>

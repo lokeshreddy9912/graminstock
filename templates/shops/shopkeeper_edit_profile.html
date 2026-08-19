@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Edit Shop Profile - GraminStock</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/login.css' %}">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+    body {
+        display: block;
+    }
+
+    .topbar {
+        display: flex; align-items: center; gap: 12px;
+        padding: 16px; border-bottom: 1px solid #f1f1f1; max-width: 480px; margin: 0 auto;
+    }
+    .topbar a.back {
+        color: #1f2937; display: flex; align-items: center; justify-content: center;
+        width: 34px; height: 34px; border-radius: 50%; flex-shrink: 0; text-decoration: none;
+    }
+    .topbar a.back:hover { background: #f4f7f4; }
+    .topbar h1 { font-size: 17px; font-weight: 700; color: #1f2937; }
+
+    .auth-container {
+        margin: -7px auto 32px;
+    }
+
+    .current-photo-row {
+        display: flex; align-items: center; gap: 10px; margin-bottom: 8px;
+    }
+    .current-photo-row img {
+        width: 44px; height: 44px; border-radius: 10px; object-fit: cover; border: 1px solid #e5e7eb;
+    }
+    .current-photo-row span { font-size: 12px; color: #6b7280; }
+
+    .delivery-toggle {
+        display: flex;
+        gap: 10px;
+        margin-top: 6px;
+    }
+    .delivery-toggle label {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 10px 0;
+        border: 2px solid #c8e6c9;
+        border-radius: 10px;
+        font-size: 14px;
+        font-weight: 600;
+        color: #2e7d32;
+        cursor: pointer;
+    }
+    .delivery-toggle input {
+        display: none;
+    }
+    .delivery-toggle label.selected {
+        background: #2e7d32;
+        border-color: #2e7d32;
+        color: #ffffff;
+    }
+    </style>
+</head>
+<body>
+
+<div class="topbar">
+    <a class="back" href="{% url 'shopkeeper_profile' %}">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg>
+    </a>
+    <h1>Edit Shop Profile</h1>
+</div>
+
+    <div class="auth-container">
+
+        {% if messages %}
+            {% for message in messages %}
+                <p class="message {{ message.tags }}">{{ message }}</p>
+            {% endfor %}
+        {% endif %}
+
+        <form method="POST" action="{% url 'shopkeeper_edit_profile' %}" autocomplete="off" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            <h2>Owner details</h2>
+
+            <label for="owner_name">Owner Name</label>
+            <input type="text" id="owner_name" name="owner_name" value="{{ shopkeeper.owner_name }}" minlength="3" required autocomplete="off">
+
+            <label for="email">Email</label>
+            <input type="email" id="email" name="email" value="{{ shopkeeper.email }}" required autocomplete="off">
+
+            <label for="mobile_number">Mobile Number</label>
+            <input type="text" id="mobile_number" name="mobile_number" value="{{ shopkeeper.mobile_number }}" required pattern="[6-9][0-9]{9}" maxlength="10" inputmode="numeric" autocomplete="off">
+
+            <p style="font-size:12px;color:#6b7280;margin-top:6px;">
+                Enter a 10-digit mobile number. This is also used to log in, so use one only you have access to.
+            </p>
+
+            <h2>Shop address</h2>
+
+            <label for="shop_name">Shop Name</label>
+            <input type="text" id="shop_name" name="shop_name" value="{{ shopkeeper.shop_name }}" minlength="2" required>
+
+            <label for="house_number">House/Shop Number</label>
+            <input type="text" id="house_number" name="house_number" value="{{ shopkeeper.house_number }}" required>
+
+            <label for="street">Street</label>
+            <input type="text" id="street" name="street" value="{{ shopkeeper.street }}" required>
+
+            <label for="village">Village</label>
+            <input type="text" id="village" name="village" value="{{ shopkeeper.village }}" required>
+
+            <label for="mandal">Mandal</label>
+            <input type="text" id="mandal" name="mandal" value="{{ shopkeeper.mandal }}" required>
+
+            <label for="district">District</label>
+            <input type="text" id="district" name="district" value="{{ shopkeeper.district }}" required>
+
+            <label for="state">State</label>
+            <input type="text" id="state" name="state" value="{{ shopkeeper.state }}" required>
+
+            <label for="pincode">Pincode</label>
+            <input type="text" id="pincode" name="pincode" value="{{ shopkeeper.pincode }}" pattern="[0-9]{6}" maxlength="6" title="Enter a valid 6-digit pincode" required>
+
+            <h2>Shop details</h2>
+
+            {% if shopkeeper.shop_photo %}
+            <div class="current-photo-row">
+                <img src="{{ shopkeeper.shop_photo.url }}" alt="Current shop photo">
+                <span>Current shop photo</span>
+            </div>
+            {% endif %}
+            <label for="shop_photo">Shop Photo {% if shopkeeper.shop_photo %}(leave blank to keep current){% endif %}</label>
+            <input type="file" id="shop_photo" name="shop_photo" accept="image/*">
+
+            {% if shopkeeper.shop_logo %}
+            <div class="current-photo-row">
+                <img src="{{ shopkeeper.shop_logo.url }}" alt="Current shop logo">
+                <span>Current shop logo</span>
+            </div>
+            {% endif %}
+            <label for="shop_logo">Shop Logo {% if shopkeeper.shop_logo %}(leave blank to keep current){% endif %}</label>
+            <input type="file" id="shop_logo" name="shop_logo" accept="image/*">
+
+            <label for="opening_time">Opening Time</label>
+            <select id="opening_time" name="opening_time" required>
+                <option value="00:00" {% if shopkeeper.opening_time|time:"H:i" == "00:00" %}selected{% endif %}>12 AM</option>
+                <option value="01:00" {% if shopkeeper.opening_time|time:"H:i" == "01:00" %}selected{% endif %}>1 AM</option>
+                <option value="02:00" {% if shopkeeper.opening_time|time:"H:i" == "02:00" %}selected{% endif %}>2 AM</option>
+                <option value="03:00" {% if shopkeeper.opening_time|time:"H:i" == "03:00" %}selected{% endif %}>3 AM</option>
+                <option value="04:00" {% if shopkeeper.opening_time|time:"H:i" == "04:00" %}selected{% endif %}>4 AM</option>
+                <option value="05:00" {% if shopkeeper.opening_time|time:"H:i" == "05:00" %}selected{% endif %}>5 AM</option>
+                <option value="06:00" {% if shopkeeper.opening_time|time:"H:i" == "06:00" %}selected{% endif %}>6 AM</option>
+                <option value="07:00" {% if shopkeeper.opening_time|time:"H:i" == "07:00" %}selected{% endif %}>7 AM</option>
+                <option value="08:00" {% if shopkeeper.opening_time|time:"H:i" == "08:00" %}selected{% endif %}>8 AM</option>
+                <option value="09:00" {% if shopkeeper.opening_time|time:"H:i" == "09:00" %}selected{% endif %}>9 AM</option>
+                <option value="10:00" {% if shopkeeper.opening_time|time:"H:i" == "10:00" %}selected{% endif %}>10 AM</option>
+                <option value="11:00" {% if shopkeeper.opening_time|time:"H:i" == "11:00" %}selected{% endif %}>11 AM</option>
+                <option value="12:00" {% if shopkeeper.opening_time|time:"H:i" == "12:00" %}selected{% endif %}>12 PM</option>
+                <option value="13:00" {% if shopkeeper.opening_time|time:"H:i" == "13:00" %}selected{% endif %}>1 PM</option>
+                <option value="14:00" {% if shopkeeper.opening_time|time:"H:i" == "14:00" %}selected{% endif %}>2 PM</option>
+                <option value="15:00" {% if shopkeeper.opening_time|time:"H:i" == "15:00" %}selected{% endif %}>3 PM</option>
+                <option value="16:00" {% if shopkeeper.opening_time|time:"H:i" == "16:00" %}selected{% endif %}>4 PM</option>
+                <option value="17:00" {% if shopkeeper.opening_time|time:"H:i" == "17:00" %}selected{% endif %}>5 PM</option>
+                <option value="18:00" {% if shopkeeper.opening_time|time:"H:i" == "18:00" %}selected{% endif %}>6 PM</option>
+                <option value="19:00" {% if shopkeeper.opening_time|time:"H:i" == "19:00" %}selected{% endif %}>7 PM</option>
+                <option value="20:00" {% if shopkeeper.opening_time|time:"H:i" == "20:00" %}selected{% endif %}>8 PM</option>
+                <option value="21:00" {% if shopkeeper.opening_time|time:"H:i" == "21:00" %}selected{% endif %}>9 PM</option>
+                <option value="22:00" {% if shopkeeper.opening_time|time:"H:i" == "22:00" %}selected{% endif %}>10 PM</option>
+                <option value="23:00" {% if shopkeeper.opening_time|time:"H:i" == "23:00" %}selected{% endif %}>11 PM</option>
+            </select>
+
+            <label for="closing_time">Closing Time</label>
+            <select id="closing_time" name="closing_time" required>
+                <option value="00:00" {% if shopkeeper.closing_time|time:"H:i" == "00:00" %}selected{% endif %}>12 AM</option>
+                <option value="01:00" {% if shopkeeper.closing_time|time:"H:i" == "01:00" %}selected{% endif %}>1 AM</option>
+                <option value="02:00" {% if shopkeeper.closing_time|time:"H:i" == "02:00" %}selected{% endif %}>2 AM</option>
+                <option value="03:00" {% if shopkeeper.closing_time|time:"H:i" == "03:00" %}selected{% endif %}>3 AM</option>
+                <option value="04:00" {% if shopkeeper.closing_time|time:"H:i" == "04:00" %}selected{% endif %}>4 AM</option>
+                <option value="05:00" {% if shopkeeper.closing_time|time:"H:i" == "05:00" %}selected{% endif %}>5 AM</option>
+                <option value="06:00" {% if shopkeeper.closing_time|time:"H:i" == "06:00" %}selected{% endif %}>6 AM</option>
+                <option value="07:00" {% if shopkeeper.closing_time|time:"H:i" == "07:00" %}selected{% endif %}>7 AM</option>
+                <option value="08:00" {% if shopkeeper.closing_time|time:"H:i" == "08:00" %}selected{% endif %}>8 AM</option>
+                <option value="09:00" {% if shopkeeper.closing_time|time:"H:i" == "09:00" %}selected{% endif %}>9 AM</option>
+                <option value="10:00" {% if shopkeeper.closing_time|time:"H:i" == "10:00" %}selected{% endif %}>10 AM</option>
+                <option value="11:00" {% if shopkeeper.closing_time|time:"H:i" == "11:00" %}selected{% endif %}>11 AM</option>
+                <option value="12:00" {% if shopkeeper.closing_time|time:"H:i" == "12:00" %}selected{% endif %}>12 PM</option>
+                <option value="13:00" {% if shopkeeper.closing_time|time:"H:i" == "13:00" %}selected{% endif %}>1 PM</option>
+                <option value="14:00" {% if shopkeeper.closing_time|time:"H:i" == "14:00" %}selected{% endif %}>2 PM</option>
+                <option value="15:00" {% if shopkeeper.closing_time|time:"H:i" == "15:00" %}selected{% endif %}>3 PM</option>
+                <option value="16:00" {% if shopkeeper.closing_time|time:"H:i" == "16:00" %}selected{% endif %}>4 PM</option>
+                <option value="17:00" {% if shopkeeper.closing_time|time:"H:i" == "17:00" %}selected{% endif %}>5 PM</option>
+                <option value="18:00" {% if shopkeeper.closing_time|time:"H:i" == "18:00" %}selected{% endif %}>6 PM</option>
+                <option value="19:00" {% if shopkeeper.closing_time|time:"H:i" == "19:00" %}selected{% endif %}>7 PM</option>
+                <option value="20:00" {% if shopkeeper.closing_time|time:"H:i" == "20:00" %}selected{% endif %}>8 PM</option>
+                <option value="21:00" {% if shopkeeper.closing_time|time:"H:i" == "21:00" %}selected{% endif %}>9 PM</option>
+                <option value="22:00" {% if shopkeeper.closing_time|time:"H:i" == "22:00" %}selected{% endif %}>10 PM</option>
+                <option value="23:00" {% if shopkeeper.closing_time|time:"H:i" == "23:00" %}selected{% endif %}>11 PM</option>
+            </select>
+
+            <label>Delivery Available?</label>
+            <div class="delivery-toggle">
+                <label id="delivery_yes_label"><input type="radio" name="delivery_available" value="yes" {% if shopkeeper.delivery_available %}checked{% endif %} required> Yes</label>
+                <label id="delivery_no_label"><input type="radio" name="delivery_available" value="no" {% if not shopkeeper.delivery_available %}checked{% endif %} required> No</label>
+            </div>
+
+            <div id="delivery_radius_wrap" style="display:none;">
+                <label for="delivery_radius_km">Delivery Radius (km)</label>
+                <input type="number" id="delivery_radius_km" name="delivery_radius_km" value="{{ shopkeeper.delivery_radius_km|default:'' }}" min="0.5" step="0.5">
+            </div>
+
+            <label>Pickup Available?</label>
+            <div class="delivery-toggle">
+                <label id="pickup_yes_label"><input type="radio" name="pickup_available" value="yes" {% if shopkeeper.pickup_available %}checked{% endif %} required> Yes</label>
+                <label id="pickup_no_label"><input type="radio" name="pickup_available" value="no" {% if not shopkeeper.pickup_available %}checked{% endif %} required> No</label>
+            </div>
+            <p style="font-size:12px;color:#6b7280;margin-top:6px;">
+                If enabled, customers can order and collect from your shop themselves — useful even if you don't offer delivery.
+            </p>
+
+            <button type="submit">Save Changes</button>
+        </form>
+
+    </div>
+
+    <script>
+        const yesRadio = document.querySelector('input[name="delivery_available"][value="yes"]');
+        const noRadio = document.querySelector('input[name="delivery_available"][value="no"]');
+        const yesLabel = document.getElementById('delivery_yes_label');
+        const noLabel = document.getElementById('delivery_no_label');
+        const radiusWrap = document.getElementById('delivery_radius_wrap');
+        const radiusInput = document.getElementById('delivery_radius_km');
+
+        function updateDeliveryUI() {
+            yesLabel.classList.toggle('selected', yesRadio.checked);
+            noLabel.classList.toggle('selected', noRadio.checked);
+
+            if (yesRadio.checked) {
+                radiusWrap.style.display = 'block';
+                radiusInput.setAttribute('required', 'required');
+            } else {
+                radiusWrap.style.display = 'none';
+                radiusInput.removeAttribute('required');
+            }
+        }
+
+        yesRadio.addEventListener('change', updateDeliveryUI);
+        noRadio.addEventListener('change', updateDeliveryUI);
+        updateDeliveryUI();
+
+        const pickupYesRadio = document.querySelector('input[name="pickup_available"][value="yes"]');
+        const pickupNoRadio = document.querySelector('input[name="pickup_available"][value="no"]');
+        const pickupYesLabel = document.getElementById('pickup_yes_label');
+        const pickupNoLabel = document.getElementById('pickup_no_label');
+
+        function updatePickupUI() {
+            pickupYesLabel.classList.toggle('selected', pickupYesRadio.checked);
+            pickupNoLabel.classList.toggle('selected', pickupNoRadio.checked);
+        }
+
+        pickupYesRadio.addEventListener('change', updatePickupUI);
+        pickupNoRadio.addEventListener('change', updatePickupUI);
+        updatePickupUI();
+    </script>
+</body>
+</html>

@@ -93,6 +93,73 @@
 
         .empty { color: #9ca3af; text-align: center; margin-top: 40px; }
 
+        .search-bar {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border: 1px solid #e5e7eb;
+            border-radius: 10px;
+            padding: 10px 12px;
+            margin-bottom: 16px;
+            background: #fff;
+        }
+        .search-bar svg { flex-shrink: 0; color: #9ca3af; }
+        .search-bar input[type="text"] {
+            flex: 1;
+            border: none;
+            outline: none;
+            font-size: 14px;
+            font-family: inherit;
+        }
+        .search-bar .clear-search {
+            font-size: 12px;
+            font-weight: 700;
+            color: #6b7280;
+            text-decoration: none;
+            padding: 2px 6px;
+            flex-shrink: 0;
+        }
+        .search-results-note {
+            font-size: 13px;
+            color: #6b7280;
+            margin-bottom: 12px;
+        }
+
+        .search-wrap { position: relative; margin-bottom: 16px; }
+        .search-wrap .search-bar { margin-bottom: 0; }
+        .suggestions-dropdown {
+            display: none;
+            position: absolute;
+            top: calc(100% + 4px);
+            left: 0;
+            right: 0;
+            background: #fff;
+            border: 1px solid #e5e7eb;
+            border-radius: 10px;
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
+            z-index: 50;
+            overflow: hidden;
+        }
+        .suggestions-dropdown.open { display: block; }
+        .suggestion-item {
+            padding: 10px 12px;
+            font-size: 14px;
+            color: #1f2937;
+            cursor: pointer;
+        }
+        .suggestion-item:hover,
+        .suggestion-item.active {
+            background: #f4f7f4;
+        }
+        .suggestion-item + .suggestion-item {
+            border-top: 1px solid #f3f4f6;
+        }
+        .suggestion-empty {
+            padding: 10px 12px;
+            font-size: 13px;
+            color: #9ca3af;
+        }
+
         /* In-page delete confirmation modal */
         .modal-overlay {
             display: none;
@@ -128,6 +195,7 @@
         .modal-cancel { background: #f3f4f6; color: #374151; }
         .modal-confirm { background: #c62828; color: #fff; }
     </style>
+     <link rel="stylesheet" href="{% static 'css/responsive.css' %}">
 </head>
 <body>
     <a href="{% url 'shopkeeper_dashboard' %}" class="back-link" aria-label="Back">
@@ -143,6 +211,37 @@
     {% endif %}
 
     <a href="{% url 'add_product' %}" class="add-link">+ Add Product</a>
+
+    <form method="GET" action="{% url 'product_list' %}" class="search-wrap">
+        {% if stock_filter %}<input type="hidden" name="stock" value="{{ stock_filter }}">{% endif %}
+        <div class="search-bar">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+            </svg>
+            <input type="text" id="searchInput" name="q" placeholder="Search your products..."
+                   value="{{ query }}" autocomplete="off">
+            {% if query %}
+                <a href="{% url 'product_list' %}{% if stock_filter %}?stock={{ stock_filter }}{% endif %}" class="clear-search">Clear</a>
+            {% endif %}
+        </div>
+        <div class="suggestions-dropdown" id="suggestionsDropdown"></div>
+    </form>
+
+    {% if stock_filter == 'low' %}
+        <p class="search-results-note">
+            Showing {{ products|length }} low stock product{{ products|length|pluralize }}
+            &middot; <a href="{% url 'product_list' %}{% if query %}?q={{ query }}{% endif %}">Show all</a>
+        </p>
+    {% elif stock_filter == 'out' %}
+        <p class="search-results-note">
+            Showing {{ products|length }} out of stock product{{ products|length|pluralize }}
+            &middot; <a href="{% url 'product_list' %}{% if query %}?q={{ query }}{% endif %}">Show all</a>
+        </p>
+    {% elif query %}
+        <p class="search-results-note">
+            {{ products|length }} result{{ products|length|pluralize }} for "{{ query }}"
+        </p>
+    {% endif %}
 
     {% if products %}
         {% for product in products %}
@@ -178,7 +277,15 @@
         </div>
         {% endfor %}
     {% else %}
-        <p class="empty">No products added yet.</p>
+        {% if query %}
+            <p class="empty">No products match "{{ query }}".</p>
+        {% elif stock_filter == 'low' %}
+            <p class="empty">No low stock products right now.</p>
+        {% elif stock_filter == 'out' %}
+            <p class="empty">No out of stock products right now.</p>
+        {% else %}
+            <p class="empty">No products added yet.</p>
+        {% endif %}
     {% endif %}
 
     <!-- Shared in-page delete confirmation modal -->
@@ -216,6 +323,105 @@
         // Close modal if the dark overlay itself is tapped (not the box)
         document.getElementById('deleteModal').addEventListener('click', function (e) {
             if (e.target === this) closeDeleteModal();
+        });
+    </script>
+
+    <script>
+        // ---- Live search suggestions ----
+        const searchInput = document.getElementById('searchInput');
+        const dropdown = document.getElementById('suggestionsDropdown');
+        const suggestionsUrl = "{% url 'product_search_suggestions' %}";
+
+        let debounceTimer = null;
+        let activeIndex = -1;
+        let currentItems = [];
+
+        function closeDropdown() {
+            dropdown.classList.remove('open');
+            dropdown.innerHTML = '';
+            activeIndex = -1;
+            currentItems = [];
+        }
+
+        function renderSuggestions(suggestions) {
+            currentItems = suggestions;
+            activeIndex = -1;
+
+            if (!suggestions.length) {
+                dropdown.innerHTML = '<div class="suggestion-empty">No matches</div>';
+                dropdown.classList.add('open');
+                return;
+            }
+
+            dropdown.innerHTML = suggestions.map((s, i) =>
+                `<div class="suggestion-item" data-index="${i}" data-value="${s.value.replace(/"/g, '&quot;')}">${s.label}</div>`
+            ).join('');
+            dropdown.classList.add('open');
+
+            dropdown.querySelectorAll('.suggestion-item').forEach(function (el) {
+                el.addEventListener('click', function () {
+                    selectSuggestion(this.dataset.value);
+                });
+            });
+        }
+
+        function selectSuggestion(value) {
+            searchInput.value = value;
+            closeDropdown();
+            searchInput.form.submit();
+        }
+
+        searchInput.addEventListener('input', function () {
+            const query = this.value.trim();
+            clearTimeout(debounceTimer);
+
+            if (query.length < 2) {
+                closeDropdown();
+                return;
+            }
+
+            debounceTimer = setTimeout(function () {
+                fetch(suggestionsUrl + '?q=' + encodeURIComponent(query))
+                    .then(function (res) { return res.ok ? res.json() : { suggestions: [] }; })
+                    .then(function (data) { renderSuggestions(data.suggestions || []); })
+                    .catch(function () { closeDropdown(); });
+            }, 250);
+        });
+
+        searchInput.addEventListener('keydown', function (e) {
+            const items = dropdown.querySelectorAll('.suggestion-item');
+            if (!items.length) return;
+
+            if (e.key === 'ArrowDown') {
+                e.preventDefault();
+                activeIndex = Math.min(activeIndex + 1, items.length - 1);
+                updateActive(items);
+            } else if (e.key === 'ArrowUp') {
+                e.preventDefault();
+                activeIndex = Math.max(activeIndex - 1, 0);
+                updateActive(items);
+            } else if (e.key === 'Enter' && activeIndex >= 0) {
+                e.preventDefault();
+                selectSuggestion(currentItems[activeIndex].value);
+            } else if (e.key === 'Escape') {
+                closeDropdown();
+            }
+        });
+
+        function updateActive(items) {
+            items.forEach(function (el, i) {
+                el.classList.toggle('active', i === activeIndex);
+            });
+            if (activeIndex >= 0) {
+                searchInput.value = currentItems[activeIndex].value;
+            }
+        }
+
+        // Close dropdown when clicking outside
+        document.addEventListener('click', function (e) {
+            if (!e.target.closest('.search-wrap')) {
+                closeDropdown();
+            }
         });
     </script>
 </body>

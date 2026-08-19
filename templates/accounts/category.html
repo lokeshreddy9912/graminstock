@@ -58,12 +58,17 @@
         .notify-btn {
             margin-top: 6px; display: inline-block; font-size: 11px; font-weight: 700;
             color: #c62828; background: #fdecea; border: none; border-radius: 8px; padding: 6px 10px;
+            cursor: pointer;
         }
+        .notify-btn.subscribed { color: #1b5e20; background: #e8f5e9; }
 
         .empty { color: #9ca3af; text-align: center; margin-top: 40px; font-size: 14px; }
     </style>
+    <link rel="stylesheet" href="{% static 'css/responsive.css' %}">
 </head>
 <body>
+
+<form id="csrfForm" style="display:none;">{% csrf_token %}</form>
 
 <div class="topbar">
     <a href="{% url 'home' %}" class="back-btn">
@@ -111,7 +116,10 @@
         <div class="price">₹{{ product.price }}</div>
     </a>
     {% if not product.in_stock %}
-        <button class="notify-btn" type="button" title="Notifications aren't set up yet">Notify Me</button>
+        <button class="notify-btn{% if product.is_notify_subscribed %} subscribed{% endif %}"
+                type="button"
+                data-product-id="{{ product.pk }}"
+                data-mode="{% if product.is_notify_subscribed %}cancel{% else %}notify{% endif %}">{% if product.is_notify_subscribed %}Notifying ✓{% else %}Notify Me{% endif %}</button>
     {% endif %}
 </div>
 {% endfor %}
@@ -121,6 +129,62 @@
         <p class="empty">No products found{% if search_query %} for "{{ search_query }}"{% endif %} in {{ category_label }}.</p>
     {% endif %}
 </div>
+
+<script>
+    // --- Notify Me (out-of-stock alerts) ---
+    (function () {
+        var csrfToken = document.querySelector('#csrfForm [name=csrfmiddlewaretoken]').value;
+        var NOTIFY_URL_TEMPLATE = "{% url 'notify_me' 0 %}";
+        var CANCEL_URL_TEMPLATE = "{% url 'cancel_notify_me' 0 %}";
+
+        document.body.addEventListener('click', function (e) {
+            var btn = e.target.closest('.notify-btn');
+            if (!btn) return;
+
+            var mode = btn.dataset.mode;
+            var pk = btn.dataset.productId;
+            var url = (mode === 'cancel' ? CANCEL_URL_TEMPLATE : NOTIFY_URL_TEMPLATE).replace('/0/', '/' + pk + '/');
+
+            btn.disabled = true;
+            var originalText = btn.textContent;
+            btn.textContent = mode === 'cancel' ? 'Cancelling...' : 'Submitting...';
+
+            var formData = new FormData();
+            formData.append('csrfmiddlewaretoken', csrfToken);
+
+            fetch(url, {
+                method: 'POST',
+                headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                body: formData,
+            })
+                .then(function (res) { return res.json(); })
+                .then(function (data) {
+                    btn.disabled = false;
+                    if (data.status === 'ok') {
+                        if (mode === 'cancel') {
+                            btn.dataset.mode = 'notify';
+                            btn.classList.remove('subscribed');
+                            btn.textContent = 'Notify Me';
+                        } else {
+                            btn.dataset.mode = 'cancel';
+                            btn.classList.add('subscribed');
+                            btn.textContent = 'Notifying ✓';
+                        }
+                    } else if (data.status === 'already_in_stock') {
+                        btn.textContent = 'Back in stock!';
+                    } else {
+                        btn.textContent = originalText;
+                        alert(data.message || 'Something went wrong');
+                    }
+                })
+                .catch(function () {
+                    btn.disabled = false;
+                    btn.textContent = originalText;
+                    alert('Network error - please try again');
+                });
+        });
+    })();
+</script>
 
 </body>
 </html>

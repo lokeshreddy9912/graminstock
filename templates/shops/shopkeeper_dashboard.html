@@ -36,8 +36,8 @@
             box-shadow: 0 6px 20px rgba(0,0,0,0.08); overflow: hidden;
         }
         .shop-card {
-            padding: 14px; display: flex; gap: 12px; align-items: center; cursor: pointer;
-            background: none; border: none; width: 100%; text-align: left; font-family: inherit;
+            padding: 14px; display: flex; gap: 12px; align-items: center;
+            text-decoration: none; color: inherit; width: 100%; font-family: inherit;
         }
         .shop-card img, .shop-card .no-logo {
             width: 46px; height: 46px; border-radius: 12px; object-fit: cover; background: #f4f7f4; flex-shrink: 0;
@@ -53,24 +53,7 @@
         .status-row .state { font-weight: 700; color: #2e7d32; }
         .status-row .state.closed-text { color: #c62828; }
         .addr-row { display: flex; align-items: center; gap: 5px; margin-top: 3px; font-size: 11.5px; color: #9ca3af; }
-        .shop-card .chev { color: #c7ccd1; flex-shrink: 0; transition: transform 0.2s ease; }
-        .shop-card .chev.open { transform: rotate(90deg); }
-
-        /* Expandable details panel inside the card */
-        .shop-details {
-            max-height: 0; overflow: hidden; transition: max-height 0.25s ease;
-            border-top: 1px solid #f1f1f1;
-        }
-        .shop-details.open { max-height: 320px; }
-        .shop-details-inner { padding: 14px; }
-        .detail-line { display: flex; justify-content: space-between; padding: 7px 0; font-size: 13px; }
-        .detail-line .k { color: #6b7280; }
-        .detail-line .v { font-weight: 600; text-align: right; }
-        .shop-logout {
-            display: block; margin-top: 10px; text-align: center;
-            background: #fdecea; color: #c62828; font-weight: 700; font-size: 13px;
-            padding: 11px; border-radius: 10px; text-decoration: none;
-        }
+        .shop-card .chev { color: #c7ccd1; flex-shrink: 0; }
 
         /* Sections */
         .section { padding: 22px 16px 0; }
@@ -105,6 +88,7 @@
         }
         .quick-icon.amber { background: #fff8e6; color: #f9a825; }
         .quick-icon.purple { background: #f5f0fb; color: #7b3fbf; }
+        .quick-icon.blue { background: #e8f1fd; color: #1565c0; }
         .quick-item span { font-size: 12px; font-weight: 600; text-align: center; }
 
         /* Recent products / empty state */
@@ -127,6 +111,7 @@
         .empty-note p.title { font-size: 13px; font-weight: 600; color: #6b7280; }
         .empty-note p.sub { font-size: 11.5px; color: #9ca3af; margin-top: 4px; }
     </style>
+     <link rel="stylesheet" href="{% static 'css/responsive.css' %}">
 </head>
 <body>
 
@@ -137,18 +122,24 @@
                 <p>Welcome back to your store</p>
             </div>
             <div class="hero-actions">
-                <div class="icon-btn">
+                <a href="{% url 'shop_notifications' %}" class="icon-btn">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
-                </div>
-                <div class="icon-btn avatar">
+                    {% if unread_shop_notifications_count > 0 %}
+                    <span class="badge">{{ unread_shop_notifications_count }}</span>
+                    {% endif %}
+                </a>
+                <a href="{% url 'shopkeeper_dashboard' %}" class="icon-btn avatar">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9.5 12 3l9 6.5V21a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z"/></svg>
-                </div>
+                </a>
+                <a href="{% url 'shopkeeper_profile' %}" class="icon-btn">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M6 21v-1a6 6 0 0 1 12 0v1"/></svg>
+                </a>
             </div>
         </div>
     </div>
 
     <div class="shop-card-wrap">
-        <button type="button" class="shop-card" onclick="toggleShopDetails()">
+        <div class="shop-card">
             {% if shopkeeper.shop_logo %}
                 <img src="{{ shopkeeper.shop_logo.url }}" alt="{{ shopkeeper.shop_name }}">
             {% else %}
@@ -168,18 +159,6 @@
                     <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
                     <span>{{ shopkeeper.street }}, {{ shopkeeper.village }}, {{ shopkeeper.pincode }}</span>
                 </div>
-            </div>
-            <svg id="shopChevron" class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
-        </button>
-
-        <div id="shopDetails" class="shop-details">
-            <div class="shop-details-inner">
-                <div class="detail-line"><span class="k">Owner</span><span class="v">{{ shopkeeper.owner_name }}</span></div>
-                <div class="detail-line"><span class="k">Mobile</span><span class="v">{{ shopkeeper.mobile_number }}</span></div>
-                <div class="detail-line"><span class="k">Village</span><span class="v">{{ shopkeeper.village }}, {{ shopkeeper.mandal }}</span></div>
-                <div class="detail-line"><span class="k">District</span><span class="v">{{ shopkeeper.district }}, {{ shopkeeper.state }}</span></div>
-                <div class="detail-line"><span class="k">Hours</span><span class="v">{{ shopkeeper.opening_time|time:"g:i A" }} – {{ shopkeeper.closing_time|time:"g:i A" }}</span></div>
-                <a href="{% url 'shopkeeper_logout' %}" class="shop-logout">Logout</a>
             </div>
         </div>
     </div>
@@ -203,7 +182,7 @@
                 </div>
                 <div class="num">{{ low_stock }}</div>
                 <div class="label">Low Stock</div>
-                <a href="{% url 'product_list' %}" class="action green-link">View</a>
+                <a href="{% url 'product_list' %}?stock=low" class="action green-link">View</a>
             </div>
             <div class="stat-card">
                 <div class="stat-icon red">
@@ -211,15 +190,15 @@
                 </div>
                 <div class="num">{{ out_of_stock }}</div>
                 <div class="label">Out of Stock</div>
-                <a href="{% url 'product_list' %}" class="action green-link">Restock</a>
+                <a href="{% url 'product_list' %}?stock=out" class="action green-link">Restock</a>
             </div>
             <div class="stat-card">
                 <div class="stat-icon grey">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 18V6a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h1"/><path d="M15 18H9"/><path d="M19 18h1a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.62L18 8h-4v10"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg>
                 </div>
-                <div class="num">—</div>
-                <div class="label">Customers</div>
-                <span class="action muted">Coming soon</span>
+                <div class="num">{{ new_orders }}</div>
+                <div class="label">New Orders</div>
+                <a href="{% url 'shop_orders' %}" class="action green-link">Review</a>
             </div>
         </div>
     </div>
@@ -249,24 +228,24 @@
             </a>
         </div>
         <div class="quick-grid">
-            <div class="quick-item disabled">
+            <a href="{% url 'shop_orders' %}" class="quick-item">
+                <div class="quick-icon blue">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 18V6a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h1"/><path d="M15 18H9"/><path d="M19 18h1a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.62L18 8h-4v10"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg>
+                </div>
+                <span>Orders</span>
+            </a>
+            <a href="{% url 'sales_report' %}" class="quick-item">
                 <div class="quick-icon amber">
                     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-3"/></svg>
                 </div>
                 <span>Sales Report</span>
-            </div>
-            <div class="quick-item disabled">
-                <div class="quick-icon">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 18V6a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h1"/><path d="M15 18H9"/><path d="M19 18h1a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.62L18 8h-4v10"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg>
+            </a>
+            <a href="{% url 'add_offline_sale' %}" class="quick-item">
+                <div class="quick-icon purple">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
                 </div>
-                <span>Deliveries</span>
-            </div>
-            <div class="quick-item disabled">
-                <div class="quick-icon">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M2 12h20"/></svg>
-                </div>
-                <span></span>
-            </div>
+                <span>Add Offline Sale</span>
+            </a>
         </div>
     </div>
 
@@ -297,15 +276,6 @@
             </div>
         {% endif %}
     </div>
-
-    <script>
-        function toggleShopDetails() {
-            var panel = document.getElementById('shopDetails');
-            var chevron = document.getElementById('shopChevron');
-            panel.classList.toggle('open');
-            chevron.classList.toggle('open');
-        }
-    </script>
 
 </body>
 </html>

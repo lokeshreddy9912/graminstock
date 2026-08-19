@@ -1,15 +1,17 @@
 import re
 import math
-from django.db import models
+from django.db import models, transaction
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
 from .models import Customer, Address, CartItem
 from django.http import JsonResponse
 from django.utils import timezone
 from django.db.models import Prefetch
+from django.views.decorators.http import require_POST
+from django.views.decorators.cache import never_cache
 from apps.products.models import Product, Offer
 from apps.shops.models import Shopkeeper
-from .models import Customer, Address, CartItem, Order, OrderItem
+from .models import Customer, Address, CartItem, Order, OrderItem, Notification, StockAlert
 
 
 def _haversine_km(lat1, lon1, lat2, lon2):
@@ -23,6 +25,23 @@ def _haversine_km(lat1, lon1, lat2, lon2):
     dlambda = math.radians(lon2 - lon1)
     a = math.sin(dphi / 2) ** 2 + math.cos(phi1) * math.cos(phi2) * math.sin(dlambda / 2) ** 2
     return r * 2 * math.asin(math.sqrt(a))
+
+
+def _cart_count(customer):
+    """Total number of items (sum of quantities) in a customer's cart."""
+    return CartItem.objects.filter(customer=customer).aggregate(
+        total=models.Sum('quantity')
+    )['total'] or 0
+
+def landing_view(request):
+    """
+    Entry point ('/'). Lets a visitor pick Customer or Shopkeeper.
+    The chosen link (login) itself decides whether to show the login
+    form or skip straight to home/dashboard for a returning, already
+    logged-in user.
+    """
+    return render(request, 'landing/landing.html')
+
 
 def signup_view(request):
     if request.method == 'POST':
@@ -71,12 +90,22 @@ def signup_view(request):
         customer.set_password(password)
         customer.save()
 
+        Notification.notify_customer(
+            customer, 'welcome',
+            "Welcome to GraminStock!",
+            "Browse shops near you and start ordering fresh groceries, tools, and more.",
+        )
+
         messages.success(request, "Account created successfully. Please log in.")
         return redirect('login')
 
     return render(request, 'accounts/signup.html')
 
 def login_view(request):
+    # Already logged in (returning visit) -> skip login, go straight home.
+    if request.session.get('customer_id'):
+        return redirect('home')
+
     if request.method == 'POST':
         mobile_number = request.POST.get('mobile_number')
         password = request.POST.get('password')
@@ -88,6 +117,10 @@ def login_view(request):
             return redirect('login')
 
         if customer.check_password(password):
+            # Only touch this role's own key. Don't flush the whole
+            # session -- a shopkeeper may be logged in in the same
+            # browser (different tab) and shouldn't get logged out
+            # just because a customer logs in here.
             request.session['customer_id'] = customer.id
             return redirect('home')
         else:
@@ -98,7 +131,11 @@ def login_view(request):
 
 
 def logout_view(request):
-    request.session.flush()
+    # Only clear this role's own key -- don't flush the whole session,
+    # or a shopkeeper logged in in the same browser (different tab)
+    # would get logged out too.
+    request.session.pop('customer_id', None)
+    request.session.cycle_key()
     return redirect('login')
 def location_permission_view(request):
     return render(request, 'accounts/location_permission.html')
@@ -289,6 +326,7 @@ def delete_address_view(request, pk):
     return redirect('manage_addresses')
 
 
+@never_cache
 def home_view(request):
     if not request.session.get('customer_id'):
         return redirect('login')
@@ -299,7 +337,7 @@ def home_view(request):
         request.session.flush()
         return redirect('login')
 
-    available = Product.objects.filter(shopkeeper__is_approved=True)
+    available = Product.objects.filter(shopkeeper__is_approved=True, is_active=True)
 
     search_query = request.GET.get('q', '').strip()
     selected_category = request.GET.get('category', '')
@@ -359,6 +397,14 @@ def home_view(request):
                 if best_offer else None
             )
 
+        out_of_stock_ids = {p.pk for p in popular_products if not p.in_stock}
+        subscribed_ids = set(
+            StockAlert.objects.filter(customer=customer, product_id__in=out_of_stock_ids)
+            .values_list('product_id', flat=True)
+        ) if out_of_stock_ids else set()
+        for product in popular_products:
+            product.is_notify_subscribed = product.pk in subscribed_ids
+
     context = {
         'customer': customer,
         'popular_products': popular_products,
@@ -366,8 +412,45 @@ def home_view(request):
         'selected_category': selected_category,
         'selected_category_label': selected_category_label,
         'search_query': search_query,
+        'cart_count': _cart_count(customer),
     }
     return render(request, 'accounts/home.html', context)
+def product_search_suggestions_view(request):
+    """Returns up to 8 matching product suggestions as JSON for the
+    customer home page's live search dropdown. Scoped to products from
+    approved, active shopkeepers."""
+    if not request.session.get('customer_id'):
+        return JsonResponse({'suggestions': []}, status=401)
+
+    query = request.GET.get('q', '').strip()
+    if not query or len(query) < 2:
+        return JsonResponse({'suggestions': []})
+
+    matches = Product.objects.filter(
+        shopkeeper__is_approved=True,
+        is_active=True,
+    ).filter(
+        models.Q(name__icontains=query) | models.Q(brand__icontains=query)
+    ).select_related('shopkeeper').order_by('name')[:8]
+
+    suggestions = []
+    seen = set()
+    for product in matches:
+        label = f"{product.name} · {product.brand}" if product.brand else product.name
+        if label in seen:
+            continue
+        seen.add(label)
+        suggestions.append({
+            'label': label,
+            'value': product.name,
+            'pk': product.pk,
+            'photo': product.photo.url if product.photo else '',
+        })
+
+    return JsonResponse({'suggestions': suggestions})
+
+
+@never_cache
 def product_detail_view(request, pk):
     if not request.session.get('customer_id'):
         return redirect('login')
@@ -382,6 +465,7 @@ def product_detail_view(request, pk):
         Product.objects.select_related('shopkeeper'),
         pk=pk,
         shopkeeper__is_approved=True,
+        is_active=True,
     )
 
     today = timezone.localdate()
@@ -409,9 +493,19 @@ def product_detail_view(request, pk):
         'offer': offer,
         'discounted_price': discounted_price,
         'delivery_available': product.shopkeeper.delivery_available,
+        'pickup_available': product.shopkeeper.pickup_available,
         'distance_km': distance_km,
+        'cart_count': _cart_count(customer),
+        'is_notify_subscribed': (
+            not product.in_stock
+            and StockAlert.objects.filter(customer=customer, product=product).exists()
+        ),
+
     }
     return render(request, 'accounts/product_detail.html', context)
+
+
+@never_cache
 def category_view(request, category):
     if not request.session.get('customer_id'):
         return redirect('login')
@@ -427,12 +521,21 @@ def category_view(request, category):
         return redirect('home')
 
     products = Product.objects.filter(
-        shopkeeper__is_approved=True, category=category
+        shopkeeper__is_approved=True, category=category, is_active=True
     ).select_related('shopkeeper').order_by('-created_at')
 
     search_query = request.GET.get('q', '').strip()
     if search_query:
         products = products.filter(name__icontains=search_query)
+
+    products = list(products)
+    out_of_stock_ids = {p.pk for p in products if not p.in_stock}
+    subscribed_ids = set(
+        StockAlert.objects.filter(customer=customer, product_id__in=out_of_stock_ids)
+        .values_list('product_id', flat=True)
+    ) if out_of_stock_ids else set()
+    for product in products:
+        product.is_notify_subscribed = product.pk in subscribed_ids
 
     context = {
         'customer': customer,
@@ -444,6 +547,7 @@ def category_view(request, category):
     return render(request, 'accounts/category.html', context)
 
 
+@never_cache
 def category_shops_view(request, category):
     if not request.session.get('customer_id'):
         return redirect('login')
@@ -462,10 +566,11 @@ def category_shops_view(request, category):
     shops = Shopkeeper.objects.filter(
         is_approved=True,
         products__category=category,
+        products__is_active=True,
     ).distinct().prefetch_related(
         Prefetch(
             'products',
-            queryset=Product.objects.filter(category=category).order_by('-created_at'),
+            queryset=Product.objects.filter(category=category, is_active=True).order_by('-created_at'),
             to_attr='category_products',
         )
     )
@@ -474,6 +579,20 @@ def category_shops_view(request, category):
     for shop in shops:
         shop.distance_km = _haversine_km(customer.latitude, customer.longitude, shop.latitude, shop.longitude)
     shops.sort(key=lambda s: (s.distance_km is None, s.distance_km))
+
+    out_of_stock_ids = {
+        product.pk
+        for shop in shops
+        for product in shop.category_products
+        if not product.in_stock
+    }
+    subscribed_ids = set(
+        StockAlert.objects.filter(customer=customer, product_id__in=out_of_stock_ids)
+        .values_list('product_id', flat=True)
+    ) if out_of_stock_ids else set()
+    for shop in shops:
+        for product in shop.category_products:
+            product.is_notify_subscribed = product.pk in subscribed_ids
 
     context = {
         'customer': customer,
@@ -533,10 +652,14 @@ def add_to_cart_view(request, pk):
     if request.method != 'POST' or not request.session.get('customer_id'):
         return redirect('login')
 
+    is_ajax = request.headers.get('X-Requested-With') == 'XMLHttpRequest'
+
     customer = get_object_or_404(Customer, id=request.session['customer_id'])
     product = get_object_or_404(Product, pk=pk, shopkeeper__is_approved=True)
 
     if not product.in_stock:
+        if is_ajax:
+            return JsonResponse({'status': 'error', 'message': 'This product is out of stock'}, status=400)
         messages.error(request, "This product is out of stock")
         return redirect('product_detail', pk=pk)
 
@@ -546,6 +669,13 @@ def add_to_cart_view(request, pk):
     if not created:
         cart_item.quantity += 1
         cart_item.save(update_fields=['quantity'])
+
+    if is_ajax:
+        return JsonResponse({
+            'status': 'ok',
+            'cart_count': _cart_count(customer),
+            'product_name': product.name,
+        })
 
     messages.success(request, f"{product.name} added to cart")
     return redirect('cart')
@@ -680,8 +810,21 @@ def checkout_view(request):
     delivery_latitude = selected_address.latitude if selected_address else customer.latitude
     delivery_longitude = selected_address.longitude if selected_address else customer.longitude
 
-    if not delivery_address:
-        messages.error(request, "Please add a delivery address before checking out")
+    # Work out fulfillment options per shop: some shops only deliver, some
+    # only offer pickup, and some let the customer pick either.
+    for group in grouped:
+        shop = group['shop']
+        can_deliver = bool(shop.delivery_available)
+        can_pickup = bool(shop.pickup_available)
+        group['can_deliver'] = can_deliver
+        group['can_pickup'] = can_pickup
+        group['choice_required'] = can_deliver and can_pickup
+        group['default_method'] = 'delivery' if can_deliver else 'pickup'
+
+    delivery_only_groups = any(g['can_deliver'] and not g['can_pickup'] for g in grouped)
+
+    if not delivery_address and delivery_only_groups:
+        messages.error(request, "Please add a delivery address before checking out, or choose pickup for every shop below")
         return redirect('manage_addresses')
 
     if request.method == 'POST':
@@ -694,18 +837,50 @@ def checkout_view(request):
             messages.error(request, f"Not enough stock for: {names}. Please update your cart.")
             return redirect('cart')
 
+        # Resolve the chosen fulfillment method per shop, falling back to
+        # whatever that shop actually supports.
+        for group in grouped:
+            shop = group['shop']
+            method = request.POST.get(f"fulfillment_{shop.id}", group['default_method'])
+            if method == 'delivery' and not group['can_deliver']:
+                method = 'pickup'
+            elif method == 'pickup' and not group['can_pickup']:
+                method = 'delivery'
+            group['chosen_method'] = method
+
+        needs_address = any(g['chosen_method'] == 'delivery' for g in grouped)
+        if needs_address and not delivery_address:
+            messages.error(request, "Please add a delivery address, or switch every shop to pickup")
+            return redirect('manage_addresses')
+
         created_orders = []
         for group in grouped:
+            is_pickup = group['chosen_method'] == 'pickup'
+
+            # Lock this shop's row and hand out the next order number in its
+            # own sequence (1, 2, 3...), independent of every other shop.
+            with transaction.atomic():
+                shop = Shopkeeper.objects.select_for_update().get(pk=group['shop'].pk)
+                shop.last_order_number += 1
+                shop.save(update_fields=['last_order_number'])
+                next_number = shop.last_order_number
+
             order = Order.objects.create(
                 customer=customer,
                 shopkeeper=group['shop'],
-                delivery_address=delivery_address,
-                delivery_latitude=delivery_latitude,
-                delivery_longitude=delivery_longitude,
+                shop_order_number=next_number,
+                fulfillment_method='pickup' if is_pickup else 'delivery',
+                delivery_address='' if is_pickup else delivery_address,
+                delivery_latitude=None if is_pickup else delivery_latitude,
+                delivery_longitude=None if is_pickup else delivery_longitude,
                 payment_method='cod',
                 total_amount=group['shop_total'],
             )
             for item in group['items']:
+                # Stock is intentionally NOT reduced here. It's reduced only
+                # once the shopkeeper confirms the order (see
+                # apps.shops.views.update_order_status_view), so a placed-but-
+                # not-yet-confirmed order doesn't tie up inventory.
                 OrderItem.objects.create(
                     order=order,
                     product=item.product,
@@ -713,9 +888,20 @@ def checkout_view(request):
                     unit_price=item.unit_price,
                     quantity=item.quantity,
                 )
-                item.product.stock = models.F('stock') - item.quantity
-                item.product.save(update_fields=['stock'])
             created_orders.append(order.pk)
+
+            Notification.notify_customer(
+                customer, 'order_placed',
+                "Order placed",
+                f"Your order #{order.shop_order_number} from {group['shop'].shop_name} has been placed.",
+                order=order,
+            )
+            Notification.notify_shopkeeper(
+                group['shop'], 'new_order',
+                "New order received",
+                f"New order #{order.shop_order_number} from {customer.name} — ₹{group['shop_total']}.",
+                order=order,
+            )
 
         CartItem.objects.filter(customer=customer).delete()
 
@@ -729,6 +915,22 @@ def checkout_view(request):
         'delivery_address': delivery_address,
     }
     return render(request, 'accounts/checkout.html', context)
+ORDER_STATUS_STEPS_DELIVERY = ['placed', 'confirmed', 'out_for_delivery', 'delivered']
+ORDER_STATUS_STEPS_PICKUP = ['placed', 'packed', 'delivered']
+
+def _annotate_order_progress(order):
+        """Attach display helpers used by the status line + order summary."""
+        order.is_cancelled = order.status == 'cancelled'
+        steps = ORDER_STATUS_STEPS_PICKUP if order.fulfillment_method == 'pickup' else ORDER_STATUS_STEPS_DELIVERY
+        order.status_steps_total = len(steps)
+        order.status_step = (
+            steps.index(order.status) + 1
+            if order.status in steps else 0
+        )
+        items = list(order.items.all())
+        order.first_item = items[0] if items else None
+        order.extra_items_count = max(len(items) - 1, 0)
+        return order
 
 
 def order_success_view(request):
@@ -739,11 +941,14 @@ def order_success_view(request):
     orders = list(
         Order.objects.filter(pk__in=order_ids, customer_id=request.session['customer_id'])
         .select_related('shopkeeper')
-        .prefetch_related('items')
+        .prefetch_related('items', 'items__product')
     )
 
     if not orders:
         return redirect('home')
+
+    for order in orders:
+        _annotate_order_progress(order)
 
     context = {
         'orders': orders,
@@ -765,12 +970,224 @@ def my_orders_view(request):
     orders = list(
         Order.objects.filter(customer=customer)
         .select_related('shopkeeper')
-        .prefetch_related('items')
+        .prefetch_related('items', 'items__product')
         .order_by('-created_at')
     )
+
+    for order in orders:
+        _annotate_order_progress(order)
 
     context = {
         'customer': customer,
         'orders': orders,
     }
     return render(request, 'accounts/my_orders.html', context)
+
+
+def order_detail_view(request, pk):
+    if not request.session.get('customer_id'):
+        return redirect('login')
+
+    order = get_object_or_404(
+        Order.objects.select_related('shopkeeper').prefetch_related('items', 'items__product'),
+        pk=pk, customer_id=request.session['customer_id']
+    )
+    _annotate_order_progress(order)
+
+    context = {
+        'order': order,
+    }
+    return render(request, 'accounts/order_detail.html', context)
+
+
+def cancel_order_view(request, pk):
+    if not request.session.get('customer_id'):
+        return redirect('login')
+
+    order = get_object_or_404(
+        Order.objects.select_related('shopkeeper').prefetch_related('items', 'items__product'),
+        pk=pk, customer_id=request.session['customer_id']
+    )
+
+    cancellable_statuses = ('placed', 'packed') if order.fulfillment_method == 'pickup' else ('placed', 'confirmed')
+
+    if request.method == 'POST':
+        if order.status in cancellable_statuses:
+            order.status = 'cancelled'
+            order.save(update_fields=['status'])
+            messages.success(request, f"Order #{order.pk} was cancelled.")
+            Notification.notify_shopkeeper(
+                order.shopkeeper, 'order_cancelled_by_customer',
+                "Order cancelled by customer",
+                f"Order #{order.shop_order_number} was cancelled by {order.customer.name}.",
+                order=order,
+            )
+        else:
+            messages.error(request, "This order can no longer be cancelled — it's already on its way or delivered.")
+        return redirect('order_detail', pk=order.pk)
+
+    if order.status not in cancellable_statuses:
+        messages.error(request, "This order can no longer be cancelled — it's already on its way or delivered.")
+        return redirect('order_detail', pk=order.pk)
+
+    _annotate_order_progress(order)
+    context = {
+        'order': order,
+    }
+    return render(request, 'accounts/cancel_order.html', context)
+
+
+def profile_view(request):
+    if not request.session.get('customer_id'):
+        return redirect('login')
+
+    try:
+        customer = Customer.objects.get(id=request.session['customer_id'])
+    except Customer.DoesNotExist:
+        request.session.flush()
+        return redirect('login')
+
+    context = {
+        'customer': customer,
+        'orders_count': Order.objects.filter(customer=customer).count(),
+        'addresses_count': customer.addresses.count(),
+    }
+    return render(request, 'accounts/profile.html', context)
+
+
+def edit_profile_view(request):
+    if not request.session.get('customer_id'):
+        return redirect('login')
+
+    try:
+        customer = Customer.objects.get(id=request.session['customer_id'])
+    except Customer.DoesNotExist:
+        request.session.flush()
+        return redirect('login')
+
+    if request.method == 'POST':
+        name = request.POST.get('name', '').strip()
+        email = request.POST.get('email', '').strip()
+        mobile_number = request.POST.get('mobile_number', '').strip()
+
+        if len(name) < 3:
+            messages.error(request, "Please enter a valid name")
+            return redirect('edit_profile')
+
+        if not re.fullmatch(r'[^@\s]+@[^@\s]+\.[^@\s]+', email):
+            messages.error(request, "Enter a valid email address")
+            return redirect('edit_profile')
+
+        if Customer.objects.filter(email=email).exclude(pk=customer.pk).exists():
+            messages.error(request, "That email is already in use")
+            return redirect('edit_profile')
+
+        if not re.fullmatch(r'[6-9]\d{9}', mobile_number):
+            messages.error(request, "Enter a valid 10-digit mobile number")
+            return redirect('edit_profile')
+
+        if Customer.objects.filter(mobile_number=mobile_number).exclude(pk=customer.pk).exists():
+            messages.error(request, "That mobile number is already in use")
+            return redirect('edit_profile')
+
+        customer.name = name
+        customer.email = email
+        customer.mobile_number = mobile_number
+        customer.save(update_fields=['name', 'email', 'mobile_number'])
+
+        messages.success(request, "Profile updated")
+        return redirect('profile')
+
+    return render(request, 'accounts/edit_profile.html', {'customer': customer})
+
+
+def change_password_view(request):
+    if not request.session.get('customer_id'):
+        return redirect('login')
+
+    try:
+        customer = Customer.objects.get(id=request.session['customer_id'])
+    except Customer.DoesNotExist:
+        request.session.flush()
+        return redirect('login')
+
+    if request.method == 'POST':
+        current_password = request.POST.get('current_password', '')
+        new_password = request.POST.get('new_password', '')
+        confirm_password = request.POST.get('confirm_password', '')
+
+        if not customer.check_password(current_password):
+            messages.error(request, "Current password is incorrect")
+            return redirect('change_password')
+
+        if len(new_password) < 6 or not re.search(r'[A-Za-z]', new_password) or not re.search(r'\d', new_password):
+            messages.error(request, "New password must be at least 6 characters and include a letter and a number")
+            return redirect('change_password')
+
+        if new_password != confirm_password:
+            messages.error(request, "New passwords do not match")
+            return redirect('change_password')
+
+        customer.set_password(new_password)
+        customer.save(update_fields=['password'])
+
+        return render(request, 'accounts/password_changed.html', {'customer': customer})
+
+    return render(request, 'accounts/change_password.html', {'customer': customer})
+
+
+@never_cache
+def notifications_view(request):
+    if not request.session.get('customer_id'):
+        return redirect('login')
+
+    customer_id = request.session['customer_id']
+    notifications = list(
+        Notification.objects.filter(recipient_type='customer', customer_id=customer_id)
+        .select_related('order', 'offer', 'product')[:100]
+    )
+
+    Notification.objects.filter(
+        recipient_type='customer', customer_id=customer_id, is_read=False
+    ).update(is_read=True)
+
+    return render(request, 'accounts/notifications.html', {'notifications': notifications})
+
+
+@require_POST
+def delete_notification_view(request, pk):
+    if not request.session.get('customer_id'):
+        return redirect('login')
+
+    customer_id = request.session['customer_id']
+    Notification.objects.filter(
+        pk=pk, recipient_type='customer', customer_id=customer_id
+    ).delete()
+
+    return redirect('notifications')
+
+
+@never_cache
+def clear_notifications_confirm_view(request):
+    if not request.session.get('customer_id'):
+        return redirect('login')
+
+    customer_id = request.session['customer_id']
+    count = Notification.objects.filter(
+        recipient_type='customer', customer_id=customer_id
+    ).count()
+
+    return render(request, 'accounts/clear_notifications_confirm.html', {'count': count})
+
+
+@require_POST
+def clear_notifications_view(request):
+    if not request.session.get('customer_id'):
+        return redirect('login')
+
+    customer_id = request.session['customer_id']
+    Notification.objects.filter(
+        recipient_type='customer', customer_id=customer_id
+    ).delete()
+
+    return redirect('notifications')

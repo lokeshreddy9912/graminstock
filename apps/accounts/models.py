@@ -56,22 +56,36 @@ class CartItem(models.Model):
 
     def __str__(self):
         return f"{self.quantity} x {self.product.name} ({self.customer.name})"
+
+
 class Order(models.Model):
     PAYMENT_METHOD_CHOICES = [
         ('cod', 'Cash on Delivery'),
     ]
+    FULFILLMENT_METHOD_CHOICES = [
+        ('delivery', 'Home Delivery'),
+        ('pickup', 'Self Pickup'),
+    ]
+
     STATUS_CHOICES = [
         ('placed', 'Placed'),
         ('confirmed', 'Confirmed'),
+        ('packed', 'Packed'),
         ('out_for_delivery', 'Out for Delivery'),
         ('delivered', 'Delivered'),
         ('cancelled', 'Cancelled'),
     ]
-
     customer = models.ForeignKey(Customer, related_name='orders', on_delete=models.CASCADE)
     shopkeeper = models.ForeignKey('shops.Shopkeeper', related_name='orders', on_delete=models.CASCADE)
 
-    delivery_address = models.TextField()
+    # Per-shop order number: 1, 2, 3... independently for each shopkeeper.
+    # (The database id/pk stays globally unique and is still what's used in
+    # URLs like /shop/orders/<pk>/update/ -- this field is only for display.)
+    shop_order_number = models.PositiveIntegerField(default=0)
+
+    fulfillment_method = models.CharField(max_length=10, choices=FULFILLMENT_METHOD_CHOICES, default='delivery')
+
+    delivery_address = models.TextField(blank=True, default='')
     delivery_latitude = models.DecimalField(max_digits=9, decimal_places=6, null=True, blank=True)
     delivery_longitude = models.DecimalField(max_digits=9, decimal_places=6, null=True, blank=True)
 
@@ -85,7 +99,7 @@ class Order(models.Model):
         ordering = ['-created_at']
 
     def __str__(self):
-        return f"Order #{self.pk} - {self.customer.name} ({self.get_status_display()})"
+        return f"Order #{self.shop_order_number} - {self.customer.name} ({self.get_status_display()})"
 
 
 class OrderItem(models.Model):
@@ -102,3 +116,81 @@ class OrderItem(models.Model):
 
     def __str__(self):
         return f"{self.quantity} x {self.product_name}"
+
+
+class Notification(models.Model):
+    RECIPIENT_TYPE_CHOICES = [
+        ('customer', 'Customer'),
+        ('shopkeeper', 'Shopkeeper'),
+    ]
+
+    TYPE_CHOICES = [
+        # Customer-facing
+        ('order_placed', 'Order Placed'),
+        ('order_confirmed', 'Order Confirmed'),
+        ('order_packed', 'Order Packed'),
+        ('order_out_for_delivery', 'Out for Delivery'),
+        ('order_delivered', 'Order Delivered'),
+        ('order_cancelled', 'Order Cancelled'),
+        ('new_offer', 'New Offer'),
+        ('welcome', 'Welcome'),
+        ('back_in_stock', 'Back In Stock'),
+        # Shopkeeper-facing
+        ('new_order', 'New Order'),
+        ('order_cancelled_by_customer', 'Order Cancelled by Customer'),
+        ('low_stock', 'Low Stock'),
+        ('out_of_stock', 'Out of Stock'),
+        ('account_approved', 'Account Approved'),
+    ]
+
+    recipient_type = models.CharField(max_length=10, choices=RECIPIENT_TYPE_CHOICES)
+    customer = models.ForeignKey(Customer, null=True, blank=True, related_name='notifications', on_delete=models.CASCADE)
+    shopkeeper = models.ForeignKey('shops.Shopkeeper', null=True, blank=True, related_name='notifications', on_delete=models.CASCADE)
+
+    notif_type = models.CharField(max_length=30, choices=TYPE_CHOICES)
+    title = models.CharField(max_length=150)
+    message = models.CharField(max_length=255)
+
+    order = models.ForeignKey(Order, null=True, blank=True, related_name='notifications', on_delete=models.CASCADE)
+    offer = models.ForeignKey('products.Offer', null=True, blank=True, related_name='notifications', on_delete=models.CASCADE)
+    product = models.ForeignKey('products.Product', null=True, blank=True, related_name='notifications', on_delete=models.CASCADE)
+
+    is_read = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f"[{self.get_recipient_type_display()}] {self.title}"
+
+    @classmethod
+    def notify_customer(cls, customer, notif_type, title, message, order=None, offer=None, product=None):
+        return cls.objects.create(
+            recipient_type='customer', customer=customer,
+            notif_type=notif_type, title=title, message=message,
+            order=order, offer=offer, product=product,
+        )
+
+    @classmethod
+    def notify_shopkeeper(cls, shopkeeper, notif_type, title, message, order=None, offer=None, product=None):
+        return cls.objects.create(
+            recipient_type='shopkeeper', shopkeeper=shopkeeper,
+            notif_type=notif_type, title=title, message=message,
+            order=order, offer=offer, product=product,
+        )
+
+
+class StockAlert(models.Model):
+    """A customer's request to be notified when an out-of-stock product
+    becomes available again. Cleared automatically once the notification
+    is sent."""
+    customer = models.ForeignKey(Customer, related_name='stock_alerts', on_delete=models.CASCADE)
+    product = models.ForeignKey('products.Product', related_name='stock_alerts', on_delete=models.CASCADE)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        unique_together = ('customer', 'product')
+
+    def __str__(self):
+        return f"{self.customer.name} wants {self.product.name}"

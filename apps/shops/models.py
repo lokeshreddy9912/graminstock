@@ -28,9 +28,15 @@ class Shopkeeper(models.Model):
     closing_time = models.TimeField()
     delivery_available = models.BooleanField(default=False)
     delivery_radius_km = models.DecimalField(max_digits=5, decimal_places=1, null=True, blank=True)
+    pickup_available = models.BooleanField(default=True)
 
     is_approved = models.BooleanField(default=False)  # admin can verify shopkeepers before they go live
     created_at = models.DateTimeField(auto_now_add=True)
+
+    # Tracks the last per-shop order number handed out (see Order.shop_order_number).
+    # Incremented atomically at checkout so each shop's orders are numbered 1, 2, 3...
+    # independently of every other shop.
+    last_order_number = models.PositiveIntegerField(default=0)
 
     def set_password(self, raw_password):
         self.password = make_password(raw_password)

@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <title>{{ category_label }} - GraminStock</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    {% load static %}
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; }
         body { max-width: 480px; margin: 0 auto; padding-bottom: 30px; background: #fff; color: #1f2937; }
@@ -26,6 +27,17 @@
         }
         .hours-row { display: flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 12px; color: #6b7280; }
         .hours-row svg { flex-shrink: 0; color: #9ca3af; }
+
+        .badge-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+        .fulfillment-pill {
+            font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 20px;
+        }
+        .fulfillment-pill.yes { background: #e8f5e9; color: #1b5e20; }
+        .fulfillment-pill.no { background: #f3f4f6; color: #9ca3af; }
+        .shop-phone {
+            display: inline-flex; align-items: center; gap: 5px; margin-top: 8px;
+            font-size: 12px; font-weight: 600; color: #2e7d32; text-decoration: none;
+        }
 
         .product-grid {
             display: flex; gap: 10px; margin-top: 14px;
@@ -60,11 +72,20 @@
             text-overflow: ellipsis; white-space: nowrap;
         }
         .product-card .price { font-size: 13px; font-weight: 700; }
+        .notify-btn {
+            margin-top: 6px; display: inline-block; font-size: 10.5px; font-weight: 700;
+            color: #c62828; background: #fdecea; border: none; border-radius: 8px; padding: 5px 8px;
+            cursor: pointer; width: 100%;
+        }
+        .notify-btn.subscribed { color: #1b5e20; background: #e8f5e9; }
 
         .empty { color: #9ca3af; text-align: center; margin-top: 40px; font-size: 14px; padding: 0 20px; }
     </style>
+     <link rel="stylesheet" href="{% static 'css/responsive.css' %}">
 </head>
 <body>
+
+<form id="csrfForm" style="display:none;">{% csrf_token %}</form>
 
 <div class="topbar">
     <a class="back" href="{% url 'home' %}">
@@ -92,6 +113,23 @@
             Open {{ shop.opening_time|time:"g:i A" }} – {{ shop.closing_time|time:"g:i A" }}
         </div>
 
+        <div class="badge-row">
+            {% if shop.delivery_available %}
+                <span class="fulfillment-pill yes">🚚 Delivery</span>
+            {% else %}
+                <span class="fulfillment-pill no">🚚 No delivery</span>
+            {% endif %}
+            {% if shop.pickup_available %}
+                <span class="fulfillment-pill yes">🏬 Pickup</span>
+            {% else %}
+                <span class="fulfillment-pill no">🏬 No pickup</span>
+            {% endif %}
+        </div>
+        <a class="shop-phone" href="tel:{{ shop.mobile_number }}">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.362 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.338 1.85.573 2.81.7A2 2 0 0 1 22 16.92Z"/></svg>
+            {{ shop.mobile_number }}
+        </a>
+
         <div class="product-grid">
             {% for product in shop.category_products %}
             <a class="product-card" href="{% url 'product_detail' product.pk %}">
@@ -109,6 +147,13 @@
                 {% endif %}
                 <h3>{{ product.name }}</h3>
                 <div class="price">₹{{ product.price }}</div>
+                {% if not product.in_stock %}
+                    <button class="notify-btn{% if product.is_notify_subscribed %} subscribed{% endif %}"
+                            type="button"
+                            data-product-id="{{ product.pk }}"
+                            data-mode="{% if product.is_notify_subscribed %}cancel{% else %}notify{% endif %}"
+                            onclick="event.preventDefault();">{% if product.is_notify_subscribed %}Notifying ✓{% else %}Notify Me{% endif %}</button>
+                {% endif %}
             </a>
             {% endfor %}
         </div>
@@ -117,6 +162,62 @@
 {% else %}
     <p class="empty">No shops have {{ category_label|lower }} listed yet.</p>
 {% endif %}
+
+<script>
+    // --- Notify Me (out-of-stock alerts) ---
+    (function () {
+        var csrfToken = document.querySelector('#csrfForm [name=csrfmiddlewaretoken]').value;
+        var NOTIFY_URL_TEMPLATE = "{% url 'notify_me' 0 %}";
+        var CANCEL_URL_TEMPLATE = "{% url 'cancel_notify_me' 0 %}";
+
+        document.body.addEventListener('click', function (e) {
+            var btn = e.target.closest('.notify-btn');
+            if (!btn) return;
+
+            var mode = btn.dataset.mode;
+            var pk = btn.dataset.productId;
+            var url = (mode === 'cancel' ? CANCEL_URL_TEMPLATE : NOTIFY_URL_TEMPLATE).replace('/0/', '/' + pk + '/');
+
+            btn.disabled = true;
+            var originalText = btn.textContent;
+            btn.textContent = mode === 'cancel' ? 'Cancelling...' : 'Submitting...';
+
+            var formData = new FormData();
+            formData.append('csrfmiddlewaretoken', csrfToken);
+
+            fetch(url, {
+                method: 'POST',
+                headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                body: formData,
+            })
+                .then(function (res) { return res.json(); })
+                .then(function (data) {
+                    btn.disabled = false;
+                    if (data.status === 'ok') {
+                        if (mode === 'cancel') {
+                            btn.dataset.mode = 'notify';
+                            btn.classList.remove('subscribed');
+                            btn.textContent = 'Notify Me';
+                        } else {
+                            btn.dataset.mode = 'cancel';
+                            btn.classList.add('subscribed');
+                            btn.textContent = 'Notifying ✓';
+                        }
+                    } else if (data.status === 'already_in_stock') {
+                        btn.textContent = 'Back in stock!';
+                    } else {
+                        btn.textContent = originalText;
+                        alert(data.message || 'Something went wrong');
+                    }
+                })
+                .catch(function () {
+                    btn.disabled = false;
+                    btn.textContent = originalText;
+                    alert('Network error - please try again');
+                });
+        });
+    })();
+</script>
 
 </body>
 </html>
