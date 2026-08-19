@@ -1,0 +1,134 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+
+html,
+body {
+    width: 100%;
+    height: 100%;
+}
+
+
+body {
+    background: #ffffff;
+    overflow: hidden;
+
+    font-family: "Segoe UI", Arial, sans-serif;
+}
+
+
+/* =========================
+   SPLASH SCREEN
+========================= */
+
+.splash-screen {
+    width: 100%;
+    height: 100vh;
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    background: #ffffff;
+}
+
+
+/* =========================
+   LOGO
+========================= */
+
+.logo-wrapper {
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+}
+
+
+.splash-logo {
+    width: 280px;
+    max-width: 70vw;
+
+    height: auto;
+
+    display: block;
+
+    animation:
+        logo-enter 1.8s ease-out forwards,
+        logo-float 2s ease-in-out 1.8s infinite;
+}
+
+
+/* =========================
+   LOGO ENTER ANIMATION
+========================= */
+
+@keyframes logo-enter {
+
+    0% {
+        opacity: 0;
+
+        transform:
+            scale(0.45)
+            translateY(25px);
+    }
+
+    45% {
+        opacity: 1;
+
+        transform:
+            scale(1.08)
+            translateY(0);
+    }
+
+    70% {
+        transform:
+            scale(0.97)
+            translateY(0);
+    }
+
+    100% {
+        opacity: 1;
+
+        transform:
+            scale(1)
+            translateY(0);
+    }
+}
+
+
+/* =========================
+   GENTLE FLOAT
+========================= */
+
+@keyframes logo-float {
+
+    0% {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(-5px);
+    }
+
+    100% {
+        transform: translateY(0);
+    }
+}
+
+
+/* =========================
+   MOBILE
+========================= */
+
+@media (max-width: 480px) {
+
+    .splash-logo {
+        width: 220px;
+    }
+
+}

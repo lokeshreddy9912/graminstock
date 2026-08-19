@@ -24,7 +24,11 @@ from apps.products import views as products_views
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('', accounts_views.landing_view, name='landing'),
+# Starting animation
+    path("",accounts_views.splash, name="splash"),
+
+    # Choose role
+    path("landing/", accounts_views.landing_view, name="landing"),
 
     # Customer auth
     path('signup/', accounts_views.signup_view, name='signup'),

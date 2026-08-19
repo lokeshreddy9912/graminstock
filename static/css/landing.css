@@ -7,41 +7,42 @@
 }
 
 
-/* ================= BODY ================= */
-
 body {
     background: #ffffff;
 
     min-height: 100vh;
 
     display: flex;
+
     justify-content: center;
+
     align-items: flex-start;
 
     padding: 55px 16px;
 }
 
 
-/* ================= MAIN ================= */
-
 .landing-container {
     width: 100%;
+
     max-width: 650px;
 
     text-align: center;
 }
 
 
-/* ================= HEADER ================= */
+/* HEADER */
 
 .landing-header h1 {
     color: #111827;
 
     font-size: 32px;
+
     font-weight: 800;
 
     margin-bottom: 8px;
 }
+
 
 .landing-header p {
     color: #6b7280;
@@ -52,7 +53,7 @@ body {
 }
 
 
-/* ================= ROLE OPTIONS ================= */
+/* CARDS */
 
 .role-options {
     display: flex;
@@ -64,8 +65,6 @@ body {
     flex-wrap: wrap;
 }
 
-
-/* ================= CARD ================= */
 
 .role-card {
     position: relative;
@@ -102,8 +101,6 @@ body {
 }
 
 
-/* Card Hover */
-
 .role-card:hover {
     transform: translateY(-4px);
 
@@ -112,29 +109,31 @@ body {
 }
 
 
-/* Customer Hover */
+/* Customer */
 
 .role-card--customer:hover {
     border-color: #16a34a;
 }
 
 
-/* Shop Hover */
+/* Shop Owner */
 
 .role-card--shop:hover {
     border-color: #2563eb;
 }
 
 
-/* ================= BADGE ================= */
+/* BADGES */
 
 .role-badge {
     position: absolute;
 
     top: 20px;
+
     right: 20px;
 
     width: 40px;
+
     height: 40px;
 
     border-radius: 50%;
@@ -142,72 +141,79 @@ body {
     display: flex;
 
     align-items: center;
+
     justify-content: center;
 
     color: #ffffff;
 }
 
+
 .role-badge svg {
     width: 21px;
+
     height: 21px;
 }
 
-
-/* Customer Badge */
 
 .role-badge--customer {
     background: #16a34a;
 }
 
 
-/* Shop Badge */
-
 .role-badge--shop {
     background: #2563eb;
 }
 
 
-/* ================= CUSTOMER IMAGE ================= */
+/* CUSTOMER IMAGE */
 
 .customer-image {
     width: 180px;
+
     height: 200px;
 
     display: flex;
 
     align-items: center;
+
     justify-content: center;
 
     margin-bottom: 12px;
 }
 
+
 .customer-image svg {
     width: 100%;
+
     height: 100%;
 }
 
 
-/* ================= SHOP IMAGE ================= */
+/* SHOP IMAGE */
 
 .shop-image {
     width: 180px;
+
     height: 180px;
 
     display: flex;
 
     align-items: center;
+
     justify-content: center;
 
     margin-bottom: 20px;
 }
 
+
 .shop-image svg {
     width: 100%;
+
     height: 100%;
 }
 
 
-/* ================= TITLES ================= */
+/* TITLES */
 
 .role-title {
     font-size: 20px;
@@ -218,21 +224,17 @@ body {
 }
 
 
-/* Customer */
-
 .role-title--customer {
     color: #16a34a;
 }
 
-
-/* Shop */
 
 .role-title--shop {
     color: #2563eb;
 }
 
 
-/* ================= DESCRIPTION ================= */
+/* DESCRIPTION */
 
 .role-subtitle {
     color: #6b7280;
@@ -247,7 +249,7 @@ body {
 }
 
 
-/* ================= BUTTON ================= */
+/* BUTTON */
 
 .role-cta {
     width: 100%;
@@ -255,6 +257,7 @@ body {
     display: flex;
 
     align-items: center;
+
     justify-content: center;
 
     gap: 8px;
@@ -271,31 +274,22 @@ body {
 }
 
 
-/* Button Icon */
-
 .role-cta svg {
     width: 18px;
-    height: 18px;
 
-    flex-shrink: 0;
+    height: 18px;
 }
 
-
-/* Customer Button */
 
 .role-cta--customer {
     background: #16a34a;
 }
 
 
-/* Shop Button */
-
 .role-cta--shop {
     background: #2563eb;
 }
 
-
-/* Arrow */
 
 .arrow {
     font-size: 20px;
@@ -304,12 +298,13 @@ body {
 }
 
 
-/* ================= TRUST ================= */
+/* SECURITY */
 
 .landing-trust {
     display: flex;
 
     align-items: center;
+
     justify-content: center;
 
     gap: 8px;
@@ -321,15 +316,15 @@ body {
     font-size: 13.5px;
 }
 
+
 .landing-trust svg {
     width: 19px;
-    height: 19px;
 
-    flex-shrink: 0;
+    height: 19px;
 }
 
 
-/* ================= MOBILE ================= */
+/* MOBILE */
 
 @media (max-width: 620px) {
 
@@ -351,8 +346,6 @@ body {
 }
 
 
-/* ================= SMALL MOBILE ================= */
-
 @media (max-width: 480px) {
 
     .landing-header h1 {
@@ -365,19 +358,13 @@ body {
 
     .customer-image {
         width: 160px;
+
         height: 180px;
     }
 
     .shop-image {
         width: 160px;
+
         height: 160px;
-    }
-
-    .role-card {
-        padding: 25px 18px 20px;
-    }
-
-    .role-title {
-        font-size: 19px;
     }
 }

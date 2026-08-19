@@ -42,6 +42,9 @@ def landing_view(request):
     """
     return render(request, 'landing/landing.html')
 
+def splash(request):
+    return render(request, "splash/splash.html")
+
 
 def signup_view(request):
     if request.method == 'POST':
