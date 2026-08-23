@@ -1,0 +1,137 @@
+{% load i18n %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{% trans "Sales Report - GraminStock" %}</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    {% load static %}
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; }
+        body { max-width: 480px; margin: 0 auto; padding-bottom: 30px; background: #fff; color: #1f2937; }
+
+        .topbar {
+            display: flex; align-items: center; gap: 12px;
+            padding: 16px; border-bottom: 1px solid #f1f1f1;
+        }
+        .back-btn {
+            display: flex; align-items: center; justify-content: center;
+            width: 34px; height: 34px; border-radius: 50%; background: #f4f7f4;
+            color: #1f2937; flex-shrink: 0; text-decoration: none;
+        }
+        .topbar h1 { font-size: 18px; font-weight: 700; }
+
+        .message {
+            font-size: 13px; padding: 10px 12px; border-radius: 8px;
+            margin: 12px 16px 0;
+        }
+        .message.success { background: #e8f5e9; color: #1b5e20; }
+        .message.error { background: #fdecea; color: #c62828; }
+
+        .grand-card {
+            margin: 16px; padding: 20px; border-radius: 16px;
+            background: linear-gradient(135deg, #2e7d32, #1b5e20); color: #fff;
+        }
+        .grand-card .label { font-size: 12.5px; opacity: 0.85; margin-bottom: 4px; }
+        .grand-card .amount { font-size: 28px; font-weight: 700; }
+
+        .split-row { display: flex; gap: 12px; padding: 0 16px 16px; }
+        .split-card {
+            flex: 1; border: 1px solid #eee; border-radius: 14px; padding: 14px;
+        }
+        .split-card .icon {
+            width: 34px; height: 34px; border-radius: 10px;
+            display: flex; align-items: center; justify-content: center; margin-bottom: 8px;
+        }
+        .split-card.online .icon { background: #e3f2fd; color: #1565c0; }
+        .split-card.offline .icon { background: #fff8e6; color: #f9a825; }
+        .split-card .amt { font-size: 17px; font-weight: 700; }
+        .split-card .lbl { font-size: 12px; color: #6b7280; margin-top: 2px; }
+
+        .section { padding: 0 16px 16px; }
+        .section-head {
+            display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;
+        }
+        .section-head h3 { font-size: 15px; font-weight: 700; }
+        .add-link {
+            display: inline-flex; align-items: center; gap: 5px;
+            background: #2e7d32; color: #fff; text-decoration: none;
+            font-size: 12.5px; font-weight: 700; padding: 8px 12px; border-radius: 20px;
+        }
+
+        .sale-row {
+            display: flex; justify-content: space-between; align-items: center;
+            border: 1px solid #eee; border-radius: 12px; padding: 12px; margin-bottom: 10px;
+        }
+        .sale-row:last-child { margin-bottom: 0; }
+        .sale-info .name { font-size: 13.5px; font-weight: 700; }
+        .sale-info .meta { font-size: 12px; color: #6b7280; margin-top: 2px; }
+        .sale-amt { font-size: 14px; font-weight: 700; flex-shrink: 0; }
+
+        .empty-note { font-size: 13px; color: #9ca3af; text-align: center; padding: 20px 0; }
+    </style>
+     <link rel="stylesheet" href="{% static 'css/responsive.css' %}">
+</head>
+<body>
+
+<div class="topbar">
+    <a href="{% url 'shopkeeper_dashboard' %}" class="back-btn">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg>
+    </a>
+    <h1>{% trans "Sales Report" %}</h1>
+</div>
+
+{% if messages %}
+    {% for message in messages %}
+        <p class="message {{ message.tags }}">{{ message }}</p>
+    {% endfor %}
+{% endif %}
+
+<div class="grand-card">
+    <div class="label">{% trans "Total Sales" %}</div>
+    <div class="amount">₹{{ grand_total }}</div>
+</div>
+
+<div class="split-row">
+    <div class="split-card online">
+        <div class="icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+        </div>
+        <div class="amt">₹{{ online_total }}</div>
+        <div class="lbl">Online ({{ online_count }} delivered)</div>
+    </div>
+    <div class="split-card offline">
+        <div class="icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg>
+        </div>
+        <div class="amt">₹{{ offline_total }}</div>
+        <div class="lbl">Offline ({{ offline_count }} sales)</div>
+    </div>
+</div>
+
+<div class="section">
+    <div class="section-head">
+        <h3>{% trans "Offline Sales" %}</h3>
+        <a href="{% url 'add_offline_sale' %}" class="add-link">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+            {% trans "Add Sale" %}
+        </a>
+    </div>
+
+    {% if offline_sales %}
+        {% for sale in offline_sales %}
+            <div class="sale-row">
+                <div class="sale-info">
+                    <div class="name">{{ sale.product_name }}</div>
+                    <div class="meta">{{ sale.quantity }} × ₹{{ sale.unit_price }} &middot; {{ sale.sold_at|date:"d M, h:i A" }}</div>
+                </div>
+                <div class="sale-amt">₹{{ sale.total_amount }}</div>
+            </div>
+        {% endfor %}
+    {% else %}
+        <p class="empty-note">{% trans "No offline sales recorded yet. Tap \"Add Sale\" to log a walk-in sale." %}</p>
+    {% endif %}
+</div>
+
+</body>
+</html>

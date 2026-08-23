@@ -1,0 +1,156 @@
+{% load i18n %}
+{% load notif_i18n_tags %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{% trans "Notifications - GraminStock" %}</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    {% load static %}
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; }
+        body { max-width: 480px; margin: 0 auto; padding-bottom: 40px; background: #fff; color: #1f2937; }
+
+        .topbar {
+            display: flex; align-items: center; gap: 12px;
+            padding: 16px; border-bottom: 1px solid #f1f1f1;
+        }
+        .topbar a.back {
+            color: #1f2937; display: flex; align-items: center; justify-content: center;
+            width: 34px; height: 34px; border-radius: 50%; flex-shrink: 0;
+        }
+        .topbar a.back:hover { background: #f4f7f4; }
+        .topbar h1 { font-size: 17px; font-weight: 700; flex: 1; }
+        .clear-all-btn {
+            border: none; background: none; color: #2e7d32; font-size: 13px;
+            font-weight: 600; cursor: pointer; padding: 6px 4px; text-decoration: none;
+        }
+        .clear-all-btn:hover { text-decoration: underline; }
+
+        .content { padding: 10px 16px 16px; }
+
+        .empty-state {
+            text-align: center; padding: 70px 20px 20px; color: #9ca3af;
+        }
+        .empty-state .icon-circle {
+            width: 72px; height: 72px; border-radius: 50%; background: #f3fbf3;
+            display: flex; align-items: center; justify-content: center; color: #a7d7ab;
+            margin: 0 auto 18px;
+        }
+        .empty-state h2 { font-size: 15px; color: #4b5563; margin-bottom: 6px; }
+        .empty-state p { font-size: 13px; }
+
+        .notif-row {
+            display: flex; align-items: center; gap: 4px;
+            border-bottom: 1px solid #f3f4f6;
+        }
+        .notif-row:last-child { border-bottom: none; }
+
+        .notif-item {
+            display: flex; gap: 12px; padding: 14px 4px; flex: 1; min-width: 0;
+            text-decoration: none; color: inherit;
+        }
+
+        .notif-delete-form { flex-shrink: 0; }
+        .notif-delete-btn {
+            border: none; background: none; color: #b0b6bd; cursor: pointer;
+            width: 32px; height: 32px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .notif-delete-btn:hover { background: #fdecea; color: #c62828; }
+
+        .notif-icon {
+            width: 40px; height: 40px; border-radius: 50%; flex-shrink: 0;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .notif-icon.green { background: #e8f5e9; color: #2e7d32; }
+        .notif-icon.orange { background: #fff3e0; color: #ef6c00; }
+        .notif-icon.red { background: #fdecea; color: #c62828; }
+
+        .notif-body { flex: 1; min-width: 0; }
+        .notif-title { font-size: 14px; font-weight: 700; margin-bottom: 2px; }
+        .notif-msg { font-size: 13px; color: #6b7280; line-height: 1.4; }
+        .notif-time { font-size: 11px; color: #b0b6bd; margin-top: 4px; }
+    </style>
+    <link rel="stylesheet" href="{% static 'css/responsive.css' %}">
+</head>
+<body>
+
+<div class="topbar">
+    <a class="back" href="{% url 'shopkeeper_dashboard' %}">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg>
+    </a>
+    <h1>{% trans "Notifications" %}</h1>
+    {% if notifications %}
+        <a class="clear-all-btn" href="{% url 'clear_shop_notifications_confirm' %}">{% trans "Clear all" %}</a>
+    {% endif %}
+</div>
+
+<div class="content">
+    {% if notifications %}
+        {% for n in notifications %}
+            <div class="notif-row">
+            {% if n.order %}
+                <a class="notif-item" href="{% url 'shop_orders' %}?status=all#order-{{ n.order.pk }}">
+            {% elif n.product %}
+                <a class="notif-item" href="{% url 'edit_product' n.product.pk %}">
+            {% else %}
+                <div class="notif-item">
+            {% endif %}
+
+                {% if n.notif_type == 'new_order' %}
+                    <div class="notif-icon green">
+                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"/></svg>
+                    </div>
+                {% elif n.notif_type == 'order_cancelled_by_customer' %}
+                    <div class="notif-icon red">
+                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6M9 9l6 6"/></svg>
+                    </div>
+                {% elif n.notif_type == 'low_stock' or n.notif_type == 'out_of_stock' %}
+                    <div class="notif-icon orange">
+                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                    </div>
+                {% elif n.notif_type == 'account_approved' %}
+                    <div class="notif-icon green">
+                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg>
+                    </div>
+                {% else %}
+                    <div class="notif-icon green">
+                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                    </div>
+                {% endif %}
+
+                <div class="notif-body">
+                    {% get_current_language as LANGUAGE_CODE %}
+                    <div class="notif-title">{{ n|notif_title:LANGUAGE_CODE }}</div>
+                    <div class="notif-msg">{{ n|notif_message:LANGUAGE_CODE }}</div>
+                    <div class="notif-time">{{ n.created_at|timesince }} ago</div>
+                </div>
+
+            {% if n.order or n.product %}
+                </a>
+            {% else %}
+                </div>
+            {% endif %}
+
+                <form class="notif-delete-form" method="post" action="{% url 'delete_shop_notification' n.pk %}">
+                    {% csrf_token %}
+                    <button type="submit" class="notif-delete-btn" aria-label="{% trans 'Delete notification' %}">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                    </button>
+                </form>
+            </div>
+        {% endfor %}
+    {% else %}
+        <div class="empty-state">
+            <div class="icon-circle">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            </div>
+            <h2>{% trans "No notifications yet" %}</h2>
+            <p>{% trans "New orders and stock alerts will show up here." %}</p>
+        </div>
+    {% endif %}
+</div>
+
+</body>
+</html>

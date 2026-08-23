@@ -1,0 +1,41 @@
+{% load i18n %}
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{% trans "Verify OTP" %} - GraminStock</title>
+    <link rel="stylesheet" href="{% static 'css/login.css' %}">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+<body>
+    <div class="auth-container">
+
+        <img src="{% static 'images/Graminstocklogo.png' %}" alt="{% trans 'GraminStock' %}" class="logo">
+        <h1>{% trans "Enter OTP" %}</h1>
+        <p>{% trans "Enter the OTP sent to" %} {{ shopkeeper.email }}</p>
+
+        {% if messages %}
+            {% for message in messages %}
+                <p class="message {{ message.tags }}">{{ message }}</p>
+            {% endfor %}
+        {% endif %}
+
+        <form method="POST" action="{% url 'shopkeeper_verify_otp' %}" autocomplete="off">
+            {% csrf_token %}
+
+            <label for="otp">{% trans "OTP" %}</label>
+            <input type="text" id="otp" name="otp" placeholder="{% trans 'Enter 6-digit OTP' %}" required maxlength="6" pattern="\d{6}" autocomplete="off">
+
+            <button type="submit">{% trans "Verify" %}</button>
+        </form>
+
+        <form method="POST" action="{% url 'shopkeeper_resend_otp' %}" style="margin-top: 8px;">
+            {% csrf_token %}
+            <button type="submit" style="background: none; border: none; color: inherit; text-decoration: underline; cursor: pointer; padding: 0;">{% trans "Resend OTP" %}</button>
+        </form>
+
+        <p><a href="{% url 'shopkeeper_forgot_password' %}">{% trans "Didn't get an OTP? Try again" %}</a></p>
+    </div>
+</body>
+</html>

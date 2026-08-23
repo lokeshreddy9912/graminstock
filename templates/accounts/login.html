@@ -1,0 +1,40 @@
+{% load i18n %}
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{% trans "Login" %} - GraminStock</title>
+    <link rel="stylesheet" href="{% static 'css/login.css' %}">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+<body>
+    <div class="auth-container">
+
+        <img src="{% static 'images/Graminstocklogo.png' %}" alt="{% trans 'GraminStock' %}" class="logo">
+        <h1>{% trans "Welcome to GraminStock!" %}</h1>
+        <p>{% trans "Login to continue" %}</p>
+
+        {% if messages %}
+            {% for message in messages %}
+                <p class="message {{ message.tags }}">{{ message }}</p>
+            {% endfor %}
+        {% endif %}
+
+        <form method="POST" action="{% url 'login' %}" autocomplete="off">
+    {% csrf_token %}
+
+    <label for="mobile_number">{% trans "Mobile Number" %}</label>
+    <input type="text" id="mobile_number" name="mobile_number" placeholder="{% trans 'Enter your mobile number' %}" required autocomplete="off">
+
+    <label for="password">{% trans "Password" %}</label>
+    <input type="password" id="password" name="password" placeholder="{% trans 'Enter your password' %}" required autocomplete="new-password">
+                <p style="text-align: right; margin-top: 8px;"><a href="{% url 'forgot_password' %}">{% trans "Forgot password?" %}</a></p>
+
+    <button type="submit">{% trans "Login" %}</button>
+</form>
+
+        <p>{% trans "Don't have an account?" %} <a href="{% url 'location_permission' %}">{% trans "Create a new account" %}</a></p>
+    </div>
+</body>
+</html>

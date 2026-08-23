@@ -1,0 +1,1286 @@
+# Hindi translations for PROJECT.
+# Copyright (C) 2026 ORGANIZATION
+# This file is distributed under the same license as the PROJECT project.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: PROJECT VERSION\n"
+"Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
+"POT-Creation-Date: 2026-08-20 02:30+0000\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: hi <LL@li.org>\n"
+"Language: hi\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"Generated-By: Babel 2.18.0\n"
+
+msgid "Login"
+msgstr "लॉगिन"
+
+msgid "Welcome to GraminStock!"
+msgstr "ग्रामीणस्टॉक में आपका स्वागत है!"
+
+msgid "Login to continue"
+msgstr "जारी रखने के लिए लॉगिन करें"
+
+msgid "Mobile Number"
+msgstr "मोबाइल नंबर"
+
+msgid "Enter your mobile number"
+msgstr "अपना मोबाइल नंबर दर्ज करें"
+
+msgid "Password"
+msgstr "पासवर्ड"
+
+msgid "Enter your password"
+msgstr "अपना पासवर्ड दर्ज करें"
+
+msgid "Don't have an account?"
+msgstr "खाता नहीं है?"
+
+msgid "Create a new account"
+msgstr "नया खाता बनाएं"
+
+msgid "Create Account"
+msgstr "खाता बनाएं"
+
+msgid "Create your account"
+msgstr "अपना खाता बनाएं"
+
+msgid "Delivery Location"
+msgstr "डिलीवरी स्थान"
+
+msgid "Detect again"
+msgstr "फिर से पता लगाएं"
+
+msgid "Detect"
+msgstr "पता लगाएं"
+
+msgid "Enter your address"
+msgstr "अपना पता दर्ज करें"
+
+msgid "Name"
+msgstr "नाम"
+
+msgid "Enter your full name"
+msgstr "अपना पूरा नाम दर्ज करें"
+
+msgid "Enter a valid 10-digit mobile number"
+msgstr "मान्य 10 अंकों का मोबाइल नंबर दर्ज करें"
+
+msgid "Email"
+msgstr "ईमेल"
+
+msgid "Enter your email address"
+msgstr "अपना ईमेल पता दर्ज करें"
+
+msgid "At least 6 characters, including a letter and a number"
+msgstr "कम से कम 6 अक्षर, जिसमें एक अक्षर और एक अंक शामिल हो"
+
+msgid "Confirm Password"
+msgstr "पासवर्ड की पुष्टि करें"
+
+msgid "Confirm your password"
+msgstr "अपने पासवर्ड की पुष्टि करें"
+
+msgid "Already have an account?"
+msgstr "पहले से खाता है?"
+
+msgid "Shopkeeper Login"
+msgstr "दुकानदार लॉगिन"
+
+msgid "Welcome back!"
+msgstr "वापसी पर स्वागत है!"
+
+msgid "Login to manage your shop"
+msgstr "अपनी दुकान प्रबंधित करने के लिए लॉगिन करें"
+
+msgid "Don't have a shop account?"
+msgstr "दुकान का खाता नहीं है?"
+
+msgid "Register your shop"
+msgstr "अपनी दुकान पंजीकृत करें"
+
+msgid "Shopkeeper Signup"
+msgstr "दुकानदार साइनअप"
+
+msgid "Owner details"
+msgstr "मालिक विवरण"
+
+msgid "Owner Name"
+msgstr "मालिक का नाम"
+
+msgid "Shop address"
+msgstr "दुकान का पता"
+
+msgid "Shop Name"
+msgstr "दुकान का नाम"
+
+msgid "Enter your shop name"
+msgstr "अपनी दुकान का नाम दर्ज करें"
+
+msgid "House/Shop Number"
+msgstr "घर/दुकान नंबर"
+
+msgid "e.g. 12-3-45"
+msgstr "उदा. 12-3-45"
+
+msgid "Street"
+msgstr "सड़क"
+
+msgid "Enter street name"
+msgstr "सड़क का नाम दर्ज करें"
+
+msgid "Village"
+msgstr "गाँव"
+
+msgid "Enter village name"
+msgstr "गाँव का नाम दर्ज करें"
+
+msgid "Mandal"
+msgstr "मंडल"
+
+msgid "Enter mandal"
+msgstr "मंडल दर्ज करें"
+
+msgid "District"
+msgstr "जिला"
+
+msgid "Enter district"
+msgstr "जिला दर्ज करें"
+
+msgid "State"
+msgstr "राज्य"
+
+msgid "Enter state"
+msgstr "राज्य दर्ज करें"
+
+msgid "Pincode"
+msgstr "पिन कोड"
+
+msgid "6-digit pincode"
+msgstr "6 अंकों का पिन कोड"
+
+msgid "Enter a valid 6-digit pincode"
+msgstr "मान्य 6 अंकों का पिन कोड दर्ज करें"
+
+msgid "Shop details"
+msgstr "दुकान विवरण"
+
+msgid "Shop Photo"
+msgstr "दुकान की फोटो"
+
+msgid "Shop Logo"
+msgstr "दुकान का लोगो"
+
+msgid "Opening Time"
+msgstr "खुलने का समय"
+
+msgid "Closing Time"
+msgstr "बंद होने का समय"
+
+msgid "Select hour"
+msgstr "घंटा चुनें"
+
+msgid "Delivery Available?"
+msgstr "डिलीवरी उपलब्ध है?"
+
+msgid "Yes"
+msgstr "हाँ"
+
+msgid "No"
+msgstr "नहीं"
+
+msgid "Delivery Radius (km)"
+msgstr "डिलीवरी दायरा (किमी)"
+
+msgid "e.g. 5"
+msgstr "उदा. 5"
+
+msgid "Pickup Available?"
+msgstr "पिकअप उपलब्ध है?"
+
+msgid ""
+"If enabled, customers can order and collect from your shop themselves — "
+"useful even if you don't offer delivery."
+msgstr ""
+"यदि सक्षम है, तो ग्राहक स्वयं आपकी दुकान से ऑर्डर करके ले जा सकते हैं — भले "
+"ही आप डिलीवरी न देते हों, यह उपयोगी है।"
+
+msgid "Create Shop Account"
+msgstr "दुकान खाता बनाएं"
+
+msgid "Already have a shop account?"
+msgstr "पहले से दुकान का खाता है?"
+
+msgid "Choose Your Role"
+msgstr "अपनी भूमिका चुनें"
+
+msgid "Select one option to get started"
+msgstr "शुरू करने के लिए एक विकल्प चुनें"
+
+msgid "Customer"
+msgstr "ग्राहक"
+
+msgid "Browse shops, order products, and get delivery to your doorstep."
+msgstr "दुकानें देखें, उत्पाद ऑर्डर करें, और अपने दरवाजे तक डिलीवरी पाएं।"
+
+msgid "Continue as Customer"
+msgstr "ग्राहक के रूप में जारी रखें"
+
+msgid "Shop Owner"
+msgstr "दुकान मालिक"
+
+msgid "Manage your shop, list products, and grow your business."
+msgstr ""
+"अपनी दुकान प्रबंधित करें, उत्पाद सूचीबद्ध करें, और अपना व्यवसाय बढ़ाएं।"
+
+msgid "Continue as Shop Owner"
+msgstr "दुकान मालिक के रूप में जारी रखें"
+
+msgid "Your information is safe and secure with us."
+msgstr "आपकी जानकारी हमारे साथ सुरक्षित है।"
+
+msgid "+ Add Product"
+msgstr "+ उत्पाद जोड़ें"
+
+msgid "+ Create Offer"
+msgstr "+ ऑफर बनाएं"
+
+msgid "1 AM"
+msgstr "1 पूर्वाह्न"
+
+msgid "1 PM"
+msgstr "1 अपराह्न"
+
+msgid "10 AM"
+msgstr "10 पूर्वाह्न"
+
+msgid "10 PM"
+msgstr "10 अपराह्न"
+
+msgid "11 AM"
+msgstr "11 पूर्वाह्न"
+
+msgid "11 PM"
+msgstr "11 अपराह्न"
+
+msgid "12 AM"
+msgstr "12 पूर्वाह्न"
+
+msgid "12 PM"
+msgstr "12 अपराह्न"
+
+msgid "2 AM"
+msgstr "2 पूर्वाह्न"
+
+msgid "2 PM"
+msgstr "2 अपराह्न"
+
+msgid ""
+"24-hour format, Indian Standard Time. Leave date blank to use the current "
+"date &amp; time."
+msgstr ""
+"24-घंटे प्रारूप, भारतीय मानक समय। वर्तमान दिनांक और समय उपयोग करने के लिए "
+"दिनांक खाली छोड़ें।"
+
+msgid "3 AM"
+msgstr "3 पूर्वाह्न"
+
+msgid "3 PM"
+msgstr "3 अपराह्न"
+
+msgid "4 AM"
+msgstr "4 पूर्वाह्न"
+
+msgid "4 PM"
+msgstr "4 अपराह्न"
+
+msgid "5 AM"
+msgstr "5 पूर्वाह्न"
+
+msgid "5 PM"
+msgstr "5 अपराह्न"
+
+msgid "6 AM"
+msgstr "6 पूर्वाह्न"
+
+msgid "6 PM"
+msgstr "6 अपराह्न"
+
+msgid "7 AM"
+msgstr "7 पूर्वाह्न"
+
+msgid "7 PM"
+msgstr "7 अपराह्न"
+
+msgid "8 AM"
+msgstr "8 पूर्वाह्न"
+
+msgid "8 PM"
+msgstr "8 अपराह्न"
+
+msgid "9 AM"
+msgstr "9 पूर्वाह्न"
+
+msgid "9 PM"
+msgstr "9 अपराह्न"
+
+msgid "Access"
+msgstr "पहुंच"
+
+msgid "Account Details"
+msgstr "खाता विवरण"
+
+msgid "Add Offer - GraminStock"
+msgstr "ऑफर जोड़ें - ग्रामीणस्टॉक"
+
+msgid "Add Offline Sale"
+msgstr "ऑफलाइन बिक्री जोड़ें"
+
+msgid "Add Offline Sale - GraminStock"
+msgstr "ऑफलाइन बिक्री जोड़ें - ग्रामीणस्टॉक"
+
+msgid "Add Product"
+msgstr "उत्पाद जोड़ें"
+
+msgid "Add Product - GraminStock"
+msgstr "उत्पाद जोड़ें - ग्रामीणस्टॉक"
+
+msgid "Add Products"
+msgstr "उत्पाद जोड़ें"
+
+msgid "Add Sale"
+msgstr "बिक्री जोड़ें"
+
+msgid "Add a Product"
+msgstr "एक उत्पाद जोड़ें"
+
+msgid "Add new address"
+msgstr "नया पता जोड़ें"
+
+msgid "Add to Cart"
+msgstr "कार्ट में जोड़ें"
+
+msgid "Add your first product to see it here"
+msgstr "इसे यहां देखने के लिए अपना पहला उत्पाद जोड़ें"
+
+msgid "Address"
+msgstr "पता"
+
+msgid "Addresses"
+msgstr "पते"
+
+msgid "All"
+msgstr "सभी"
+
+msgid "Allow"
+msgstr "अनुमति दें"
+
+msgid "Allow Location - GraminStock"
+msgstr "स्थान की अनुमति दें - ग्रामीणस्टॉक"
+
+msgid "Allow Location Access"
+msgstr "स्थान की पहुंच की अनुमति दें"
+
+msgid "Applies To"
+msgstr "इस पर लागू होता है"
+
+msgid "Approval status"
+msgstr "स्वीकृति स्थिति"
+
+msgid "Approved"
+msgstr "स्वीकृत"
+
+msgid "Are you sure?"
+msgstr "क्या आप निश्चित हैं?"
+
+msgid "At least 6 characters, with a letter and a number."
+msgstr "कम से कम 6 अक्षर, एक अक्षर और एक अंक के साथ।"
+
+msgid "Back"
+msgstr "वापस"
+
+msgid "Back to home"
+msgstr "होम पर वापस जाएं"
+
+msgid "Brand"
+msgstr "ब्रांड"
+
+msgid "Cancel"
+msgstr "रद्द करें"
+
+msgid "Cancel Order"
+msgstr "ऑर्डर रद्द करें"
+
+msgid "Cancel Order - GraminStock"
+msgstr "ऑर्डर रद्द करें - ग्रामीणस्टॉक"
+
+msgid "Cancel and go back"
+msgstr "रद्द करें और वापस जाएं"
+
+msgid "Cancelled"
+msgstr "रद्द किया गया"
+
+msgid "Cart"
+msgstr "कार्ट"
+
+msgid "Cash on Delivery / Pickup"
+msgstr "डिलीवरी/पिकअप पर नकद"
+
+msgid "Categories"
+msgstr "श्रेणियां"
+
+msgid "Category"
+msgstr "श्रेणी"
+
+msgid "Change"
+msgstr "बदलें"
+
+msgid "Change Password"
+msgstr "पासवर्ड बदलें"
+
+msgid "Change Password - GraminStock"
+msgstr "पासवर्ड बदलें - ग्रामीणस्टॉक"
+
+msgid "Changed my mind"
+msgstr "मैंने अपना मन बदल लिया"
+
+msgid "Check Availability"
+msgstr "उपलब्धता जांचें"
+
+msgid "Checkout"
+msgstr "चेकआउट"
+
+msgid "Checkout - GraminStock"
+msgstr "चेकआउट - ग्रामीणस्टॉक"
+
+msgid ""
+"Choose one product, or leave as \"Whole shop\" to apply the discount "
+"everywhere."
+msgstr ""
+"एक उत्पाद चुनें, या हर जगह छूट लागू करने के लिए \"पूरी दुकान\" के रूप में "
+"छोड़ दें।"
+
+msgid "Clear"
+msgstr "साफ़ करें"
+
+msgid "Clear Notifications"
+msgstr "सूचनाएं साफ़ करें"
+
+msgid "Clear Notifications - GraminStock"
+msgstr "सूचनाएं साफ़ करें - ग्रामीणस्टॉक"
+
+msgid "Clear all"
+msgstr "सभी साफ़ करें"
+
+msgid "Coming soon"
+msgstr "जल्द आ रहा है"
+
+msgid "Confirm Order"
+msgstr "ऑर्डर की पुष्टि करें"
+
+msgid "Confirm new password"
+msgstr "नए पासवर्ड की पुष्टि करें"
+
+msgid "Confirmed"
+msgstr "पुष्टि की गई"
+
+msgid "Continue Shopping"
+msgstr "खरीदारी जारी रखें"
+
+msgid "Create Offer"
+msgstr "ऑफर बनाएं"
+
+msgid "Create an Offer"
+msgstr "एक ऑफर बनाएं"
+
+msgid "Current Photo"
+msgstr "वर्तमान फोटो"
+
+msgid "Current location"
+msgstr "वर्तमान स्थान"
+
+msgid "Current password"
+msgstr "वर्तमान पासवर्ड"
+
+msgid "Current shop logo"
+msgstr "वर्तमान दुकान लोगो"
+
+msgid "Current shop photo"
+msgstr "वर्तमान दुकान फोटो"
+
+msgid "Dashboard - GraminStock"
+msgstr "डैशबोर्ड - ग्रामीणस्टॉक"
+
+msgid "Date of Sale"
+msgstr "बिक्री की तारीख"
+
+msgid "Delete"
+msgstr "हटाएं"
+
+msgid "Delete Notification"
+msgstr "सूचना हटाएं"
+
+msgid "Delete Notification - GraminStock"
+msgstr "सूचना हटाएं - ग्रामीणस्टॉक"
+
+msgid "Delete notification"
+msgstr "सूचना हटाएं"
+
+msgid "Delete this notification?"
+msgstr "इस सूचना को हटाएं?"
+
+msgid "Delete this offer?"
+msgstr "इस ऑफर को हटाएं?"
+
+msgid "Delete this product?"
+msgstr "इस उत्पाद को हटाएं?"
+
+msgid "Deliver to"
+msgstr "यहां डिलीवर करें"
+
+msgid "Delivered"
+msgstr "डिलीवर हो गया"
+
+msgid "Delivered — order complete"
+msgstr "डिलीवर हो गया — ऑर्डर पूरा हुआ"
+
+msgid "Delivering to"
+msgstr "यहां डिलीवर किया जा रहा है"
+
+msgid "Delivery"
+msgstr "डिलीवरी"
+
+msgid "Delivery Addresses"
+msgstr "डिलीवरी पते"
+
+msgid "Delivery Addresses - GraminStock"
+msgstr "डिलीवरी पते - ग्रामीणस्टॉक"
+
+msgid "Delivery available"
+msgstr "डिलीवरी उपलब्ध है"
+
+msgid "Delivery is taking too long"
+msgstr "डिलीवरी में बहुत समय लग रहा है"
+
+msgid "Delivery not available"
+msgstr "डिलीवरी उपलब्ध नहीं है"
+
+msgid "Description"
+msgstr "विवरण"
+
+msgid "Discount (%)"
+msgstr "छूट (%)"
+
+msgid "Discover stores near your location"
+msgstr "अपने स्थान के पास स्टोर खोजें"
+
+msgid "Distance N/A"
+msgstr "दूरी उपलब्ध नहीं"
+
+msgid "Edit"
+msgstr "संपादित करें"
+
+msgid "Edit Address"
+msgstr "पता संपादित करें"
+
+msgid "Edit Address - GraminStock"
+msgstr "पता संपादित करें - ग्रामीणस्टॉक"
+
+msgid "Edit Product"
+msgstr "उत्पाद संपादित करें"
+
+msgid "Edit Product - GraminStock"
+msgstr "उत्पाद संपादित करें - ग्रामीणस्टॉक"
+
+msgid "Edit Profile"
+msgstr "प्रोफ़ाइल संपादित करें"
+
+msgid "Edit Profile - GraminStock"
+msgstr "प्रोफ़ाइल संपादित करें - ग्रामीणस्टॉक"
+
+msgid "Edit Shop Profile"
+msgstr "दुकान प्रोफ़ाइल संपादित करें"
+
+msgid "Edit Shop Profile - GraminStock"
+msgstr "दुकान प्रोफ़ाइल संपादित करें - ग्रामीणस्टॉक"
+
+msgid "Email address"
+msgstr "ईमेल पता"
+
+msgid ""
+"Enable location access to find nearby shops, check product availability and "
+"get faster delivery."
+msgstr ""
+"आस-पास की दुकानें खोजने, उत्पाद उपलब्धता जांचने और तेज़ डिलीवरी पाने के लिए "
+"स्थान की पहुंच सक्षम करें।"
+
+msgid "End Date"
+msgstr "समाप्ति तिथि"
+
+msgid ""
+"Enter a 10-digit mobile number. This is also used to log in, so use one only"
+" you have access to."
+msgstr ""
+"10 अंकों का मोबाइल नंबर दर्ज करें। इसका उपयोग लॉगिन के लिए भी किया जाता है, "
+"इसलिए केवल वही नंबर उपयोग करें जिस तक आपकी पहुंच हो।"
+
+msgid "Expired"
+msgstr "समाप्त हो गया"
+
+msgid "Find Nearby Stores"
+msgstr "आस-पास के स्टोर खोजें"
+
+msgid "Found it cheaper elsewhere"
+msgstr "इसे कहीं और सस्ता पाया"
+
+msgid "Full name"
+msgstr "पूरा नाम"
+
+msgid "Get your order delivered to your doorstep"
+msgstr "अपना ऑर्डर अपने दरवाजे तक पहुंचाएं"
+
+msgid "GraminStock"
+msgstr "ग्रामीणस्टॉक"
+
+msgid "GraminStock — Choose Your Role"
+msgstr "ग्रामीणस्टॉक — अपनी भूमिका चुनें"
+
+msgid "GraminStock — Select Language"
+msgstr "ग्रामीणस्टॉक — भाषा चुनें"
+
+msgid "Groceries"
+msgstr "किराना"
+
+msgid "Home"
+msgstr "होम"
+
+msgid "Home - GraminStock"
+msgstr "होम - ग्रामीणस्टॉक"
+
+msgid "House no, street, village, district, PIN"
+msgstr "मकान नंबर, सड़क, गांव, जिला, पिन"
+
+msgid "IN STOCK"
+msgstr "स्टॉक में"
+
+msgid "Items — tap to view product"
+msgstr "आइटम — उत्पाद देखने के लिए टैप करें"
+
+msgid "Leave blank to keep the current photo."
+msgstr "वर्तमान फोटो रखने के लिए खाली छोड़ें।"
+
+msgid "Live"
+msgstr "लाइव"
+
+msgid "Location"
+msgstr "स्थान"
+
+msgid ""
+"Log a sale made in person at your shop — it'll be added to your sales report"
+" and, if you pick a catalog product, its stock will be reduced "
+"automatically."
+msgstr ""
+"अपनी दुकान पर व्यक्तिगत रूप से की गई बिक्री दर्ज करें — यह आपकी बिक्री "
+"रिपोर्ट में जोड़ी जाएगी और, यदि आप कैटलॉग उत्पाद चुनते हैं, तो इसका स्टॉक "
+"स्वचालित रूप से कम हो जाएगा।"
+
+msgid "Logout"
+msgstr "लॉगआउट"
+
+msgid "Low Stock"
+msgstr "कम स्टॉक"
+
+msgid "Low Stock Alert"
+msgstr "कम स्टॉक चेतावनी"
+
+msgid "Manage"
+msgstr "प्रबंधित करें"
+
+msgid "Manage Products"
+msgstr "उत्पाद प्रबंधित करें"
+
+msgid "Mark Delivered"
+msgstr "डिलीवर किया गया चिह्नित करें"
+
+msgid "Mark Packed"
+msgstr "पैक किया गया चिह्नित करें"
+
+msgid "Mark Picked Up"
+msgstr "पिकअप किया गया चिह्नित करें"
+
+msgid "Medicine"
+msgstr "दवा"
+
+msgid "Mobile number"
+msgstr "मोबाइल नंबर"
+
+msgid "My Cart"
+msgstr "मेरी कार्ट"
+
+msgid "My Cart - GraminStock"
+msgstr "मेरी कार्ट - ग्रामीणस्टॉक"
+
+msgid "My Offers"
+msgstr "मेरे ऑफर"
+
+msgid "My Offers - GraminStock"
+msgstr "मेरे ऑफर - ग्रामीणस्टॉक"
+
+msgid "My Orders"
+msgstr "मेरे ऑर्डर"
+
+msgid "My Orders - GraminStock"
+msgstr "मेरे ऑर्डर - ग्रामीणस्टॉक"
+
+msgid "My Products"
+msgstr "मेरे उत्पाद"
+
+msgid "My Products - GraminStock"
+msgstr "मेरे उत्पाद - ग्रामीणस्टॉक"
+
+msgid "My Profile"
+msgstr "मेरी प्रोफ़ाइल"
+
+msgid "My Profile - GraminStock"
+msgstr "मेरी प्रोफ़ाइल - ग्रामीणस्टॉक"
+
+msgid "Nearby"
+msgstr "आस-पास"
+
+msgid "New Orders"
+msgstr "नए ऑर्डर"
+
+msgid "New orders and stock alerts will show up here."
+msgstr "नए ऑर्डर और स्टॉक अलर्ट यहां दिखाई देंगे।"
+
+msgid "New password"
+msgstr "नया पासवर्ड"
+
+msgid "No active offers right now. Check back soon!"
+msgstr "अभी कोई सक्रिय ऑफर नहीं है। जल्द ही फिर देखें!"
+
+msgid "No address saved yet — needed only if you choose delivery below."
+msgstr ""
+"अभी तक कोई पता सहेजा नहीं गया — केवल तभी आवश्यक है जब आप नीचे डिलीवरी चुनें।"
+
+msgid "No image"
+msgstr "कोई छवि नहीं"
+
+msgid "No img"
+msgstr "कोई छवि नहीं"
+
+msgid "No low stock products right now."
+msgstr "अभी कोई कम स्टॉक वाला उत्पाद नहीं है।"
+
+msgid "No notifications yet"
+msgstr "अभी तक कोई सूचना नहीं"
+
+msgid "No offers created yet."
+msgstr "अभी तक कोई ऑफर नहीं बनाया गया।"
+
+msgid "No offline sales recorded yet. Tap \"Add Sale\" to log a walk-in sale."
+msgstr ""
+"अभी तक कोई ऑफलाइन बिक्री दर्ज नहीं हुई। वॉक-इन बिक्री दर्ज करने के लिए "
+"\"बिक्री जोड़ें\" टैप करें।"
+
+msgid "No orders in this category"
+msgstr "इस श्रेणी में कोई ऑर्डर नहीं"
+
+msgid "No orders yet"
+msgstr "अभी तक कोई ऑर्डर नहीं"
+
+msgid "No out of stock products right now."
+msgstr "अभी कोई स्टॉक खत्म उत्पाद नहीं है।"
+
+msgid "No photo"
+msgstr "कोई फोटो नहीं"
+
+msgid "No products added yet."
+msgstr "अभी तक कोई उत्पाद नहीं जोड़ा गया।"
+
+msgid "No products yet"
+msgstr "अभी तक कोई उत्पाद नहीं"
+
+msgid "No saved addresses yet."
+msgstr "अभी तक कोई सहेजा गया पता नहीं।"
+
+msgid "No, Keep Order"
+msgstr "नहीं, ऑर्डर रखें"
+
+msgid "Not Now"
+msgstr "अभी नहीं"
+
+msgid "Notes (optional)"
+msgstr "नोट्स (वैकल्पिक)"
+
+msgid "Notifications"
+msgstr "सूचनाएं"
+
+msgid "Notifications - GraminStock"
+msgstr "सूचनाएं - ग्रामीणस्टॉक"
+
+msgid "OFF"
+msgstr "छूट"
+
+msgid "OK"
+msgstr "ठीक है"
+
+msgid "OUT OF STOCK"
+msgstr "स्टॉक खत्म"
+
+msgid "Offer Title"
+msgstr "ऑफर शीर्षक"
+
+msgid "Offers"
+msgstr "ऑफर"
+
+msgid "Offers - GraminStock"
+msgstr "ऑफर - ग्रामीणस्टॉक"
+
+msgid "Offers Near You"
+msgstr "आपके पास के ऑफर"
+
+msgid "Offline Sales"
+msgstr "ऑफलाइन बिक्री"
+
+msgid "Order Details"
+msgstr "ऑर्डर विवरण"
+
+msgid "Order Details - GraminStock"
+msgstr "ऑर्डर विवरण - ग्रामीणस्टॉक"
+
+msgid "Order Placed - GraminStock"
+msgstr "ऑर्डर दिया गया - ग्रामीणस्टॉक"
+
+msgid "Order details"
+msgstr "ऑर्डर विवरण"
+
+msgid "Order placed successfully!"
+msgstr "ऑर्डर सफलतापूर्वक दिया गया!"
+
+msgid "Order summary"
+msgstr "ऑर्डर सारांश"
+
+msgid "Order total"
+msgstr "ऑर्डर कुल"
+
+msgid "Order updates and offers will show up here."
+msgstr "ऑर्डर अपडेट और ऑफर यहां दिखाई देंगे।"
+
+msgid "Ordered by mistake"
+msgstr "गलती से ऑर्डर किया"
+
+msgid "Orders"
+msgstr "ऑर्डर"
+
+msgid "Orders - GraminStock"
+msgstr "ऑर्डर - ग्रामीणस्टॉक"
+
+msgid "Other"
+msgstr "अन्य"
+
+msgid "Out for Delivery"
+msgstr "डिलीवरी के लिए निकला"
+
+msgid "Out of Stock"
+msgstr "स्टॉक खत्म"
+
+msgid "Out of stock"
+msgstr "स्टॉक खत्म"
+
+msgid "Owner name"
+msgstr "मालिक का नाम"
+
+msgid "Packed"
+msgstr "पैक किया गया"
+
+msgid "Password Changed - GraminStock"
+msgstr "पासवर्ड बदल दिया गया - ग्रामीणस्टॉक"
+
+msgid "Paused"
+msgstr "रोका गया"
+
+msgid "Pay in cash when your order arrives at your doorstep."
+msgstr "जब आपका ऑर्डर आपके दरवाजे पर पहुंचे तो नकद भुगतान करें।"
+
+msgid ""
+"Pay in cash when your order arrives or when you collect it. This is "
+"currently the only payment option."
+msgstr ""
+"जब आपका ऑर्डर पहुंचे या जब आप इसे लें तब नकद भुगतान करें। यह वर्तमान में "
+"एकमात्र भुगतान विकल्प है।"
+
+msgid "Payment method"
+msgstr "भुगतान का तरीका"
+
+msgid ""
+"Pick a product to reduce its stock automatically, or leave blank and type a "
+"name below."
+msgstr ""
+"स्टॉक को स्वचालित रूप से कम करने के लिए एक उत्पाद चुनें, या खाली छोड़ें और "
+"नीचे नाम टाइप करें।"
+
+msgid "Picked Up"
+msgstr "पिकअप कर लिया"
+
+msgid "Picked up — order complete"
+msgstr "पिकअप कर लिया — ऑर्डर पूरा हुआ"
+
+msgid "Place Order"
+msgstr "ऑर्डर दें"
+
+msgid "Placed"
+msgstr "दिया गया"
+
+msgid "Plants & Seeds"
+msgstr "पौधे और बीज"
+
+msgid "Popular Category"
+msgstr "लोकप्रिय श्रेणी"
+
+msgid "Price (₹)"
+msgstr "मूल्य (₹)"
+
+msgid "Proceed to Checkout"
+msgstr "चेकआउट पर जाएं"
+
+msgid "Product (optional)"
+msgstr "उत्पाद (वैकल्पिक)"
+
+msgid "Product Details"
+msgstr "उत्पाद विवरण"
+
+msgid "Product Name"
+msgstr "उत्पाद का नाम"
+
+msgid "Product Photo"
+msgstr "उत्पाद फोटो"
+
+msgid "Product name"
+msgstr "उत्पाद का नाम"
+
+msgid "Products"
+msgstr "उत्पाद"
+
+msgid "Profile"
+msgstr "प्रोफ़ाइल"
+
+msgid "Pumps & Pipes"
+msgstr "पंप और पाइप"
+
+msgid "Quantity"
+msgstr "मात्रा"
+
+msgid "Quick Actions"
+msgstr "त्वरित कार्रवाई"
+
+msgid "Reason for cancelling (optional)"
+msgstr "रद्द करने का कारण (वैकल्पिक)"
+
+msgid "Recently Added Products"
+msgstr "हाल ही में जोड़े गए उत्पाद"
+
+msgid "Remove"
+msgstr "हटाएं"
+
+msgid "Remove Address"
+msgstr "पता हटाएं"
+
+msgid "Remove Address - GraminStock"
+msgstr "पता हटाएं - ग्रामीणस्टॉक"
+
+msgid "Remove this address?"
+msgstr "इस पते को हटाएं?"
+
+msgid "Restock"
+msgstr "पुनः स्टॉक करें"
+
+msgid "Review"
+msgstr "समीक्षा करें"
+
+msgid "Sales Report"
+msgstr "बिक्री रिपोर्ट"
+
+msgid "Sales Report - GraminStock"
+msgstr "बिक्री रिपोर्ट - ग्रामीणस्टॉक"
+
+msgid "Save Address"
+msgstr "पता सहेजें"
+
+msgid "Save Changes"
+msgstr "परिवर्तन सहेजें"
+
+msgid "Save Sale"
+msgstr "बिक्री सहेजें"
+
+msgid "Save as"
+msgstr "इस रूप में सहेजें"
+
+msgid "Saved Addresses"
+msgstr "सहेजे गए पते"
+
+msgid "Search for products, categories..."
+msgstr "उत्पाद, श्रेणियां खोजें..."
+
+msgid "Search location"
+msgstr "स्थान खोजें"
+
+msgid "Search your products..."
+msgstr "अपने उत्पाद खोजें..."
+
+msgid "See product availability in nearby shops"
+msgstr "आस-पास की दुकानों में उत्पाद उपलब्धता देखें"
+
+msgid "Select a reason"
+msgstr "एक कारण चुनें"
+
+msgid "Select category"
+msgstr "श्रेणी चुनें"
+
+msgid "Select your language"
+msgstr "अपनी भाषा चुनें"
+
+msgid "Self Pickup"
+msgstr "स्वयं पिकअप"
+
+msgid "Self pickup"
+msgstr "स्वयं पिकअप"
+
+msgid "Send for Delivery"
+msgstr "डिलीवरी के लिए भेजें"
+
+msgid "Settings"
+msgstr "सेटिंग्स"
+
+msgid "Shop by Categories"
+msgstr "श्रेणी के अनुसार खरीदारी करें"
+
+msgid "Shop hours"
+msgstr "दुकान के घंटे"
+
+msgid "Shop subtotal"
+msgstr "दुकान उप-योग"
+
+msgid "Short details about the product (optional)"
+msgstr "उत्पाद के बारे में संक्षिप्त विवरण (वैकल्पिक)"
+
+msgid "Show all"
+msgstr "सभी दिखाएं"
+
+msgid "Show more"
+msgstr "और दिखाएं"
+
+msgid "Start Date"
+msgstr "आरंभ तिथि"
+
+msgid "Stock Quantity"
+msgstr "स्टॉक मात्रा"
+
+msgid "Store pickup available"
+msgstr "स्टोर पिकअप उपलब्ध है"
+
+msgid "Store pickup not available"
+msgstr "स्टोर पिकअप उपलब्ध नहीं है"
+
+msgid "This can't be undone."
+msgstr "इसे पूर्ववत नहीं किया जा सकता।"
+
+msgid "This cannot be undone."
+msgstr "इसे पूर्ववत नहीं किया जा सकता।"
+
+msgid "This order was cancelled"
+msgstr "इस ऑर्डर को रद्द कर दिया गया था"
+
+msgid ""
+"This usually takes up to 2 days. We'll notify you once your shop, "
+"%(shop_name)s, is approved."
+msgstr ""
+"इसमें आमतौर पर 2 दिन तक लगते हैं। जैसे ही आपकी दुकान, %(shop_name)s, स्वीकृत"
+" होगी, हम आपको सूचित करेंगे।"
+
+msgid "Time of Sale (IST)"
+msgstr "बिक्री का समय (आईएसटी)"
+
+msgid "Today's Overview"
+msgstr "आज का सारांश"
+
+msgid "Tools"
+msgstr "औज़ार"
+
+msgid "Total"
+msgstr "कुल"
+
+msgid "Total Products"
+msgstr "कुल उत्पाद"
+
+msgid "Total Sales"
+msgstr "कुल बिक्री"
+
+msgid "Total paid on delivery"
+msgstr "डिलीवरी पर भुगतान किया गया कुल"
+
+msgid "Total payable"
+msgstr "कुल देय राशि"
+
+msgid "Type village, town or area name"
+msgstr "गांव, कस्बे या क्षेत्र का नाम टाइप करें"
+
+msgid "Under Review - GraminStock"
+msgstr "समीक्षा के अंतर्गत - ग्रामीणस्टॉक"
+
+msgid "Unit Price (₹)"
+msgstr "इकाई मूल्य (₹)"
+
+msgid "Upcoming"
+msgstr "आगामी"
+
+msgid "Update Password"
+msgstr "पासवर्ड अपडेट करें"
+
+msgid "Use current location"
+msgstr "वर्तमान स्थान का उपयोग करें"
+
+msgid "View"
+msgstr "देखें"
+
+msgid "View All"
+msgstr "सभी देखें"
+
+msgid "View Cart"
+msgstr "कार्ट देखें"
+
+msgid "View My Orders"
+msgstr "मेरे ऑर्डर देखें"
+
+msgid "View my offers"
+msgstr "मेरे ऑफर देखें"
+
+msgid "View my products"
+msgstr "मेरे उत्पाद देखें"
+
+msgid "Welcome back to your store"
+msgstr "अपनी दुकान पर वापसी पर स्वागत है"
+
+msgid "Whole shop"
+msgstr "पूरी दुकान"
+
+msgid "Whole shop (all products)"
+msgstr "पूरी दुकान (सभी उत्पाद)"
+
+msgid "Work"
+msgstr "कार्यस्थल"
+
+msgid "Yes, Cancel Order"
+msgstr "हां, ऑर्डर रद्द करें"
+
+msgid "Yes, clear all"
+msgstr "हां, सभी साफ़ करें"
+
+msgid "Yes, delete it"
+msgstr "हां, इसे हटाएं"
+
+msgid "Yes, remove it"
+msgstr "हां, इसे हटाएं"
+
+msgid "You haven't placed any orders yet"
+msgstr "आपने अभी तक कोई ऑर्डर नहीं दिया है"
+
+msgid "You'll be flagged when stock falls to or below this number."
+msgstr "जब स्टॉक इस संख्या तक या इससे कम हो जाएगा तो आपको चेतावनी मिलेगी।"
+
+msgid ""
+"You'll be flagged when stock falls to or below this number. Leave blank for "
+"default (5)."
+msgstr ""
+"जब स्टॉक इस संख्या तक या इससे कम हो जाएगा तो आपको चेतावनी मिलेगी। डिफ़ॉल्ट "
+"(5) के लिए खाली छोड़ें।"
+
+msgid "Your GraminStock account password has been updated successfully."
+msgstr "आपके ग्रामीणस्टॉक खाते का पासवर्ड सफलतापूर्वक अपडेट कर दिया गया है।"
+
+msgid "Your cart is empty"
+msgstr "आपकी कार्ट खाली है"
+
+msgid "Your password is changed"
+msgstr "आपका पासवर्ड बदल दिया गया है"
+
+msgid "Your quick picks"
+msgstr "आपकी त्वरित पसंद"
+
+msgid "Your shop account password has been updated successfully."
+msgstr "आपकी दुकान खाते का पासवर्ड सफलतापूर्वक अपडेट कर दिया गया है।"
+
+msgid "Your shop registration is under review"
+msgstr "आपकी दुकान का पंजीकरण समीक्षा के अंतर्गत है"
+
+msgid "e.g. 10"
+msgstr "उदा. 10"
+
+msgid "e.g. 20"
+msgstr "उदा. 20"
+
+msgid "e.g. 250"
+msgstr "उदा. 250"
+
+msgid "e.g. Fortune, Havells (optional)"
+msgstr "उदा. फॉर्च्यून, हैवेल्स (वैकल्पिक)"
+
+msgid "e.g. Monsoon Sale, Festive Discount"
+msgstr "उदा. मानसून सेल, त्योहार छूट"
+
+msgid "e.g. Red Chilli Powder 500g"
+msgstr "उदा. लाल मिर्च पाउडर 500 ग्राम"
+
+msgid "e.g. Regular customer, paid cash"
+msgstr "उदा. नियमित ग्राहक, नकद भुगतान"
+
+msgid "e.g. Rice, Water Pump"
+msgstr "उदा. चावल, वाटर पंप"
+
+msgid "optional"
+msgstr "वैकल्पिक"
+
+msgid "— Not from my catalog —"
+msgstr "— मेरे कैटलॉग से नहीं —"
+
+msgid "🏬 No pickup"
+msgstr "🏬 पिकअप नहीं"
+
+msgid "🏬 Pickup"
+msgstr "🏬 पिकअप"
+
+msgid "🏬 This shop only offers self pickup — no delivery."
+msgstr "🏬 यह दुकान केवल स्वयं पिकअप प्रदान करती है — कोई डिलीवरी नहीं।"
+
+msgid ""
+"🔒 We value your privacy. Location is only used to improve your shopping "
+"experience."
+msgstr ""
+"🔒 हम आपकी गोपनीयता को महत्व देते हैं। स्थान का उपयोग केवल आपके खरीदारी अनुभव"
+" को बेहतर बनाने के लिए किया जाता है।"
+
+msgid "🚚 Delivery"
+msgstr "🚚 डिलीवरी"
+
+msgid "🚚 No delivery"
+msgstr "🚚 कोई डिलीवरी नहीं"
+
+msgid "🚚 This shop delivers — pickup isn't offered here."
+msgstr "🚚 यह दुकान डिलीवर करती है — यहां पिकअप उपलब्ध नहीं है।"
+
+
+msgid "Change Language"
+msgstr "भाषा बदलें"
+
+msgid "Switch to Shop Owner account"
+msgstr "दुकान मालिक खाते में बदलें"
+
+msgid "Switch to Customer account"
+msgstr "ग्राहक खाते में बदलें"

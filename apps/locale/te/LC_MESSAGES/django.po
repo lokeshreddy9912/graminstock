@@ -1,0 +1,1288 @@
+# Telugu translations for PROJECT.
+# Copyright (C) 2026 ORGANIZATION
+# This file is distributed under the same license as the PROJECT project.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: PROJECT VERSION\n"
+"Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
+"POT-Creation-Date: 2026-08-20 02:30+0000\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: te <LL@li.org>\n"
+"Language: te\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"Generated-By: Babel 2.18.0\n"
+
+msgid "Login"
+msgstr "లాగిన్"
+
+msgid "Welcome to GraminStock!"
+msgstr "గ్రామిన్‌స్టాక్‌కు స్వాగతం!"
+
+msgid "Login to continue"
+msgstr "కొనసాగించడానికి లాగిన్ చేయండి"
+
+msgid "Mobile Number"
+msgstr "మొబైల్ నంబర్"
+
+msgid "Enter your mobile number"
+msgstr "మీ మొబైల్ నంబర్‌ను నమోదు చేయండి"
+
+msgid "Password"
+msgstr "పాస్‌వర్డ్"
+
+msgid "Enter your password"
+msgstr "మీ పాస్‌వర్డ్‌ను నమోదు చేయండి"
+
+msgid "Don't have an account?"
+msgstr "ఖాతా లేదా?"
+
+msgid "Create a new account"
+msgstr "కొత్త ఖాతాను సృష్టించండి"
+
+msgid "Create Account"
+msgstr "ఖాతాను సృష్టించండి"
+
+msgid "Create your account"
+msgstr "మీ ఖాతాను సృష్టించండి"
+
+msgid "Delivery Location"
+msgstr "డెలివరీ స్థానం"
+
+msgid "Detect again"
+msgstr "మళ్ళీ గుర్తించండి"
+
+msgid "Detect"
+msgstr "గుర్తించండి"
+
+msgid "Enter your address"
+msgstr "మీ చిరునామాను నమోదు చేయండి"
+
+msgid "Name"
+msgstr "పేరు"
+
+msgid "Enter your full name"
+msgstr "మీ పూర్తి పేరును నమోదు చేయండి"
+
+msgid "Enter a valid 10-digit mobile number"
+msgstr "చెల్లుబాటు అయ్యే 10 అంకెల మొబైల్ నంబర్‌ను నమోదు చేయండి"
+
+msgid "Email"
+msgstr "ఇమెయిల్"
+
+msgid "Enter your email address"
+msgstr "మీ ఇమెయిల్ చిరునామాను నమోదు చేయండి"
+
+msgid "At least 6 characters, including a letter and a number"
+msgstr "కనీసం 6 అక్షరాలు, ఒక అక్షరం మరియు ఒక సంఖ్యతో సహా"
+
+msgid "Confirm Password"
+msgstr "పాస్‌వర్డ్‌ను నిర్ధారించండి"
+
+msgid "Confirm your password"
+msgstr "మీ పాస్‌వర్డ్‌ను నిర్ధారించండి"
+
+msgid "Already have an account?"
+msgstr "ఇప్పటికే ఖాతా ఉందా?"
+
+msgid "Shopkeeper Login"
+msgstr "దుకాణదారు లాగిన్"
+
+msgid "Welcome back!"
+msgstr "మళ్ళీ స్వాగతం!"
+
+msgid "Login to manage your shop"
+msgstr "మీ దుకాణాన్ని నిర్వహించడానికి లాగిన్ చేయండి"
+
+msgid "Don't have a shop account?"
+msgstr "దుకాణం ఖాతా లేదా?"
+
+msgid "Register your shop"
+msgstr "మీ దుకాణాన్ని నమోదు చేయండి"
+
+msgid "Shopkeeper Signup"
+msgstr "దుకాణదారు సైన్అప్"
+
+msgid "Owner details"
+msgstr "యజమాని వివరాలు"
+
+msgid "Owner Name"
+msgstr "యజమాని పేరు"
+
+msgid "Shop address"
+msgstr "దుకాణం చిరునామా"
+
+msgid "Shop Name"
+msgstr "దుకాణం పేరు"
+
+msgid "Enter your shop name"
+msgstr "మీ దుకాణం పేరును నమోదు చేయండి"
+
+msgid "House/Shop Number"
+msgstr "ఇల్లు/దుకాణం నంబర్"
+
+msgid "e.g. 12-3-45"
+msgstr "ఉదా. 12-3-45"
+
+msgid "Street"
+msgstr "వీధి"
+
+msgid "Enter street name"
+msgstr "వీధి పేరును నమోదు చేయండి"
+
+msgid "Village"
+msgstr "గ్రామం"
+
+msgid "Enter village name"
+msgstr "గ్రామం పేరును నమోదు చేయండి"
+
+msgid "Mandal"
+msgstr "మండలం"
+
+msgid "Enter mandal"
+msgstr "మండలాన్ని నమోదు చేయండి"
+
+msgid "District"
+msgstr "జిల్లా"
+
+msgid "Enter district"
+msgstr "జిల్లాను నమోదు చేయండి"
+
+msgid "State"
+msgstr "రాష్ట్రం"
+
+msgid "Enter state"
+msgstr "రాష్ట్రాన్ని నమోదు చేయండి"
+
+msgid "Pincode"
+msgstr "పిన్ కోడ్"
+
+msgid "6-digit pincode"
+msgstr "6 అంకెల పిన్ కోడ్"
+
+msgid "Enter a valid 6-digit pincode"
+msgstr "చెల్లుబాటు అయ్యే 6 అంకెల పిన్ కోడ్‌ను నమోదు చేయండి"
+
+msgid "Shop details"
+msgstr "దుకాణం వివరాలు"
+
+msgid "Shop Photo"
+msgstr "దుకాణం ఫోటో"
+
+msgid "Shop Logo"
+msgstr "దుకాణం లోగో"
+
+msgid "Opening Time"
+msgstr "తెరిచే సమయం"
+
+msgid "Closing Time"
+msgstr "మూసే సమయం"
+
+msgid "Select hour"
+msgstr "గంటను ఎంచుకోండి"
+
+msgid "Delivery Available?"
+msgstr "డెలివరీ అందుబాటులో ఉందా?"
+
+msgid "Yes"
+msgstr "అవును"
+
+msgid "No"
+msgstr "కాదు"
+
+msgid "Delivery Radius (km)"
+msgstr "డెలివరీ వ్యాసార్థం (కి.మీ.)"
+
+msgid "e.g. 5"
+msgstr "ఉదా. 5"
+
+msgid "Pickup Available?"
+msgstr "పికప్ అందుబాటులో ఉందా?"
+
+msgid ""
+"If enabled, customers can order and collect from your shop themselves — "
+"useful even if you don't offer delivery."
+msgstr ""
+"ఇది ప్రారంభిస్తే, కస్టమర్లు మీ దుకాణం నుండి నేరుగా ఆర్డర్ చేసి "
+"తీసుకెళ్లవచ్చు — మీరు డెలివరీ ఇవ్వకపోయినా ఇది ఉపయోగకరంగా ఉంటుంది."
+
+msgid "Create Shop Account"
+msgstr "దుకాణం ఖాతాను సృష్టించండి"
+
+msgid "Already have a shop account?"
+msgstr "ఇప్పటికే దుకాణం ఖాతా ఉందా?"
+
+msgid "Choose Your Role"
+msgstr "మీ పాత్రను ఎంచుకోండి"
+
+msgid "Select one option to get started"
+msgstr "ప్రారంభించడానికి ఒక ఎంపికను ఎంచుకోండి"
+
+msgid "Customer"
+msgstr "కస్టమర్"
+
+msgid "Browse shops, order products, and get delivery to your doorstep."
+msgstr ""
+"దుకాణాలను బ్రౌజ్ చేయండి, ఉత్పత్తులను ఆర్డర్ చేయండి, మరియు మీ ఇంటి వద్దకే "
+"డెలివరీ పొందండి."
+
+msgid "Continue as Customer"
+msgstr "కస్టమర్‌గా కొనసాగించండి"
+
+msgid "Shop Owner"
+msgstr "దుకాణం యజమాని"
+
+msgid "Manage your shop, list products, and grow your business."
+msgstr ""
+"మీ దుకాణాన్ని నిర్వహించండి, ఉత్పత్తులను జాబితా చేయండి, మరియు మీ వ్యాపారాన్ని"
+" పెంచుకోండి."
+
+msgid "Continue as Shop Owner"
+msgstr "దుకాణం యజమానిగా కొనసాగించండి"
+
+msgid "Your information is safe and secure with us."
+msgstr "మీ సమాచారం మా వద్ద సురక్షితంగా ఉంది."
+
+msgid "+ Add Product"
+msgstr "+ ఉత్పత్తిని జోడించండి"
+
+msgid "+ Create Offer"
+msgstr "+ ఆఫర్‌ను సృష్టించండి"
+
+msgid "1 AM"
+msgstr "1 AM"
+
+msgid "1 PM"
+msgstr "1 PM"
+
+msgid "10 AM"
+msgstr "10 AM"
+
+msgid "10 PM"
+msgstr "10 PM"
+
+msgid "11 AM"
+msgstr "11 AM"
+
+msgid "11 PM"
+msgstr "11 PM"
+
+msgid "12 AM"
+msgstr "12 AM"
+
+msgid "12 PM"
+msgstr "12 PM"
+
+msgid "2 AM"
+msgstr "2 AM"
+
+msgid "2 PM"
+msgstr "2 PM"
+
+msgid ""
+"24-hour format, Indian Standard Time. Leave date blank to use the current "
+"date &amp; time."
+msgstr ""
+"24-గంటల ఫార్మాట్, భారత ప్రామాణిక సమయం. ప్రస్తుత తేదీ & సమయాన్ని "
+"ఉపయోగించడానికి తేదీని ఖాళీగా వదిలేయండి."
+
+msgid "3 AM"
+msgstr "3 AM"
+
+msgid "3 PM"
+msgstr "3 PM"
+
+msgid "4 AM"
+msgstr "4 AM"
+
+msgid "4 PM"
+msgstr "4 PM"
+
+msgid "5 AM"
+msgstr "5 AM"
+
+msgid "5 PM"
+msgstr "5 PM"
+
+msgid "6 AM"
+msgstr "6 AM"
+
+msgid "6 PM"
+msgstr "6 PM"
+
+msgid "7 AM"
+msgstr "7 AM"
+
+msgid "7 PM"
+msgstr "7 PM"
+
+msgid "8 AM"
+msgstr "8 AM"
+
+msgid "8 PM"
+msgstr "8 PM"
+
+msgid "9 AM"
+msgstr "9 AM"
+
+msgid "9 PM"
+msgstr "9 PM"
+
+msgid "Access"
+msgstr "యాక్సెస్"
+
+msgid "Account Details"
+msgstr "ఖాతా వివరాలు"
+
+msgid "Add Offer - GraminStock"
+msgstr "ఆఫర్ జోడించండి - గ్రామిన్‌స్టాక్"
+
+msgid "Add Offline Sale"
+msgstr "ఆఫ్‌లైన్ అమ్మకాన్ని జోడించండి"
+
+msgid "Add Offline Sale - GraminStock"
+msgstr "ఆఫ్‌లైన్ అమ్మకాన్ని జోడించండి - గ్రామిన్‌స్టాక్"
+
+msgid "Add Product"
+msgstr "ఉత్పత్తిని జోడించండి"
+
+msgid "Add Product - GraminStock"
+msgstr "ఉత్పత్తిని జోడించండి - గ్రామిన్‌స్టాక్"
+
+msgid "Add Products"
+msgstr "ఉత్పత్తులను జోడించండి"
+
+msgid "Add Sale"
+msgstr "అమ్మకాన్ని జోడించండి"
+
+msgid "Add a Product"
+msgstr "ఒక ఉత్పత్తిని జోడించండి"
+
+msgid "Add new address"
+msgstr "కొత్త చిరునామాను జోడించండి"
+
+msgid "Add to Cart"
+msgstr "కార్ట్‌కు జోడించండి"
+
+msgid "Add your first product to see it here"
+msgstr "దీన్ని ఇక్కడ చూడటానికి మీ మొదటి ఉత్పత్తిని జోడించండి"
+
+msgid "Address"
+msgstr "చిరునామా"
+
+msgid "Addresses"
+msgstr "చిరునామాలు"
+
+msgid "All"
+msgstr "అన్నీ"
+
+msgid "Allow"
+msgstr "అనుమతించు"
+
+msgid "Allow Location - GraminStock"
+msgstr "లొకేషన్‌ను అనుమతించండి - గ్రామిన్‌స్టాక్"
+
+msgid "Allow Location Access"
+msgstr "లొకేషన్ యాక్సెస్‌ను అనుమతించండి"
+
+msgid "Applies To"
+msgstr "దీనికి వర్తిస్తుంది"
+
+msgid "Approval status"
+msgstr "ఆమోద స్థితి"
+
+msgid "Approved"
+msgstr "ఆమోదించబడింది"
+
+msgid "Are you sure?"
+msgstr "మీరు ఖచ్చితంగా ఉన్నారా?"
+
+msgid "At least 6 characters, with a letter and a number."
+msgstr "కనీసం 6 అక్షరాలు, ఒక అక్షరం మరియు ఒక అంకెతో."
+
+msgid "Back"
+msgstr "వెనుకకు"
+
+msgid "Back to home"
+msgstr "హోమ్‌కు తిరిగి వెళ్ళండి"
+
+msgid "Brand"
+msgstr "బ్రాండ్"
+
+msgid "Cancel"
+msgstr "రద్దు చేయండి"
+
+msgid "Cancel Order"
+msgstr "ఆర్డర్‌ను రద్దు చేయండి"
+
+msgid "Cancel Order - GraminStock"
+msgstr "ఆర్డర్‌ను రద్దు చేయండి - గ్రామిన్‌స్టాక్"
+
+msgid "Cancel and go back"
+msgstr "రద్దు చేసి వెనుకకు వెళ్ళండి"
+
+msgid "Cancelled"
+msgstr "రద్దు చేయబడింది"
+
+msgid "Cart"
+msgstr "కార్ట్"
+
+msgid "Cash on Delivery / Pickup"
+msgstr "డెలివరీ/పికప్‌లో నగదు"
+
+msgid "Categories"
+msgstr "వర్గాలు"
+
+msgid "Category"
+msgstr "వర్గం"
+
+msgid "Change"
+msgstr "మార్చండి"
+
+msgid "Change Password"
+msgstr "పాస్‌వర్డ్‌ను మార్చండి"
+
+msgid "Change Password - GraminStock"
+msgstr "పాస్‌వర్డ్‌ను మార్చండి - గ్రామిన్‌స్టాక్"
+
+msgid "Changed my mind"
+msgstr "నా మనసు మార్చుకున్నాను"
+
+msgid "Check Availability"
+msgstr "లభ్యతను తనిఖీ చేయండి"
+
+msgid "Checkout"
+msgstr "చెక్అవుట్"
+
+msgid "Checkout - GraminStock"
+msgstr "చెక్అవుట్ - గ్రామిన్‌స్టాక్"
+
+msgid ""
+"Choose one product, or leave as \"Whole shop\" to apply the discount "
+"everywhere."
+msgstr ""
+"ఒక ఉత్పత్తిని ఎంచుకోండి, లేదా ప్రతిచోటా తగ్గింపు వర్తింపజేయడానికి \"మొత్తం "
+"దుకాణం\" గా వదిలేయండి."
+
+msgid "Clear"
+msgstr "క్లియర్"
+
+msgid "Clear Notifications"
+msgstr "నోటిఫికేషన్‌లను క్లియర్ చేయండి"
+
+msgid "Clear Notifications - GraminStock"
+msgstr "నోటిఫికేషన్‌లను క్లియర్ చేయండి - గ్రామిన్‌స్టాక్"
+
+msgid "Clear all"
+msgstr "అన్నీ క్లియర్ చేయండి"
+
+msgid "Coming soon"
+msgstr "త్వరలో వస్తుంది"
+
+msgid "Confirm Order"
+msgstr "ఆర్డర్‌ను నిర్ధారించండి"
+
+msgid "Confirm new password"
+msgstr "కొత్త పాస్‌వర్డ్‌ను నిర్ధారించండి"
+
+msgid "Confirmed"
+msgstr "నిర్ధారించబడింది"
+
+msgid "Continue Shopping"
+msgstr "షాపింగ్ కొనసాగించండి"
+
+msgid "Create Offer"
+msgstr "ఆఫర్‌ను సృష్టించండి"
+
+msgid "Create an Offer"
+msgstr "ఒక ఆఫర్‌ను సృష్టించండి"
+
+msgid "Current Photo"
+msgstr "ప్రస్తుత ఫోటో"
+
+msgid "Current location"
+msgstr "ప్రస్తుత స్థానం"
+
+msgid "Current password"
+msgstr "ప్రస్తుత పాస్‌వర్డ్"
+
+msgid "Current shop logo"
+msgstr "ప్రస్తుత దుకాణం లోగో"
+
+msgid "Current shop photo"
+msgstr "ప్రస్తుత దుకాణం ఫోటో"
+
+msgid "Dashboard - GraminStock"
+msgstr "డాష్‌బోర్డ్ - గ్రామిన్‌స్టాక్"
+
+msgid "Date of Sale"
+msgstr "అమ్మకం తేదీ"
+
+msgid "Delete"
+msgstr "తొలగించండి"
+
+msgid "Delete Notification"
+msgstr "నోటిఫికేషన్‌ను తొలగించండి"
+
+msgid "Delete Notification - GraminStock"
+msgstr "నోటిఫికేషన్‌ను తొలగించండి - గ్రామిన్‌స్టాక్"
+
+msgid "Delete notification"
+msgstr "నోటిఫికేషన్‌ను తొలగించండి"
+
+msgid "Delete this notification?"
+msgstr "ఈ నోటిఫికేషన్‌ను తొలగించాలా?"
+
+msgid "Delete this offer?"
+msgstr "ఈ ఆఫర్‌ను తొలగించాలా?"
+
+msgid "Delete this product?"
+msgstr "ఈ ఉత్పత్తిని తొలగించాలా?"
+
+msgid "Deliver to"
+msgstr "ఇక్కడకు డెలివర్ చేయండి"
+
+msgid "Delivered"
+msgstr "డెలివరీ చేయబడింది"
+
+msgid "Delivered — order complete"
+msgstr "డెలివరీ చేయబడింది — ఆర్డర్ పూర్తయింది"
+
+msgid "Delivering to"
+msgstr "ఇక్కడకు డెలివరీ చేస్తున్నారు"
+
+msgid "Delivery"
+msgstr "డెలివరీ"
+
+msgid "Delivery Addresses"
+msgstr "డెలివరీ చిరునామాలు"
+
+msgid "Delivery Addresses - GraminStock"
+msgstr "డెలివరీ చిరునామాలు - గ్రామిన్‌స్టాక్"
+
+msgid "Delivery available"
+msgstr "డెలివరీ అందుబాటులో ఉంది"
+
+msgid "Delivery is taking too long"
+msgstr "డెలివరీ చాలా సమయం తీసుకుంటోంది"
+
+msgid "Delivery not available"
+msgstr "డెలివరీ అందుబాటులో లేదు"
+
+msgid "Description"
+msgstr "వివరణ"
+
+msgid "Discount (%)"
+msgstr "తగ్గింపు (%)"
+
+msgid "Discover stores near your location"
+msgstr "మీ ప్రాంతానికి సమీపంలోని దుకాణాలను కనుగొనండి"
+
+msgid "Distance N/A"
+msgstr "దూరం అందుబాటులో లేదు"
+
+msgid "Edit"
+msgstr "సవరించండి"
+
+msgid "Edit Address"
+msgstr "చిరునామాను సవరించండి"
+
+msgid "Edit Address - GraminStock"
+msgstr "చిరునామాను సవరించండి - గ్రామిన్‌స్టాక్"
+
+msgid "Edit Product"
+msgstr "ఉత్పత్తిని సవరించండి"
+
+msgid "Edit Product - GraminStock"
+msgstr "ఉత్పత్తిని సవరించండి - గ్రామిన్‌స్టాక్"
+
+msgid "Edit Profile"
+msgstr "ప్రొఫైల్‌ను సవరించండి"
+
+msgid "Edit Profile - GraminStock"
+msgstr "ప్రొఫైల్‌ను సవరించండి - గ్రామిన్‌స్టాక్"
+
+msgid "Edit Shop Profile"
+msgstr "దుకాణం ప్రొఫైల్‌ను సవరించండి"
+
+msgid "Edit Shop Profile - GraminStock"
+msgstr "దుకాణం ప్రొఫైల్‌ను సవరించండి - గ్రామిన్‌స్టాక్"
+
+msgid "Email address"
+msgstr "ఇమెయిల్ చిరునామా"
+
+msgid ""
+"Enable location access to find nearby shops, check product availability and "
+"get faster delivery."
+msgstr ""
+"సమీపంలోని దుకాణాలను కనుగొనడానికి, ఉత్పత్తి లభ్యతను తనిఖీ చేయడానికి మరియు "
+"వేగవంతమైన డెలివరీ పొందడానికి లొకేషన్ యాక్సెస్‌ను ప్రారంభించండి."
+
+msgid "End Date"
+msgstr "ముగింపు తేదీ"
+
+msgid ""
+"Enter a 10-digit mobile number. This is also used to log in, so use one only"
+" you have access to."
+msgstr ""
+"10 అంకెల మొబైల్ నంబర్‌ను నమోదు చేయండి. ఇది లాగిన్ చేయడానికి కూడా "
+"ఉపయోగించబడుతుంది, కాబట్టి మీకు యాక్సెస్ ఉన్న నంబర్‌ను మాత్రమే ఉపయోగించండి."
+
+msgid "Expired"
+msgstr "గడువు ముగిసింది"
+
+msgid "Find Nearby Stores"
+msgstr "సమీపంలోని దుకాణాలను కనుగొనండి"
+
+msgid "Found it cheaper elsewhere"
+msgstr "మరెక్కడో చౌకగా దొరికింది"
+
+msgid "Full name"
+msgstr "పూర్తి పేరు"
+
+msgid "Get your order delivered to your doorstep"
+msgstr "మీ ఆర్డర్‌ను మీ ఇంటి వద్దకే డెలివరీ చేయించుకోండి"
+
+msgid "GraminStock"
+msgstr "గ్రామిన్‌స్టాక్"
+
+msgid "GraminStock — Choose Your Role"
+msgstr "గ్రామిన్‌స్టాక్ — మీ పాత్రను ఎంచుకోండి"
+
+msgid "GraminStock — Select Language"
+msgstr "గ్రామిన్‌స్టాక్ — భాషను ఎంచుకోండి"
+
+msgid "Groceries"
+msgstr "కిరాణా సరుకులు"
+
+msgid "Home"
+msgstr "హోమ్"
+
+msgid "Home - GraminStock"
+msgstr "హోమ్ - గ్రామిన్‌స్టాక్"
+
+msgid "House no, street, village, district, PIN"
+msgstr "ఇంటి నంబర్, వీధి, గ్రామం, జిల్లా, పిన్"
+
+msgid "IN STOCK"
+msgstr "స్టాక్‌లో ఉంది"
+
+msgid "Items — tap to view product"
+msgstr "అంశాలు — ఉత్పత్తిని చూడటానికి నొక్కండి"
+
+msgid "Leave blank to keep the current photo."
+msgstr "ప్రస్తుత ఫోటోను ఉంచడానికి ఖాళీగా వదిలేయండి."
+
+msgid "Live"
+msgstr "లైవ్"
+
+msgid "Location"
+msgstr "స్థానం"
+
+msgid ""
+"Log a sale made in person at your shop — it'll be added to your sales report"
+" and, if you pick a catalog product, its stock will be reduced "
+"automatically."
+msgstr ""
+"మీ దుకాణంలో నేరుగా జరిగిన అమ్మకాన్ని నమోదు చేయండి — ఇది మీ అమ్మకాల నివేదికకు"
+" జోడించబడుతుంది మరియు మీరు కేటలాగ్ ఉత్పత్తిని ఎంచుకుంటే, దాని స్టాక్ "
+"స్వయంచాలకంగా తగ్గుతుంది."
+
+msgid "Logout"
+msgstr "లాగ్అవుట్"
+
+msgid "Low Stock"
+msgstr "తక్కువ స్టాక్"
+
+msgid "Low Stock Alert"
+msgstr "తక్కువ స్టాక్ హెచ్చరిక"
+
+msgid "Manage"
+msgstr "నిర్వహించండి"
+
+msgid "Manage Products"
+msgstr "ఉత్పత్తులను నిర్వహించండి"
+
+msgid "Mark Delivered"
+msgstr "డెలివరీ అయినట్లు గుర్తించండి"
+
+msgid "Mark Packed"
+msgstr "ప్యాక్ చేసినట్లు గుర్తించండి"
+
+msgid "Mark Picked Up"
+msgstr "పికప్ చేసినట్లు గుర్తించండి"
+
+msgid "Medicine"
+msgstr "మందు"
+
+msgid "Mobile number"
+msgstr "మొబైల్ నంబర్"
+
+msgid "My Cart"
+msgstr "నా కార్ట్"
+
+msgid "My Cart - GraminStock"
+msgstr "నా కార్ట్ - గ్రామిన్‌స్టాక్"
+
+msgid "My Offers"
+msgstr "నా ఆఫర్‌లు"
+
+msgid "My Offers - GraminStock"
+msgstr "నా ఆఫర్‌లు - గ్రామిన్‌స్టాక్"
+
+msgid "My Orders"
+msgstr "నా ఆర్డర్‌లు"
+
+msgid "My Orders - GraminStock"
+msgstr "నా ఆర్డర్‌లు - గ్రామిన్‌స్టాక్"
+
+msgid "My Products"
+msgstr "నా ఉత్పత్తులు"
+
+msgid "My Products - GraminStock"
+msgstr "నా ఉత్పత్తులు - గ్రామిన్‌స్టాక్"
+
+msgid "My Profile"
+msgstr "నా ప్రొఫైల్"
+
+msgid "My Profile - GraminStock"
+msgstr "నా ప్రొఫైల్ - గ్రామిన్‌స్టాక్"
+
+msgid "Nearby"
+msgstr "సమీపంలో"
+
+msgid "New Orders"
+msgstr "కొత్త ఆర్డర్‌లు"
+
+msgid "New orders and stock alerts will show up here."
+msgstr "కొత్త ఆర్డర్‌లు మరియు స్టాక్ హెచ్చరికలు ఇక్కడ కనిపిస్తాయి."
+
+msgid "New password"
+msgstr "కొత్త పాస్‌వర్డ్"
+
+msgid "No active offers right now. Check back soon!"
+msgstr "ప్రస్తుతం క్రియాశీల ఆఫర్‌లు లేవు. త్వరలో మళ్ళీ చూడండి!"
+
+msgid "No address saved yet — needed only if you choose delivery below."
+msgstr "ఇంకా చిరునామా సేవ్ చేయలేదు — మీరు దిగువన డెలివరీని ఎంచుకుంటేనే అవసరం."
+
+msgid "No image"
+msgstr "చిత్రం లేదు"
+
+msgid "No img"
+msgstr "చిత్రం లేదు"
+
+msgid "No low stock products right now."
+msgstr "ప్రస్తుతం తక్కువ స్టాక్ ఉత్పత్తులు లేవు."
+
+msgid "No notifications yet"
+msgstr "ఇంకా నోటిఫికేషన్‌లు లేవు"
+
+msgid "No offers created yet."
+msgstr "ఇంకా ఆఫర్‌లు సృష్టించలేదు."
+
+msgid "No offline sales recorded yet. Tap \"Add Sale\" to log a walk-in sale."
+msgstr ""
+"ఇంకా ఆఫ్‌లైన్ అమ్మకాలు నమోదు కాలేదు. వాక్-ఇన్ అమ్మకాన్ని నమోదు చేయడానికి "
+"\"అమ్మకాన్ని జోడించండి\" నొక్కండి."
+
+msgid "No orders in this category"
+msgstr "ఈ వర్గంలో ఆర్డర్‌లు లేవు"
+
+msgid "No orders yet"
+msgstr "ఇంకా ఆర్డర్‌లు లేవు"
+
+msgid "No out of stock products right now."
+msgstr "ప్రస్తుతం స్టాక్ లేని ఉత్పత్తులు లేవు."
+
+msgid "No photo"
+msgstr "ఫోటో లేదు"
+
+msgid "No products added yet."
+msgstr "ఇంకా ఉత్పత్తులు జోడించలేదు."
+
+msgid "No products yet"
+msgstr "ఇంకా ఉత్పత్తులు లేవు"
+
+msgid "No saved addresses yet."
+msgstr "ఇంకా సేవ్ చేసిన చిరునామాలు లేవు."
+
+msgid "No, Keep Order"
+msgstr "వద్దు, ఆర్డర్‌ను ఉంచండి"
+
+msgid "Not Now"
+msgstr "ఇప్పుడు కాదు"
+
+msgid "Notes (optional)"
+msgstr "గమనికలు (ఐచ్ఛికం)"
+
+msgid "Notifications"
+msgstr "నోటిఫికేషన్‌లు"
+
+msgid "Notifications - GraminStock"
+msgstr "నోటిఫికేషన్‌లు - గ్రామిన్‌స్టాక్"
+
+msgid "OFF"
+msgstr "తగ్గింపు"
+
+msgid "OK"
+msgstr "సరే"
+
+msgid "OUT OF STOCK"
+msgstr "స్టాక్ లేదు"
+
+msgid "Offer Title"
+msgstr "ఆఫర్ శీర్షిక"
+
+msgid "Offers"
+msgstr "ఆఫర్‌లు"
+
+msgid "Offers - GraminStock"
+msgstr "ఆఫర్‌లు - గ్రామిన్‌స్టాక్"
+
+msgid "Offers Near You"
+msgstr "మీ సమీపంలోని ఆఫర్‌లు"
+
+msgid "Offline Sales"
+msgstr "ఆఫ్‌లైన్ అమ్మకాలు"
+
+msgid "Order Details"
+msgstr "ఆర్డర్ వివరాలు"
+
+msgid "Order Details - GraminStock"
+msgstr "ఆర్డర్ వివరాలు - గ్రామిన్‌స్టాక్"
+
+msgid "Order Placed - GraminStock"
+msgstr "ఆర్డర్ ఇవ్వబడింది - గ్రామిన్‌స్టాక్"
+
+msgid "Order details"
+msgstr "ఆర్డర్ వివరాలు"
+
+msgid "Order placed successfully!"
+msgstr "ఆర్డర్ విజయవంతంగా ఇవ్వబడింది!"
+
+msgid "Order summary"
+msgstr "ఆర్డర్ సారాంశం"
+
+msgid "Order total"
+msgstr "ఆర్డర్ మొత్తం"
+
+msgid "Order updates and offers will show up here."
+msgstr "ఆర్డర్ అప్‌డేట్‌లు మరియు ఆఫర్‌లు ఇక్కడ కనిపిస్తాయి."
+
+msgid "Ordered by mistake"
+msgstr "పొరపాటున ఆర్డర్ చేయబడింది"
+
+msgid "Orders"
+msgstr "ఆర్డర్‌లు"
+
+msgid "Orders - GraminStock"
+msgstr "ఆర్డర్‌లు - గ్రామిన్‌స్టాక్"
+
+msgid "Other"
+msgstr "ఇతరం"
+
+msgid "Out for Delivery"
+msgstr "డెలివరీకి బయలుదేరింది"
+
+msgid "Out of Stock"
+msgstr "స్టాక్ లేదు"
+
+msgid "Out of stock"
+msgstr "స్టాక్ లేదు"
+
+msgid "Owner name"
+msgstr "యజమాని పేరు"
+
+msgid "Packed"
+msgstr "ప్యాక్ చేయబడింది"
+
+msgid "Password Changed - GraminStock"
+msgstr "పాస్‌వర్డ్ మార్చబడింది - గ్రామిన్‌స్టాక్"
+
+msgid "Paused"
+msgstr "పాజ్ చేయబడింది"
+
+msgid "Pay in cash when your order arrives at your doorstep."
+msgstr "మీ ఆర్డర్ మీ ఇంటి వద్దకు వచ్చినప్పుడు నగదు చెల్లించండి."
+
+msgid ""
+"Pay in cash when your order arrives or when you collect it. This is "
+"currently the only payment option."
+msgstr ""
+"మీ ఆర్డర్ వచ్చినప్పుడు లేదా మీరు దాన్ని తీసుకున్నప్పుడు నగదు చెల్లించండి. "
+"ఇది ప్రస్తుతం ఏకైక చెల్లింపు ఎంపిక."
+
+msgid "Payment method"
+msgstr "చెల్లింపు పద్ధతి"
+
+msgid ""
+"Pick a product to reduce its stock automatically, or leave blank and type a "
+"name below."
+msgstr ""
+"స్టాక్‌ను స్వయంచాలకంగా తగ్గించడానికి ఒక ఉత్పత్తిని ఎంచుకోండి, లేదా ఖాళీగా "
+"వదిలి దిగువ పేరు టైప్ చేయండి."
+
+msgid "Picked Up"
+msgstr "పికప్ చేయబడింది"
+
+msgid "Picked up — order complete"
+msgstr "పికప్ చేయబడింది — ఆర్డర్ పూర్తయింది"
+
+msgid "Place Order"
+msgstr "ఆర్డర్ చేయండి"
+
+msgid "Placed"
+msgstr "ఇవ్వబడింది"
+
+msgid "Plants & Seeds"
+msgstr "మొక్కలు & విత్తనాలు"
+
+msgid "Popular Category"
+msgstr "ప్రసిద్ధ వర్గం"
+
+msgid "Price (₹)"
+msgstr "ధర (₹)"
+
+msgid "Proceed to Checkout"
+msgstr "చెక్అవుట్‌కు వెళ్ళండి"
+
+msgid "Product (optional)"
+msgstr "ఉత్పత్తి (ఐచ్ఛికం)"
+
+msgid "Product Details"
+msgstr "ఉత్పత్తి వివరాలు"
+
+msgid "Product Name"
+msgstr "ఉత్పత్తి పేరు"
+
+msgid "Product Photo"
+msgstr "ఉత్పత్తి ఫోటో"
+
+msgid "Product name"
+msgstr "ఉత్పత్తి పేరు"
+
+msgid "Products"
+msgstr "ఉత్పత్తులు"
+
+msgid "Profile"
+msgstr "ప్రొఫైల్"
+
+msgid "Pumps & Pipes"
+msgstr "పంపులు & పైపులు"
+
+msgid "Quantity"
+msgstr "పరిమాణం"
+
+msgid "Quick Actions"
+msgstr "త్వరిత చర్యలు"
+
+msgid "Reason for cancelling (optional)"
+msgstr "రద్దు చేయడానికి కారణం (ఐచ్ఛికం)"
+
+msgid "Recently Added Products"
+msgstr "ఇటీవల జోడించిన ఉత్పత్తులు"
+
+msgid "Remove"
+msgstr "తీసివేయండి"
+
+msgid "Remove Address"
+msgstr "చిరునామాను తీసివేయండి"
+
+msgid "Remove Address - GraminStock"
+msgstr "చిరునామాను తీసివేయండి - గ్రామిన్‌స్టాక్"
+
+msgid "Remove this address?"
+msgstr "ఈ చిరునామాను తీసివేయాలా?"
+
+msgid "Restock"
+msgstr "రీస్టాక్ చేయండి"
+
+msgid "Review"
+msgstr "సమీక్ష"
+
+msgid "Sales Report"
+msgstr "అమ్మకాల నివేదిక"
+
+msgid "Sales Report - GraminStock"
+msgstr "అమ్మకాల నివేదిక - గ్రామిన్‌స్టాక్"
+
+msgid "Save Address"
+msgstr "చిరునామాను సేవ్ చేయండి"
+
+msgid "Save Changes"
+msgstr "మార్పులను సేవ్ చేయండి"
+
+msgid "Save Sale"
+msgstr "అమ్మకాన్ని సేవ్ చేయండి"
+
+msgid "Save as"
+msgstr "ఇలా సేవ్ చేయండి"
+
+msgid "Saved Addresses"
+msgstr "సేవ్ చేసిన చిరునామాలు"
+
+msgid "Search for products, categories..."
+msgstr "ఉత్పత్తులు, వర్గాల కోసం శోధించండి..."
+
+msgid "Search location"
+msgstr "స్థానాన్ని శోధించండి"
+
+msgid "Search your products..."
+msgstr "మీ ఉత్పత్తుల కోసం శోధించండి..."
+
+msgid "See product availability in nearby shops"
+msgstr "సమీపంలోని దుకాణాలలో ఉత్పత్తి లభ్యతను చూడండి"
+
+msgid "Select a reason"
+msgstr "ఒక కారణాన్ని ఎంచుకోండి"
+
+msgid "Select category"
+msgstr "వర్గాన్ని ఎంచుకోండి"
+
+msgid "Select your language"
+msgstr "మీ భాషను ఎంచుకోండి"
+
+msgid "Self Pickup"
+msgstr "సెల్ఫ్ పికప్"
+
+msgid "Self pickup"
+msgstr "సెల్ఫ్ పికప్"
+
+msgid "Send for Delivery"
+msgstr "డెలివరీకి పంపండి"
+
+msgid "Settings"
+msgstr "సెట్టింగ్‌లు"
+
+msgid "Shop by Categories"
+msgstr "వర్గాల వారీగా షాపింగ్ చేయండి"
+
+msgid "Shop hours"
+msgstr "దుకాణం సమయాలు"
+
+msgid "Shop subtotal"
+msgstr "దుకాణం ఉప మొత్తం"
+
+msgid "Short details about the product (optional)"
+msgstr "ఉత్పత్తి గురించి క్లుప్త వివరాలు (ఐచ్ఛికం)"
+
+msgid "Show all"
+msgstr "అన్నీ చూపించు"
+
+msgid "Show more"
+msgstr "మరిన్ని చూపించు"
+
+msgid "Start Date"
+msgstr "ప్రారంభ తేదీ"
+
+msgid "Stock Quantity"
+msgstr "స్టాక్ పరిమాణం"
+
+msgid "Store pickup available"
+msgstr "స్టోర్ పికప్ అందుబాటులో ఉంది"
+
+msgid "Store pickup not available"
+msgstr "స్టోర్ పికప్ అందుబాటులో లేదు"
+
+msgid "This can't be undone."
+msgstr "దీన్ని రద్దు చేయలేరు."
+
+msgid "This cannot be undone."
+msgstr "దీన్ని రద్దు చేయలేరు."
+
+msgid "This order was cancelled"
+msgstr "ఈ ఆర్డర్ రద్దు చేయబడింది"
+
+msgid ""
+"This usually takes up to 2 days. We'll notify you once your shop, "
+"%(shop_name)s, is approved."
+msgstr ""
+"దీనికి సాధారణంగా 2 రోజుల వరకు పడుతుంది. మీ దుకాణం, %(shop_name)s, "
+"ఆమోదించబడిన వెంటనే మేము మీకు తెలియజేస్తాము."
+
+msgid "Time of Sale (IST)"
+msgstr "అమ్మకం సమయం (IST)"
+
+msgid "Today's Overview"
+msgstr "నేటి అవలోకనం"
+
+msgid "Tools"
+msgstr "పనిముట్లు"
+
+msgid "Total"
+msgstr "మొత్తం"
+
+msgid "Total Products"
+msgstr "మొత్తం ఉత్పత్తులు"
+
+msgid "Total Sales"
+msgstr "మొత్తం అమ్మకాలు"
+
+msgid "Total paid on delivery"
+msgstr "డెలివరీలో చెల్లించిన మొత్తం"
+
+msgid "Total payable"
+msgstr "మొత్తం చెల్లించవలసినది"
+
+msgid "Type village, town or area name"
+msgstr "గ్రామం, పట్టణం లేదా ప్రాంతం పేరును టైప్ చేయండి"
+
+msgid "Under Review - GraminStock"
+msgstr "సమీక్షలో ఉంది - గ్రామిన్‌స్టాక్"
+
+msgid "Unit Price (₹)"
+msgstr "యూనిట్ ధర (₹)"
+
+msgid "Upcoming"
+msgstr "రాబోయే"
+
+msgid "Update Password"
+msgstr "పాస్‌వర్డ్‌ను అప్‌డేట్ చేయండి"
+
+msgid "Use current location"
+msgstr "ప్రస్తుత స్థానాన్ని ఉపయోగించండి"
+
+msgid "View"
+msgstr "వీక్షించండి"
+
+msgid "View All"
+msgstr "అన్నీ వీక్షించండి"
+
+msgid "View Cart"
+msgstr "కార్ట్‌ను వీక్షించండి"
+
+msgid "View My Orders"
+msgstr "నా ఆర్డర్‌లను వీక్షించండి"
+
+msgid "View my offers"
+msgstr "నా ఆఫర్‌లను వీక్షించండి"
+
+msgid "View my products"
+msgstr "నా ఉత్పత్తులను వీక్షించండి"
+
+msgid "Welcome back to your store"
+msgstr "మీ దుకాణానికి తిరిగి స్వాగతం"
+
+msgid "Whole shop"
+msgstr "మొత్తం దుకాణం"
+
+msgid "Whole shop (all products)"
+msgstr "మొత్తం దుకాణం (అన్ని ఉత్పత్తులు)"
+
+msgid "Work"
+msgstr "పని స్థలం"
+
+msgid "Yes, Cancel Order"
+msgstr "అవును, ఆర్డర్‌ను రద్దు చేయండి"
+
+msgid "Yes, clear all"
+msgstr "అవును, అన్నీ క్లియర్ చేయండి"
+
+msgid "Yes, delete it"
+msgstr "అవును, దీన్ని తొలగించండి"
+
+msgid "Yes, remove it"
+msgstr "అవును, దీన్ని తీసివేయండి"
+
+msgid "You haven't placed any orders yet"
+msgstr "మీరు ఇంకా ఆర్డర్‌లు ఏవీ ఇవ్వలేదు"
+
+msgid "You'll be flagged when stock falls to or below this number."
+msgstr ""
+"స్టాక్ ఈ సంఖ్యకు లేదా అంతకంటే తక్కువకు పడిపోతే మీకు హెచ్చరిక వస్తుంది."
+
+msgid ""
+"You'll be flagged when stock falls to or below this number. Leave blank for "
+"default (5)."
+msgstr ""
+"స్టాక్ ఈ సంఖ్యకు లేదా అంతకంటే తక్కువకు పడిపోతే మీకు హెచ్చరిక వస్తుంది. "
+"డిఫాల్ట్ (5) కోసం ఖాళీగా వదిలేయండి."
+
+msgid "Your GraminStock account password has been updated successfully."
+msgstr "మీ గ్రామిన్‌స్టాక్ ఖాతా పాస్‌వర్డ్ విజయవంతంగా అప్‌డేట్ చేయబడింది."
+
+msgid "Your cart is empty"
+msgstr "మీ కార్ట్ ఖాళీగా ఉంది"
+
+msgid "Your password is changed"
+msgstr "మీ పాస్‌వర్డ్ మార్చబడింది"
+
+msgid "Your quick picks"
+msgstr "మీ త్వరిత ఎంపికలు"
+
+msgid "Your shop account password has been updated successfully."
+msgstr "మీ దుకాణం ఖాతా పాస్‌వర్డ్ విజయవంతంగా అప్‌డేట్ చేయబడింది."
+
+msgid "Your shop registration is under review"
+msgstr "మీ దుకాణం నమోదు సమీక్షలో ఉంది"
+
+msgid "e.g. 10"
+msgstr "ఉదా. 10"
+
+msgid "e.g. 20"
+msgstr "ఉదా. 20"
+
+msgid "e.g. 250"
+msgstr "ఉదా. 250"
+
+msgid "e.g. Fortune, Havells (optional)"
+msgstr "ఉదా. ఫార్చ్యూన్, హావెల్స్ (ఐచ్ఛికం)"
+
+msgid "e.g. Monsoon Sale, Festive Discount"
+msgstr "ఉదా. వర్షాకాల సేల్, పండుగ తగ్గింపు"
+
+msgid "e.g. Red Chilli Powder 500g"
+msgstr "ఉదా. ఎర్ర మిర్చి పొడి 500 గ్రా"
+
+msgid "e.g. Regular customer, paid cash"
+msgstr "ఉదా. రెగ్యులర్ కస్టమర్, నగదు చెల్లించారు"
+
+msgid "e.g. Rice, Water Pump"
+msgstr "ఉదా. బియ్యం, వాటర్ పంప్"
+
+msgid "optional"
+msgstr "ఐచ్ఛికం"
+
+msgid "— Not from my catalog —"
+msgstr "— నా కేటలాగ్ నుండి కాదు —"
+
+msgid "🏬 No pickup"
+msgstr "🏬 పికప్ లేదు"
+
+msgid "🏬 Pickup"
+msgstr "🏬 పికప్"
+
+msgid "🏬 This shop only offers self pickup — no delivery."
+msgstr "🏬 ఈ దుకాణం సెల్ఫ్ పికప్ మాత్రమే అందిస్తుంది — డెలివరీ లేదు."
+
+msgid ""
+"🔒 We value your privacy. Location is only used to improve your shopping "
+"experience."
+msgstr ""
+"🔒 మేము మీ గోప్యతను గౌరవిస్తాము. మీ షాపింగ్ అనుభవాన్ని మెరుగుపరచడానికి "
+"మాత్రమే స్థానం ఉపయోగించబడుతుంది."
+
+msgid "🚚 Delivery"
+msgstr "🚚 డెలివరీ"
+
+msgid "🚚 No delivery"
+msgstr "🚚 డెలివరీ లేదు"
+
+msgid "🚚 This shop delivers — pickup isn't offered here."
+msgstr "🚚 ఈ దుకాణం డెలివరీ చేస్తుంది — ఇక్కడ పికప్ లేదు."
+
+msgid "Change Language"
+msgstr "భాషను మార్చండి"
+
+msgid "Switch to Shop Owner account"
+msgstr "షాప్ యజమాని ఖాతాకు మారండి"
+
+msgid "Switch to Customer account"
+msgstr "కస్టమర్ ఖాతాకు మారండి"

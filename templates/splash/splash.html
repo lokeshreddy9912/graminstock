@@ -1,0 +1,64 @@
+{% load i18n %}
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>{% trans "GraminStock" %}</title>
+
+    <link rel="stylesheet"
+          href="{% static 'css/splash.css' %}">
+
+    <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+</head>
+
+<body>
+
+    <div class="splash-screen">
+
+        <div class="logo-wrapper">
+
+            <img
+                src="{% static 'images/graminstock-logo.png' %}"
+                alt="{% trans 'GraminStock' %}"
+                class="splash-logo"
+            >
+
+        </div>
+
+    </div>
+
+
+    <script>
+
+        // If the browser restores this page from its back/forward cache
+        // (bfcache) instead of loading it fresh, the CSS animation is
+        // already finished and won't replay. Force a real reload so the
+        // logo animates every time this page is shown.
+        window.addEventListener("pageshow", function (event) {
+
+            if (event.persisted) {
+
+                window.location.reload();
+
+            }
+
+        });
+
+        setTimeout(function () {
+
+            window.location.href = "{% url 'select_language' %}";
+
+        }, 2500);
+
+    </script>
+
+</body>
+</html>

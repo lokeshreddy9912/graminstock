@@ -1,0 +1,1294 @@
+# Tamil translations for PROJECT.
+# Copyright (C) 2026 ORGANIZATION
+# This file is distributed under the same license as the PROJECT project.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: PROJECT VERSION\n"
+"Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
+"POT-Creation-Date: 2026-08-20 02:30+0000\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: ta <LL@li.org>\n"
+"Language: ta\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"Generated-By: Babel 2.18.0\n"
+
+msgid "Login"
+msgstr "உள்நுழைவு"
+
+msgid "Welcome to GraminStock!"
+msgstr "கிராமின்ஸ்டாக்கிற்கு வரவேற்கிறோம்!"
+
+msgid "Login to continue"
+msgstr "தொடர உள்நுழையவும்"
+
+msgid "Mobile Number"
+msgstr "மொபைல் எண்"
+
+msgid "Enter your mobile number"
+msgstr "உங்கள் மொபைல் எண்ணை உள்ளிடவும்"
+
+msgid "Password"
+msgstr "கடவுச்சொல்"
+
+msgid "Enter your password"
+msgstr "உங்கள் கடவுச்சொல்லை உள்ளிடவும்"
+
+msgid "Don't have an account?"
+msgstr "கணக்கு இல்லையா?"
+
+msgid "Create a new account"
+msgstr "புதிய கணக்கை உருவாக்கவும்"
+
+msgid "Create Account"
+msgstr "கணக்கை உருவாக்கு"
+
+msgid "Create your account"
+msgstr "உங்கள் கணக்கை உருவாக்கவும்"
+
+msgid "Delivery Location"
+msgstr "விநியோக இடம்"
+
+msgid "Detect again"
+msgstr "மீண்டும் கண்டறியவும்"
+
+msgid "Detect"
+msgstr "கண்டறி"
+
+msgid "Enter your address"
+msgstr "உங்கள் முகவரியை உள்ளிடவும்"
+
+msgid "Name"
+msgstr "பெயர்"
+
+msgid "Enter your full name"
+msgstr "உங்கள் முழு பெயரை உள்ளிடவும்"
+
+msgid "Enter a valid 10-digit mobile number"
+msgstr "சரியான 10 இலக்க மொபைல் எண்ணை உள்ளிடவும்"
+
+msgid "Email"
+msgstr "மின்னஞ்சல்"
+
+msgid "Enter your email address"
+msgstr "உங்கள் மின்னஞ்சல் முகவரியை உள்ளிடவும்"
+
+msgid "At least 6 characters, including a letter and a number"
+msgstr ""
+"குறைந்தது 6 எழுத்துக்கள், ஒரு எழுத்து மற்றும் ஒரு எண் அடங்கியிருக்க வேண்டும்"
+
+msgid "Confirm Password"
+msgstr "கடவுச்சொல்லை உறுதிப்படுத்தவும்"
+
+msgid "Confirm your password"
+msgstr "உங்கள் கடவுச்சொல்லை உறுதிப்படுத்தவும்"
+
+msgid "Already have an account?"
+msgstr "ஏற்கனவே கணக்கு உள்ளதா?"
+
+msgid "Shopkeeper Login"
+msgstr "கடைக்காரர் உள்நுழைவு"
+
+msgid "Welcome back!"
+msgstr "மீண்டும் வரவேற்கிறோம்!"
+
+msgid "Login to manage your shop"
+msgstr "உங்கள் கடையை நிர்வகிக்க உள்நுழையவும்"
+
+msgid "Don't have a shop account?"
+msgstr "கடை கணக்கு இல்லையா?"
+
+msgid "Register your shop"
+msgstr "உங்கள் கடையை பதிவு செய்யவும்"
+
+msgid "Shopkeeper Signup"
+msgstr "கடைக்காரர் பதிவு"
+
+msgid "Owner details"
+msgstr "உரிமையாளர் விவரங்கள்"
+
+msgid "Owner Name"
+msgstr "உரிமையாளர் பெயர்"
+
+msgid "Shop address"
+msgstr "கடை முகவரி"
+
+msgid "Shop Name"
+msgstr "கடையின் பெயர்"
+
+msgid "Enter your shop name"
+msgstr "உங்கள் கடையின் பெயரை உள்ளிடவும்"
+
+msgid "House/Shop Number"
+msgstr "வீடு/கடை எண்"
+
+msgid "e.g. 12-3-45"
+msgstr "எ.கா. 12-3-45"
+
+msgid "Street"
+msgstr "தெரு"
+
+msgid "Enter street name"
+msgstr "தெருவின் பெயரை உள்ளிடவும்"
+
+msgid "Village"
+msgstr "கிராமம்"
+
+msgid "Enter village name"
+msgstr "கிராமத்தின் பெயரை உள்ளிடவும்"
+
+msgid "Mandal"
+msgstr "மண்டலம்"
+
+msgid "Enter mandal"
+msgstr "மண்டலத்தை உள்ளிடவும்"
+
+msgid "District"
+msgstr "மாவட்டம்"
+
+msgid "Enter district"
+msgstr "மாவட்டத்தை உள்ளிடவும்"
+
+msgid "State"
+msgstr "மாநிலம்"
+
+msgid "Enter state"
+msgstr "மாநிலத்தை உள்ளிடவும்"
+
+msgid "Pincode"
+msgstr "பின் கோட்"
+
+msgid "6-digit pincode"
+msgstr "6 இலக்க பின் கோட்"
+
+msgid "Enter a valid 6-digit pincode"
+msgstr "சரியான 6 இலக்க பின் கோடை உள்ளிடவும்"
+
+msgid "Shop details"
+msgstr "கடை விவரங்கள்"
+
+msgid "Shop Photo"
+msgstr "கடை புகைப்படம்"
+
+msgid "Shop Logo"
+msgstr "கடை லோகோ"
+
+msgid "Opening Time"
+msgstr "திறக்கும் நேரம்"
+
+msgid "Closing Time"
+msgstr "மூடும் நேரம்"
+
+msgid "Select hour"
+msgstr "நேரத்தைத் தேர்ந்தெடுக்கவும்"
+
+msgid "Delivery Available?"
+msgstr "விநியோகம் கிடைக்குமா?"
+
+msgid "Yes"
+msgstr "ஆம்"
+
+msgid "No"
+msgstr "இல்லை"
+
+msgid "Delivery Radius (km)"
+msgstr "விநியோக ஆரம் (கிமீ)"
+
+msgid "e.g. 5"
+msgstr "எ.கா. 5"
+
+msgid "Pickup Available?"
+msgstr "பிக்அப் கிடைக்குமா?"
+
+msgid ""
+"If enabled, customers can order and collect from your shop themselves — "
+"useful even if you don't offer delivery."
+msgstr ""
+"இயக்கப்பட்டால், வாடிக்கையாளர்கள் உங்கள் கடையில் இருந்து நேரடியாக ஆர்டர் "
+"செய்து பெற்றுக் கொள்ளலாம் — நீங்கள் விநியோகம் வழங்காவிட்டாலும் இது "
+"பயனுள்ளதாக இருக்கும்."
+
+msgid "Create Shop Account"
+msgstr "கடை கணக்கை உருவாக்கு"
+
+msgid "Already have a shop account?"
+msgstr "ஏற்கனவே கடை கணக்கு உள்ளதா?"
+
+msgid "Choose Your Role"
+msgstr "உங்கள் பங்கைத் தேர்ந்தெடுக்கவும்"
+
+msgid "Select one option to get started"
+msgstr "தொடங்க ஒரு விருப்பத்தைத் தேர்ந்தெடுக்கவும்"
+
+msgid "Customer"
+msgstr "வாடிக்கையாளர்"
+
+msgid "Browse shops, order products, and get delivery to your doorstep."
+msgstr ""
+"கடைகளை உலாவவும், தயாரிப்புகளை ஆர்டர் செய்யவும், உங்கள் வீட்டு வாசலுக்கு "
+"டெலிவரி பெறவும்."
+
+msgid "Continue as Customer"
+msgstr "வாடிக்கையாளராகத் தொடரவும்"
+
+msgid "Shop Owner"
+msgstr "கடை உரிமையாளர்"
+
+msgid "Manage your shop, list products, and grow your business."
+msgstr ""
+"உங்கள் கடையை நிர்வகிக்கவும், தயாரிப்புகளை பட்டியலிடவும், உங்கள் வணிகத்தை "
+"வளர்க்கவும்."
+
+msgid "Continue as Shop Owner"
+msgstr "கடை உரிமையாளராகத் தொடரவும்"
+
+msgid "Your information is safe and secure with us."
+msgstr "உங்கள் தகவல்கள் எங்களிடம் பாதுகாப்பாக உள்ளன."
+
+msgid "+ Add Product"
+msgstr "+ பொருள் சேர்க்க"
+
+msgid "+ Create Offer"
+msgstr "+ சலுகை உருவாக்க"
+
+msgid "1 AM"
+msgstr "1 AM"
+
+msgid "1 PM"
+msgstr "1 PM"
+
+msgid "10 AM"
+msgstr "10 AM"
+
+msgid "10 PM"
+msgstr "10 PM"
+
+msgid "11 AM"
+msgstr "11 AM"
+
+msgid "11 PM"
+msgstr "11 PM"
+
+msgid "12 AM"
+msgstr "12 AM"
+
+msgid "12 PM"
+msgstr "12 PM"
+
+msgid "2 AM"
+msgstr "2 AM"
+
+msgid "2 PM"
+msgstr "2 PM"
+
+msgid ""
+"24-hour format, Indian Standard Time. Leave date blank to use the current "
+"date &amp; time."
+msgstr ""
+"24-மணி நேர வடிவம், இந்திய நேரம். தற்போதைய தேதி மற்றும் நேரத்தைப் பயன்படுத்த "
+"தேதியை காலியாக விடவும்."
+
+msgid "3 AM"
+msgstr "3 AM"
+
+msgid "3 PM"
+msgstr "3 PM"
+
+msgid "4 AM"
+msgstr "4 AM"
+
+msgid "4 PM"
+msgstr "4 PM"
+
+msgid "5 AM"
+msgstr "5 AM"
+
+msgid "5 PM"
+msgstr "5 PM"
+
+msgid "6 AM"
+msgstr "6 AM"
+
+msgid "6 PM"
+msgstr "6 PM"
+
+msgid "7 AM"
+msgstr "7 AM"
+
+msgid "7 PM"
+msgstr "7 PM"
+
+msgid "8 AM"
+msgstr "8 AM"
+
+msgid "8 PM"
+msgstr "8 PM"
+
+msgid "9 AM"
+msgstr "9 AM"
+
+msgid "9 PM"
+msgstr "9 PM"
+
+msgid "Access"
+msgstr "அணுகல்"
+
+msgid "Account Details"
+msgstr "கணக்கு விவரங்கள்"
+
+msgid "Add Offer - GraminStock"
+msgstr "சலுகை சேர்க்க - கிராமின்ஸ்டாக்"
+
+msgid "Add Offline Sale"
+msgstr "ஆஃப்லைன் விற்பனையைச் சேர்க்க"
+
+msgid "Add Offline Sale - GraminStock"
+msgstr "ஆஃப்லைன் விற்பனையைச் சேர்க்க - கிராமின்ஸ்டாக்"
+
+msgid "Add Product"
+msgstr "பொருள் சேர்க்க"
+
+msgid "Add Product - GraminStock"
+msgstr "பொருள் சேர்க்க - கிராமின்ஸ்டாக்"
+
+msgid "Add Products"
+msgstr "பொருட்களைச் சேர்க்க"
+
+msgid "Add Sale"
+msgstr "விற்பனையைச் சேர்க்க"
+
+msgid "Add a Product"
+msgstr "ஒரு பொருளைச் சேர்க்க"
+
+msgid "Add new address"
+msgstr "புதிய முகவரியைச் சேர்க்க"
+
+msgid "Add to Cart"
+msgstr "கார்ட்டில் சேர்க்க"
+
+msgid "Add your first product to see it here"
+msgstr "இங்கே பார்க்க உங்கள் முதல் பொருளைச் சேர்க்கவும்"
+
+msgid "Address"
+msgstr "முகவரி"
+
+msgid "Addresses"
+msgstr "முகவரிகள்"
+
+msgid "All"
+msgstr "அனைத்தும்"
+
+msgid "Allow"
+msgstr "அனுமதி"
+
+msgid "Allow Location - GraminStock"
+msgstr "இருப்பிடத்தை அனுமதி - கிராமின்ஸ்டாக்"
+
+msgid "Allow Location Access"
+msgstr "இருப்பிட அணுகலை அனுமதிக்கவும்"
+
+msgid "Applies To"
+msgstr "இதற்குப் பொருந்தும்"
+
+msgid "Approval status"
+msgstr "ஒப்புதல் நிலை"
+
+msgid "Approved"
+msgstr "ஒப்புதல் அளிக்கப்பட்டது"
+
+msgid "Are you sure?"
+msgstr "நீங்கள் உறுதியாக இருக்கிறீர்களா?"
+
+msgid "At least 6 characters, with a letter and a number."
+msgstr "குறைந்தது 6 எழுத்துகள், ஒரு எழுத்து மற்றும் ஒரு எண்ணுடன்."
+
+msgid "Back"
+msgstr "பின்"
+
+msgid "Back to home"
+msgstr "முகப்புக்குத் திரும்பு"
+
+msgid "Brand"
+msgstr "பிராண்ட்"
+
+msgid "Cancel"
+msgstr "ரத்து செய்"
+
+msgid "Cancel Order"
+msgstr "ஆர்டரை ரத்து செய்"
+
+msgid "Cancel Order - GraminStock"
+msgstr "ஆர்டரை ரத்து செய் - கிராமின்ஸ்டாக்"
+
+msgid "Cancel and go back"
+msgstr "ரத்து செய்து திரும்பிச் செல்"
+
+msgid "Cancelled"
+msgstr "ரத்து செய்யப்பட்டது"
+
+msgid "Cart"
+msgstr "கார்ட்"
+
+msgid "Cash on Delivery / Pickup"
+msgstr "விநியோகம்/பிக்அப்பில் பணம்"
+
+msgid "Categories"
+msgstr "வகைகள்"
+
+msgid "Category"
+msgstr "வகை"
+
+msgid "Change"
+msgstr "மாற்று"
+
+msgid "Change Password"
+msgstr "கடவுச்சொல்லை மாற்று"
+
+msgid "Change Password - GraminStock"
+msgstr "கடவுச்சொல்லை மாற்று - கிராமின்ஸ்டாக்"
+
+msgid "Changed my mind"
+msgstr "என் மனதை மாற்றிக்கொண்டேன்"
+
+msgid "Check Availability"
+msgstr "கிடைக்கும் தன்மையைச் சரிபார்க்க"
+
+msgid "Checkout"
+msgstr "செக்அவுட்"
+
+msgid "Checkout - GraminStock"
+msgstr "செக்அவுட் - கிராமின்ஸ்டாக்"
+
+msgid ""
+"Choose one product, or leave as \"Whole shop\" to apply the discount "
+"everywhere."
+msgstr ""
+"ஒரு பொருளைத் தேர்ந்தெடுக்கவும், அல்லது எல்லா இடங்களிலும் தள்ளுபடியைப் "
+"பயன்படுத்த \"முழு கடை\" என விடவும்."
+
+msgid "Clear"
+msgstr "அழி"
+
+msgid "Clear Notifications"
+msgstr "அறிவிப்புகளை அழி"
+
+msgid "Clear Notifications - GraminStock"
+msgstr "அறிவிப்புகளை அழி - கிராமின்ஸ்டாக்"
+
+msgid "Clear all"
+msgstr "அனைத்தையும் அழி"
+
+msgid "Coming soon"
+msgstr "விரைவில் வருகிறது"
+
+msgid "Confirm Order"
+msgstr "ஆர்டரை உறுதிப்படுத்தவும்"
+
+msgid "Confirm new password"
+msgstr "புதிய கடவுச்சொல்லை உறுதிப்படுத்தவும்"
+
+msgid "Confirmed"
+msgstr "உறுதிசெய்யப்பட்டது"
+
+msgid "Continue Shopping"
+msgstr "ஷாப்பிங்கைத் தொடரவும்"
+
+msgid "Create Offer"
+msgstr "சலுகை உருவாக்க"
+
+msgid "Create an Offer"
+msgstr "ஒரு சலுகையை உருவாக்கவும்"
+
+msgid "Current Photo"
+msgstr "தற்போதைய புகைப்படம்"
+
+msgid "Current location"
+msgstr "தற்போதைய இருப்பிடம்"
+
+msgid "Current password"
+msgstr "தற்போதைய கடவுச்சொல்"
+
+msgid "Current shop logo"
+msgstr "தற்போதைய கடை லோகோ"
+
+msgid "Current shop photo"
+msgstr "தற்போதைய கடை புகைப்படம்"
+
+msgid "Dashboard - GraminStock"
+msgstr "டாஷ்போர்டு - கிராமின்ஸ்டாக்"
+
+msgid "Date of Sale"
+msgstr "விற்பனை தேதி"
+
+msgid "Delete"
+msgstr "நீக்கு"
+
+msgid "Change Language"
+msgstr "மொழியை மாற்றவும்"
+
+msgid "Switch to Shop Owner account"
+msgstr "கடை உரிமையாளர் கணக்கிற்கு மாறவும்"
+
+msgid "Switch to Customer account"
+msgstr "வாடிக்கையாளர் கணக்கிற்கு மாறவும்"
+
+msgid "Delete Notification"
+msgstr "அறிவிப்பை நீக்கு"
+
+msgid "Delete Notification - GraminStock"
+msgstr "அறிவிப்பை நீக்கு - கிராமின்ஸ்டாக்"
+
+msgid "Delete notification"
+msgstr "அறிவிப்பை நீக்கு"
+
+msgid "Delete this notification?"
+msgstr "இந்த அறிவிப்பை நீக்கவா?"
+
+msgid "Delete this offer?"
+msgstr "இந்த சலுகையை நீக்கவா?"
+
+msgid "Delete this product?"
+msgstr "இந்த பொருளை நீக்கவா?"
+
+msgid "Deliver to"
+msgstr "இங்கே விநியோகிக்கவும்"
+
+msgid "Delivered"
+msgstr "வழங்கப்பட்டது"
+
+msgid "Delivered — order complete"
+msgstr "வழங்கப்பட்டது — ஆர்டர் முடிந்தது"
+
+msgid "Delivering to"
+msgstr "இங்கே விநியோகிக்கப்படுகிறது"
+
+msgid "Delivery"
+msgstr "விநியோகம்"
+
+msgid "Delivery Addresses"
+msgstr "விநியோக முகவரிகள்"
+
+msgid "Delivery Addresses - GraminStock"
+msgstr "விநியோக முகவரிகள் - கிராமின்ஸ்டாக்"
+
+msgid "Delivery available"
+msgstr "விநியோகம் கிடைக்கிறது"
+
+msgid "Delivery is taking too long"
+msgstr "விநியோகம் நீண்ட நேரம் ஆகிறது"
+
+msgid "Delivery not available"
+msgstr "விநியோகம் கிடைக்கவில்லை"
+
+msgid "Description"
+msgstr "விளக்கம்"
+
+msgid "Discount (%)"
+msgstr "தள்ளுபடி (%)"
+
+msgid "Discover stores near your location"
+msgstr "உங்கள் இருப்பிடத்திற்கு அருகில் உள்ள கடைகளைக் கண்டறியவும்"
+
+msgid "Distance N/A"
+msgstr "தூரம் இல்லை"
+
+msgid "Edit"
+msgstr "திருத்து"
+
+msgid "Edit Address"
+msgstr "முகவரியைத் திருத்து"
+
+msgid "Edit Address - GraminStock"
+msgstr "முகவரியைத் திருத்து - கிராமின்ஸ்டாக்"
+
+msgid "Edit Product"
+msgstr "பொருளைத் திருத்து"
+
+msgid "Edit Product - GraminStock"
+msgstr "பொருளைத் திருத்து - கிராமின்ஸ்டாக்"
+
+msgid "Edit Profile"
+msgstr "சுயவிவரத்தைத் திருத்து"
+
+msgid "Edit Profile - GraminStock"
+msgstr "சுயவிவரத்தைத் திருத்து - கிராமின்ஸ்டாக்"
+
+msgid "Edit Shop Profile"
+msgstr "கடை சுயவிவரத்தைத் திருத்து"
+
+msgid "Edit Shop Profile - GraminStock"
+msgstr "கடை சுயவிவரத்தைத் திருத்து - கிராமின்ஸ்டாக்"
+
+msgid "Email address"
+msgstr "மின்னஞ்சல் முகவரி"
+
+msgid ""
+"Enable location access to find nearby shops, check product availability and "
+"get faster delivery."
+msgstr ""
+"அருகிலுள்ள கடைகளைக் கண்டறிய, பொருள் கிடைக்கும் தன்மையைச் சரிபார்க்க மற்றும் "
+"விரைவான விநியோகத்தைப் பெற இருப்பிட அணுகலை இயக்கவும்."
+
+msgid "End Date"
+msgstr "முடிவு தேதி"
+
+msgid ""
+"Enter a 10-digit mobile number. This is also used to log in, so use one only"
+" you have access to."
+msgstr ""
+"10 இலக்க மொபைல் எண்ணை உள்ளிடவும். இது உள்நுழைய பயன்படுத்தப்படுகிறது, எனவே "
+"உங்களுக்கு அணுகல் உள்ள எண்ணை மட்டும் பயன்படுத்தவும்."
+
+msgid "Expired"
+msgstr "காலாவதியானது"
+
+msgid "Find Nearby Stores"
+msgstr "அருகிலுள்ள கடைகளைக் கண்டறியவும்"
+
+msgid "Found it cheaper elsewhere"
+msgstr "வேறு இடத்தில் மலிவாகக் கிடைத்தது"
+
+msgid "Full name"
+msgstr "முழு பெயர்"
+
+msgid "Get your order delivered to your doorstep"
+msgstr "உங்கள் ஆர்டரை உங்கள் வீட்டு வாசலுக்கே பெறுங்கள்"
+
+msgid "GraminStock"
+msgstr "கிராமின்ஸ்டாக்"
+
+msgid "GraminStock — Choose Your Role"
+msgstr "கிராமின்ஸ்டாக் — உங்கள் பங்கைத் தேர்ந்தெடுக்கவும்"
+
+msgid "GraminStock — Select Language"
+msgstr "கிராமின்ஸ்டாக் — மொழியைத் தேர்ந்தெடுக்கவும்"
+
+msgid "Groceries"
+msgstr "மளிகைப் பொருட்கள்"
+
+msgid "Home"
+msgstr "முகப்பு"
+
+msgid "Home - GraminStock"
+msgstr "முகப்பு - கிராமின்ஸ்டாக்"
+
+msgid "House no, street, village, district, PIN"
+msgstr "வீட்டு எண், தெரு, கிராமம், மாவட்டம், பின்"
+
+msgid "IN STOCK"
+msgstr "கையிருப்பில் உள்ளது"
+
+msgid "Items — tap to view product"
+msgstr "பொருட்கள் — பொருளைப் பார்க்க தட்டவும்"
+
+msgid "Leave blank to keep the current photo."
+msgstr "தற்போதைய புகைப்படத்தை வைத்திருக்க காலியாக விடவும்."
+
+msgid "Live"
+msgstr "நேரலை"
+
+msgid "Location"
+msgstr "இருப்பிடம்"
+
+msgid ""
+"Log a sale made in person at your shop — it'll be added to your sales report"
+" and, if you pick a catalog product, its stock will be reduced "
+"automatically."
+msgstr ""
+"உங்கள் கடையில் நேரில் செய்யப்பட்ட விற்பனையை பதிவு செய்யவும் — இது உங்கள் "
+"விற்பனை அறிக்கையில் சேர்க்கப்படும், மேலும் நீங்கள் ஒரு பட்டியல் பொருளைத் "
+"தேர்ந்தெடுத்தால், அதன் கையிருப்பு தானாகவே குறையும்."
+
+msgid "Logout"
+msgstr "வெளியேறு"
+
+msgid "Low Stock"
+msgstr "குறைந்த கையிருப்பு"
+
+msgid "Low Stock Alert"
+msgstr "குறைந்த கையிருப்பு எச்சரிக்கை"
+
+msgid "Manage"
+msgstr "நிர்வகி"
+
+msgid "Manage Products"
+msgstr "பொருட்களை நிர்வகி"
+
+msgid "Mark Delivered"
+msgstr "வழங்கப்பட்டதாகக் குறி"
+
+msgid "Mark Packed"
+msgstr "பேக் செய்யப்பட்டதாகக் குறி"
+
+msgid "Mark Picked Up"
+msgstr "பிக்அப் செய்யப்பட்டதாகக் குறி"
+
+msgid "Medicine"
+msgstr "மருந்து"
+
+msgid "Mobile number"
+msgstr "மொபைல் எண்"
+
+msgid "My Cart"
+msgstr "என் கார்ட்"
+
+msgid "My Cart - GraminStock"
+msgstr "என் கார்ட் - கிராமின்ஸ்டாக்"
+
+msgid "My Offers"
+msgstr "என் சலுகைகள்"
+
+msgid "My Offers - GraminStock"
+msgstr "என் சலுகைகள் - கிராமின்ஸ்டாக்"
+
+msgid "My Orders"
+msgstr "என் ஆர்டர்கள்"
+
+msgid "My Orders - GraminStock"
+msgstr "என் ஆர்டர்கள் - கிராமின்ஸ்டாக்"
+
+msgid "My Products"
+msgstr "என் பொருட்கள்"
+
+msgid "My Products - GraminStock"
+msgstr "என் பொருட்கள் - கிராமின்ஸ்டாக்"
+
+msgid "My Profile"
+msgstr "என் சுயவிவரம்"
+
+msgid "My Profile - GraminStock"
+msgstr "என் சுயவிவரம் - கிராமின்ஸ்டாக்"
+
+msgid "Nearby"
+msgstr "அருகில்"
+
+msgid "New Orders"
+msgstr "புதிய ஆர்டர்கள்"
+
+msgid "New orders and stock alerts will show up here."
+msgstr "புதிய ஆர்டர்கள் மற்றும் கையிருப்பு எச்சரிக்கைகள் இங்கே தோன்றும்."
+
+msgid "New password"
+msgstr "புதிய கடவுச்சொல்"
+
+msgid "No active offers right now. Check back soon!"
+msgstr "தற்போது செயலில் உள்ள சலுகைகள் இல்லை. விரைவில் மீண்டும் பாருங்கள்!"
+
+msgid "No address saved yet — needed only if you choose delivery below."
+msgstr ""
+"இதுவரை முகவரி எதுவும் சேமிக்கப்படவில்லை — கீழே விநியோகத்தைத் "
+"தேர்ந்தெடுத்தால் மட்டுமே தேவை."
+
+msgid "No image"
+msgstr "படம் இல்லை"
+
+msgid "No img"
+msgstr "படம் இல்லை"
+
+msgid "No low stock products right now."
+msgstr "தற்போது குறைந்த கையிருப்பு பொருட்கள் இல்லை."
+
+msgid "No notifications yet"
+msgstr "இதுவரை அறிவிப்புகள் இல்லை"
+
+msgid "No offers created yet."
+msgstr "இதுவரை சலுகைகள் உருவாக்கப்படவில்லை."
+
+msgid "No offline sales recorded yet. Tap \"Add Sale\" to log a walk-in sale."
+msgstr ""
+"இதுவரை ஆஃப்லைன் விற்பனை பதிவு செய்யப்படவில்லை. நேரடி விற்பனையை பதிவு செய்ய "
+"\"விற்பனையைச் சேர்க்க\" என்பதைத் தட்டவும்."
+
+msgid "No orders in this category"
+msgstr "இந்த வகையில் ஆர்டர்கள் இல்லை"
+
+msgid "No orders yet"
+msgstr "இதுவரை ஆர்டர்கள் இல்லை"
+
+msgid "No out of stock products right now."
+msgstr "தற்போது கையிருப்பு இல்லாத பொருட்கள் இல்லை."
+
+msgid "No photo"
+msgstr "புகைப்படம் இல்லை"
+
+msgid "No products added yet."
+msgstr "இதுவரை பொருட்கள் சேர்க்கப்படவில்லை."
+
+msgid "No products yet"
+msgstr "இதுவரை பொருட்கள் இல்லை"
+
+msgid "No saved addresses yet."
+msgstr "இதுவரை சேமிக்கப்பட்ட முகவரிகள் இல்லை."
+
+msgid "No, Keep Order"
+msgstr "இல்லை, ஆர்டரை வைத்திரு"
+
+msgid "Not Now"
+msgstr "இப்போது வேண்டாம்"
+
+msgid "Notes (optional)"
+msgstr "குறிப்புகள் (விருப்பம்)"
+
+msgid "Notifications"
+msgstr "அறிவிப்புகள்"
+
+msgid "Notifications - GraminStock"
+msgstr "அறிவிப்புகள் - கிராமின்ஸ்டாக்"
+
+msgid "OFF"
+msgstr "தள்ளுபடி"
+
+msgid "OK"
+msgstr "சரி"
+
+msgid "OUT OF STOCK"
+msgstr "கையிருப்பு இல்லை"
+
+msgid "Offer Title"
+msgstr "சலுகை தலைப்பு"
+
+msgid "Offers"
+msgstr "சலுகைகள்"
+
+msgid "Offers - GraminStock"
+msgstr "சலுகைகள் - கிராமின்ஸ்டாக்"
+
+msgid "Offers Near You"
+msgstr "உங்களுக்கு அருகிலுள்ள சலுகைகள்"
+
+msgid "Offline Sales"
+msgstr "ஆஃப்லைன் விற்பனை"
+
+msgid "Order Details"
+msgstr "ஆர்டர் விவரங்கள்"
+
+msgid "Order Details - GraminStock"
+msgstr "ஆர்டர் விவரங்கள் - கிராமின்ஸ்டாக்"
+
+msgid "Order Placed - GraminStock"
+msgstr "ஆர்டர் செய்யப்பட்டது - கிராமின்ஸ்டாக்"
+
+msgid "Order details"
+msgstr "ஆர்டர் விவரங்கள்"
+
+msgid "Order placed successfully!"
+msgstr "ஆர்டர் வெற்றிகரமாக செய்யப்பட்டது!"
+
+msgid "Order summary"
+msgstr "ஆர்டர் சுருக்கம்"
+
+msgid "Order total"
+msgstr "ஆர்டர் மொத்தம்"
+
+msgid "Order updates and offers will show up here."
+msgstr "ஆர்டர் புதுப்பிப்புகள் மற்றும் சலுகைகள் இங்கே தோன்றும்."
+
+msgid "Ordered by mistake"
+msgstr "தவறாக ஆர்டர் செய்யப்பட்டது"
+
+msgid "Orders"
+msgstr "ஆர்டர்கள்"
+
+msgid "Orders - GraminStock"
+msgstr "ஆர்டர்கள் - கிராமின்ஸ்டாக்"
+
+msgid "Other"
+msgstr "மற்றவை"
+
+msgid "Out for Delivery"
+msgstr "விநியோகத்திற்குச் சென்றுள்ளது"
+
+msgid "Out of Stock"
+msgstr "கையிருப்பு இல்லை"
+
+msgid "Out of stock"
+msgstr "கையிருப்பு இல்லை"
+
+msgid "Owner name"
+msgstr "உரிமையாளர் பெயர்"
+
+msgid "Packed"
+msgstr "பேக் செய்யப்பட்டது"
+
+msgid "Password Changed - GraminStock"
+msgstr "கடவுச்சொல் மாற்றப்பட்டது - கிராமின்ஸ்டாக்"
+
+msgid "Paused"
+msgstr "இடைநிறுத்தப்பட்டது"
+
+msgid "Pay in cash when your order arrives at your doorstep."
+msgstr "உங்கள் ஆர்டர் உங்கள் வீட்டு வாசலுக்கு வரும்போது பணமாக செலுத்தவும்."
+
+msgid ""
+"Pay in cash when your order arrives or when you collect it. This is "
+"currently the only payment option."
+msgstr ""
+"உங்கள் ஆர்டர் வரும்போது அல்லது நீங்கள் அதைப் பெறும்போது பணமாக செலுத்தவும். "
+"இது தற்போது கிடைக்கும் ஒரே கட்டண முறை."
+
+msgid "Payment method"
+msgstr "கட்டண முறை"
+
+msgid ""
+"Pick a product to reduce its stock automatically, or leave blank and type a "
+"name below."
+msgstr ""
+"கையிருப்பை தானாகக் குறைக்க ஒரு பொருளைத் தேர்ந்தெடுக்கவும், அல்லது காலியாக "
+"விட்டு கீழே பெயரைத் தட்டச்சு செய்யவும்."
+
+msgid "Picked Up"
+msgstr "பிக்அப் செய்யப்பட்டது"
+
+msgid "Picked up — order complete"
+msgstr "பிக்அப் செய்யப்பட்டது — ஆர்டர் முடிந்தது"
+
+msgid "Place Order"
+msgstr "ஆர்டர் செய்யவும்"
+
+msgid "Placed"
+msgstr "செய்யப்பட்டது"
+
+msgid "Plants & Seeds"
+msgstr "செடிகள் & விதைகள்"
+
+msgid "Popular Category"
+msgstr "பிரபலமான வகை"
+
+msgid "Price (₹)"
+msgstr "விலை (₹)"
+
+msgid "Proceed to Checkout"
+msgstr "செக்அவுட்டுக்குச் செல்லவும்"
+
+msgid "Product (optional)"
+msgstr "பொருள் (விருப்பம்)"
+
+msgid "Product Details"
+msgstr "பொருள் விவரங்கள்"
+
+msgid "Product Name"
+msgstr "பொருள் பெயர்"
+
+msgid "Product Photo"
+msgstr "பொருள் புகைப்படம்"
+
+msgid "Product name"
+msgstr "பொருள் பெயர்"
+
+msgid "Products"
+msgstr "பொருட்கள்"
+
+msgid "Profile"
+msgstr "சுயவிவரம்"
+
+msgid "Pumps & Pipes"
+msgstr "பம்புகள் & குழாய்கள்"
+
+msgid "Quantity"
+msgstr "அளவு"
+
+msgid "Quick Actions"
+msgstr "விரைவு செயல்கள்"
+
+msgid "Reason for cancelling (optional)"
+msgstr "ரத்து செய்ய காரணம் (விருப்பம்)"
+
+msgid "Recently Added Products"
+msgstr "சமீபத்தில் சேர்க்கப்பட்ட பொருட்கள்"
+
+msgid "Remove"
+msgstr "அகற்று"
+
+msgid "Remove Address"
+msgstr "முகவரியை அகற்று"
+
+msgid "Remove Address - GraminStock"
+msgstr "முகவரியை அகற்று - கிராமின்ஸ்டாக்"
+
+msgid "Remove this address?"
+msgstr "இந்த முகவரியை அகற்றவா?"
+
+msgid "Restock"
+msgstr "மீண்டும் கையிருப்பு செய்"
+
+msgid "Review"
+msgstr "மதிப்பாய்வு"
+
+msgid "Sales Report"
+msgstr "விற்பனை அறிக்கை"
+
+msgid "Sales Report - GraminStock"
+msgstr "விற்பனை அறிக்கை - கிராமின்ஸ்டாக்"
+
+msgid "Save Address"
+msgstr "முகவரியைச் சேமி"
+
+msgid "Save Changes"
+msgstr "மாற்றங்களைச் சேமி"
+
+msgid "Save Sale"
+msgstr "விற்பனையைச் சேமி"
+
+msgid "Save as"
+msgstr "இவ்வாறு சேமி"
+
+msgid "Saved Addresses"
+msgstr "சேமிக்கப்பட்ட முகவரிகள்"
+
+msgid "Search for products, categories..."
+msgstr "பொருட்கள், வகைகளைத் தேடுங்கள்..."
+
+msgid "Search location"
+msgstr "இருப்பிடத்தைத் தேடு"
+
+msgid "Search your products..."
+msgstr "உங்கள் பொருட்களைத் தேடுங்கள்..."
+
+msgid "See product availability in nearby shops"
+msgstr "அருகிலுள்ள கடைகளில் பொருள் கிடைக்கும் தன்மையைப் பார்க்கவும்"
+
+msgid "Select a reason"
+msgstr "ஒரு காரணத்தைத் தேர்ந்தெடுக்கவும்"
+
+msgid "Select category"
+msgstr "வகையைத் தேர்ந்தெடுக்கவும்"
+
+msgid "Select your language"
+msgstr "உங்கள் மொழியைத் தேர்ந்தெடுக்கவும்"
+
+msgid "Self Pickup"
+msgstr "சுய பிக்அப்"
+
+msgid "Self pickup"
+msgstr "சுய பிக்அப்"
+
+msgid "Send for Delivery"
+msgstr "விநியோகத்திற்கு அனுப்பு"
+
+msgid "Settings"
+msgstr "அமைப்புகள்"
+
+msgid "Shop by Categories"
+msgstr "வகைகள் வாரியாக ஷாப்பிங் செய்யவும்"
+
+msgid "Shop hours"
+msgstr "கடை நேரம்"
+
+msgid "Shop subtotal"
+msgstr "கடை துணை மொத்தம்"
+
+msgid "Short details about the product (optional)"
+msgstr "பொருள் பற்றிய சுருக்கமான விவரங்கள் (விருப்பம்)"
+
+msgid "Show all"
+msgstr "அனைத்தையும் காட்டு"
+
+msgid "Show more"
+msgstr "மேலும் காட்டு"
+
+msgid "Start Date"
+msgstr "தொடக்க தேதி"
+
+msgid "Stock Quantity"
+msgstr "கையிருப்பு அளவு"
+
+msgid "Store pickup available"
+msgstr "கடை பிக்அப் கிடைக்கிறது"
+
+msgid "Store pickup not available"
+msgstr "கடை பிக்அப் கிடைக்கவில்லை"
+
+msgid "This can't be undone."
+msgstr "இதைச் செயல்தவிர்க்க முடியாது."
+
+msgid "This cannot be undone."
+msgstr "இதைச் செயல்தவிர்க்க முடியாது."
+
+msgid "This order was cancelled"
+msgstr "இந்த ஆர்டர் ரத்து செய்யப்பட்டது"
+
+msgid ""
+"This usually takes up to 2 days. We'll notify you once your shop, "
+"%(shop_name)s, is approved."
+msgstr ""
+"இது வழக்கமாக 2 நாட்கள் வரை ஆகும். உங்கள் கடை, %(shop_name)s, ஒப்புதல் "
+"பெற்றவுடன் நாங்கள் உங்களுக்குத் தெரிவிப்போம்."
+
+msgid "Time of Sale (IST)"
+msgstr "விற்பனை நேரம் (IST)"
+
+msgid "Today's Overview"
+msgstr "இன்றைய கண்ணோட்டம்"
+
+msgid "Tools"
+msgstr "கருவிகள்"
+
+msgid "Total"
+msgstr "மொத்தம்"
+
+msgid "Total Products"
+msgstr "மொத்த பொருட்கள்"
+
+msgid "Total Sales"
+msgstr "மொத்த விற்பனை"
+
+msgid "Total paid on delivery"
+msgstr "விநியோகத்தில் செலுத்தப்பட்ட மொத்தம்"
+
+msgid "Total payable"
+msgstr "செலுத்த வேண்டிய மொத்தம்"
+
+msgid "Type village, town or area name"
+msgstr "கிராமம், நகரம் அல்லது பகுதி பெயரைத் தட்டச்சு செய்யவும்"
+
+msgid "Under Review - GraminStock"
+msgstr "மறுஆய்வில் உள்ளது - கிராமின்ஸ்டாக்"
+
+msgid "Unit Price (₹)"
+msgstr "அலகு விலை (₹)"
+
+msgid "Upcoming"
+msgstr "வரவிருக்கும்"
+
+msgid "Update Password"
+msgstr "கடவுச்சொல்லைப் புதுப்பிக்கவும்"
+
+msgid "Use current location"
+msgstr "தற்போதைய இருப்பிடத்தைப் பயன்படுத்தவும்"
+
+msgid "View"
+msgstr "காண்க"
+
+msgid "View All"
+msgstr "அனைத்தையும் காண்க"
+
+msgid "View Cart"
+msgstr "கார்ட்டைக் காண்க"
+
+msgid "View My Orders"
+msgstr "என் ஆர்டர்களைக் காண்க"
+
+msgid "View my offers"
+msgstr "என் சலுகைகளைக் காண்க"
+
+msgid "View my products"
+msgstr "என் பொருட்களைக் காண்க"
+
+msgid "Welcome back to your store"
+msgstr "உங்கள் கடைக்கு மீண்டும் வரவேற்கிறோம்"
+
+msgid "Whole shop"
+msgstr "முழு கடை"
+
+msgid "Whole shop (all products)"
+msgstr "முழு கடை (அனைத்து பொருட்களும்)"
+
+msgid "Work"
+msgstr "பணியிடம்"
+
+msgid "Yes, Cancel Order"
+msgstr "ஆம், ஆர்டரை ரத்து செய்"
+
+msgid "Yes, clear all"
+msgstr "ஆம், அனைத்தையும் அழி"
+
+msgid "Yes, delete it"
+msgstr "ஆம், இதை நீக்கு"
+
+msgid "Yes, remove it"
+msgstr "ஆம், இதை அகற்று"
+
+msgid "You haven't placed any orders yet"
+msgstr "நீங்கள் இதுவரை ஆர்டர்கள் எதுவும் செய்யவில்லை"
+
+msgid "You'll be flagged when stock falls to or below this number."
+msgstr ""
+"கையிருப்பு இந்த எண்ணிக்கைக்கு அல்லது அதற்கும் குறைவாக இருந்தால் நீங்கள் "
+"எச்சரிக்கப்படுவீர்கள்."
+
+msgid ""
+"You'll be flagged when stock falls to or below this number. Leave blank for "
+"default (5)."
+msgstr ""
+"கையிருப்பு இந்த எண்ணிக்கைக்கு அல்லது அதற்கும் குறைவாக இருந்தால் நீங்கள் "
+"எச்சரிக்கப்படுவீர்கள். இயல்புநிலைக்கு (5) காலியாக விடவும்."
+
+msgid "Your GraminStock account password has been updated successfully."
+msgstr ""
+"உங்கள் கிராமின்ஸ்டாக் கணக்கு கடவுச்சொல் வெற்றிகரமாக புதுப்பிக்கப்பட்டது."
+
+msgid "Your cart is empty"
+msgstr "உங்கள் கார்ட் காலியாக உள்ளது"
+
+msgid "Your password is changed"
+msgstr "உங்கள் கடவுச்சொல் மாற்றப்பட்டது"
+
+msgid "Your quick picks"
+msgstr "உங்கள் விரைவு தேர்வுகள்"
+
+msgid "Your shop account password has been updated successfully."
+msgstr "உங்கள் கடை கணக்கு கடவுச்சொல் வெற்றிகரமாக புதுப்பிக்கப்பட்டது."
+
+msgid "Your shop registration is under review"
+msgstr "உங்கள் கடை பதிவு மறுஆய்வில் உள்ளது"
+
+msgid "e.g. 10"
+msgstr "எ.கா. 10"
+
+msgid "e.g. 20"
+msgstr "எ.கா. 20"
+
+msgid "e.g. 250"
+msgstr "எ.கா. 250"
+
+msgid "e.g. Fortune, Havells (optional)"
+msgstr "எ.கா. ஃபார்ச்சூன், ஹேவெல்ஸ் (விருப்பம்)"
+
+msgid "e.g. Monsoon Sale, Festive Discount"
+msgstr "எ.கா. பருவமழை விற்பனை, பண்டிகை தள்ளுபடி"
+
+msgid "e.g. Red Chilli Powder 500g"
+msgstr "எ.கா. சிவப்பு மிளகாய் தூள் 500 கிராம்"
+
+msgid "e.g. Regular customer, paid cash"
+msgstr "எ.கா. வழக்கமான வாடிக்கையாளர், பணமாக செலுத்தினார்"
+
+msgid "e.g. Rice, Water Pump"
+msgstr "எ.கா. அரிசி, தண்ணீர் பம்ப்"
+
+msgid "optional"
+msgstr "விருப்பம்"
+
+msgid "— Not from my catalog —"
+msgstr "— என் பட்டியலில் இருந்து இல்லை —"
+
+msgid "🏬 No pickup"
+msgstr "🏬 பிக்அப் இல்லை"
+
+msgid "🏬 Pickup"
+msgstr "🏬 பிக்அப்"
+
+msgid "🏬 This shop only offers self pickup — no delivery."
+msgstr "🏬 இந்த கடை சுய பிக்அப் மட்டுமே வழங்குகிறது — விநியோகம் இல்லை."
+
+msgid ""
+"🔒 We value your privacy. Location is only used to improve your shopping "
+"experience."
+msgstr ""
+"🔒 உங்கள் தனியுரிமையை நாங்கள் மதிக்கிறோம். உங்கள் ஷாப்பிங் அனுபவத்தை "
+"மேம்படுத்த மட்டுமே இருப்பிடம் பயன்படுத்தப்படுகிறது."
+
+msgid "🚚 Delivery"
+msgstr "🚚 விநியோகம்"
+
+msgid "🚚 No delivery"
+msgstr "🚚 விநியோகம் இல்லை"
+
+msgid "🚚 This shop delivers — pickup isn't offered here."
+msgstr "🚚 இந்த கடை விநியோகிக்கிறது — இங்கே பிக்அப் இல்லை."

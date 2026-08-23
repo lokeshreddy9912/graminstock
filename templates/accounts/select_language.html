@@ -1,0 +1,44 @@
+{% load i18n %}
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% trans "GraminStock — Select Language" %}</title>
+    <link rel="stylesheet" href="{% static 'css/select_language.css' %}">
+</head>
+
+<body>
+
+    <div class="lang-screen">
+
+        <div class="lang-card">
+
+            <img
+                src="{% static 'images/graminstock-logo.png' %}"
+                alt="{% trans 'GraminStock' %}"
+                class="lang-logo"
+            >
+
+            <h1 class="lang-title">{% trans "Select your language" %}</h1>
+            <p class="lang-subtitle"> భాషను ఎంచుకోండి · भाषा चुनें · மொழியைத் தேர்ந்தெடுக்கவும் </p>
+
+            <form method="post" class="lang-form">
+              {% csrf_token %}
+              <input type="hidden" name="next" value="{{ next }}">
+
+            {% for code, label in languages.items %}
+               <button type="submit" name="language" value="{{ code }}" class="lang-option">
+            {{ label }}
+        </button>
+    {% endfor %}
+</form>
+
+        </div>
+
+    </div>
+
+</body>
+</html>

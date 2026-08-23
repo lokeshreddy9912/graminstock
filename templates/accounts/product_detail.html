@@ -1,0 +1,365 @@
+{% load i18n %}
+{% load product_i18n_tags %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ product.name }} - GraminStock</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    {% load static %}
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; }
+        body { max-width: 480px; margin: 0 auto; padding-bottom: 30px; background: #fff; color: #1f2937; }
+
+        .topbar {
+            display: flex; align-items: center; gap: 12px;
+            padding: 16px; border-bottom: 1px solid #f1f1f1;
+        }
+        .back-btn {
+            display: flex; align-items: center; justify-content: center;
+            width: 34px; height: 34px; border-radius: 50%; background: #f4f7f4;
+            color: #1f2937; flex-shrink: 0; text-decoration: none;
+        }
+        .topbar h1 { font-size: 18px; font-weight: 700; }
+
+        .photo-wrap {
+    width: 100%; aspect-ratio: 1 / 1; background: #f4f7f4;
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden; margin: 16px auto 0; border-radius: 14px; border: none;
+}
+        .photo-wrap img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 14px; border: none; outline: none; }
+        .photo-wrap .no-photo { color: #c7ccd1; font-size: 14px; }
+
+        .detail { padding: 18px 16px; }
+
+        .stock-pill {
+            display: inline-block; font-size: 11px; font-weight: 700; padding: 5px 10px;
+            border-radius: 20px; margin-bottom: 10px;
+        }
+        .stock-pill.in { background: #e8f5e9; color: #1b5e20; }
+        .stock-pill.low { background: #fff8e1; color: #f9a825; }
+        .stock-pill.out { background: #fdecea; color: #c62828; }
+        .stock-pill-en {
+            display: inline-block; font-size: 10px; font-weight: 500; color: #9ca3af;
+            margin-left: 6px; margin-bottom: 10px;
+        }
+        .product-category { font-size: 12px; color: #6b7280; margin-bottom: 4px; }
+        .product-category .en { color: #9ca3af; }
+
+        .product-name { font-size: 21px; font-weight: 700; margin-bottom: 4px; }
+        .product-brand { font-size: 14px; color: #6b7280; margin-bottom: 14px; }
+
+        .price-row { display: flex; align-items: baseline; gap: 10px; margin-bottom: 10px; }
+        .price-now { font-size: 24px; font-weight: 700; color: #1f2937; }
+        .price-old { font-size: 15px; color: #9ca3af; text-decoration: line-through; }
+
+        .offer-badge {
+            display: inline-flex; align-items: center; gap: 6px;
+            background: #e8f5e9; color: #1b5e20; font-size: 13px; font-weight: 700;
+            padding: 8px 12px; border-radius: 10px; margin-bottom: 16px;
+        }
+
+        .fulfillment-row {
+            display: flex; align-items: center; gap: 8px;
+            font-size: 13px; font-weight: 600; padding: 10px 12px;
+            border-radius: 10px; margin-bottom: 10px;
+        }
+        .fulfillment-row.yes { background: #e8f5e9; color: #1b5e20; }
+        .fulfillment-row.no { background: #f3f4f6; color: #6b7280; }
+
+        .shop-contact {
+            display: flex; align-items: center; gap: 8px;
+            font-size: 13px; font-weight: 600; color: #2e7d32;
+            padding: 10px 12px; border-radius: 10px; margin-bottom: 12px;
+            background: #f4f7f4; text-decoration: none; width: fit-content;
+        }
+
+        .shop-name { font-size: 13px; color: #6b7280; margin-bottom: 2px; }
+        .distance { font-size: 13px; color: #6b7280; margin-bottom: 14px; }
+
+        .cart-btn {
+            display: block; width: 100%; text-align: center;
+            background: #2e7d32; color: #fff; font-weight: 700; font-size: 15px;
+            padding: 13px; border-radius: 10px; border: none; margin-top: 6px; margin-bottom: 16px;
+            cursor: pointer;
+        }
+        .cart-btn.out-of-stock {
+            background: #fff8e1; color: #8a6d00; border: 1px solid #f0e0a8; cursor: pointer;
+        }
+        .cart-btn.out-of-stock.subscribed {
+            background: #e8f5e9; color: #1b5e20; border: 1px solid #c8e6c9;
+        }
+
+        .topbar h1 { flex: 1; }
+        .cart-link {
+            position: relative; display: flex; align-items: center; justify-content: center;
+            width: 34px; height: 34px; border-radius: 50%; background: #f4f7f4;
+            color: #1f2937; flex-shrink: 0; text-decoration: none;
+        }
+        .cart-badge {
+            position: absolute; top: -4px; right: -4px;
+            min-width: 17px; height: 17px; padding: 0 4px;
+            background: #2e7d32; color: #fff; font-size: 10px; font-weight: 700;
+            border-radius: 999px; display: none; align-items: center; justify-content: center;
+        }
+        .cart-badge.show { display: flex; }
+
+        /* Sticky "View Cart" bar shown after adding an item */
+        .view-cart-bar {
+            position: fixed; left: 50%; transform: translateX(-50%);
+            bottom: 18px; width: calc(100% - 32px); max-width: 448px;
+            display: none; align-items: center; justify-content: space-between;
+            background: #1b5e20; color: #fff; border-radius: 12px;
+            padding: 13px 16px; box-shadow: 0 6px 20px rgba(0,0,0,0.18);
+            text-decoration: none; z-index: 20;
+        }
+        .view-cart-bar.show { display: flex; }
+        .view-cart-bar .count { font-size: 13px; font-weight: 600; }
+        .view-cart-bar .action { font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 4px; }
+
+        /* Bottom address bar */
+        .address-bar {
+            display: flex; align-items: center; gap: 10px;
+            border-top: 1px solid #f1f1f1; margin-top: 22px; padding-top: 16px;
+            text-decoration: none; color: inherit;
+        }
+        .address-bar svg { flex-shrink: 0; color: #2e7d32; }
+        .address-bar .label { font-size: 12px; color: #6b7280; }
+        .address-bar .place { font-size: 14px; font-weight: 700; }
+        .address-bar .chevron { margin-left: auto; }
+    </style>
+     <link rel="stylesheet" href="{% static 'css/responsive.css' %}">
+</head>
+<body>
+
+<div class="topbar">
+    <a href="javascript:history.back()" class="back-btn">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg>
+    </a>
+    <h1>{% trans "Product Details" %}</h1>
+    <a href="{% url 'cart' %}" class="cart-link">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"/></svg>
+        <span class="cart-badge {% if cart_count > 0 %}show{% endif %}" id="cartBadge">{{ cart_count }}</span>
+    </a>
+</div>
+
+<div class="photo-wrap">
+    {% if product.photo %}
+        <img src="{{ product.photo.url }}" alt="{{ product|localized_name }}">
+    {% else %}
+        <span class="no-photo">{% trans "No photo" %}</span>
+    {% endif %}
+</div>
+
+<div class="detail">
+    {% get_current_language as LANGUAGE_CODE %}
+    {% if not product.in_stock %}
+        <span class="stock-pill out">{% trans "OUT OF STOCK" %}</span>
+        {% if LANGUAGE_CODE != 'en' %}<span class="stock-pill-en">{% language "en" %}{% trans "OUT OF STOCK" %}{% endlanguage %}</span>{% endif %}
+    {% elif product.is_low_stock %}
+        <span class="stock-pill low">{% blocktrans with stock=product.stock %}{{ stock }} LEFT{% endblocktrans %}</span>
+        {% if LANGUAGE_CODE != 'en' %}<span class="stock-pill-en">{% language "en" %}{% blocktrans with stock=product.stock %}{{ stock }} LEFT{% endblocktrans %}{% endlanguage %}</span>{% endif %}
+    {% else %}
+        <span class="stock-pill in">{% trans "IN STOCK" %}</span>
+        {% if LANGUAGE_CODE != 'en' %}<span class="stock-pill-en">{% language "en" %}{% trans "IN STOCK" %}{% endlanguage %}</span>{% endif %}
+    {% endif %}
+
+    <div class="product-category">
+        {{ product.get_category_display }}{% if LANGUAGE_CODE != 'en' %} · <span class="en">{% language "en" %}{{ product.get_category_display }}{% endlanguage %}</span>{% endif %}
+    </div>
+    <div class="product-name">{{ product|localized_name }}</div>
+    {% if product.brand %}
+        <div class="product-brand">{{ product.brand }}</div>
+    {% endif %}
+    <div class="shop-name">{% blocktrans with shop=product.shopkeeper.shop_name %}Sold by {{ shop }}{% endblocktrans %}</div>
+    <div class="distance">
+        {% if distance_km is not None %}
+            📍 {% blocktrans with km=distance_km|floatformat:1 %}{{ km }} km away{% endblocktrans %}
+        {% else %}
+            📍 {% trans "Distance unavailable" %}
+        {% endif %}
+    </div>
+
+    <div class="price-row">
+        {% if offer %}
+            <div class="price-now">₹{{ discounted_price }}</div>
+            <div class="price-old">₹{{ product.price }}</div>
+        {% else %}
+            <div class="price-now">₹{{ product.price }}</div>
+        {% endif %}
+    </div>
+
+    {% if offer %}
+        <div class="offer-badge">
+            🏷️ {{ offer.title }} — {{ offer.discount_percent }}% OFF
+        </div>
+    {% endif %}
+
+    {% if delivery_available %}
+        <div class="fulfillment-row yes">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13"/><path d="M16 8h4l3 3v5h-7V8Z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+            {% trans "Delivery available" %}
+        </div>
+    {% else %}
+        <div class="fulfillment-row no">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13"/><path d="M16 8h4l3 3v5h-7V8Z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/><line x1="2" y1="2" x2="22" y2="22"/></svg>
+            {% trans "Delivery not available" %}
+        </div>
+    {% endif %}
+{% if pickup_available %}
+        <div class="fulfillment-row yes">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+            {% trans "Store pickup available" %}
+        </div>
+    {% else %}
+        <div class="fulfillment-row no">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/><line x1="2" y1="2" x2="22" y2="22"/></svg>
+            {% trans "Store pickup not available" %}
+        </div>
+    {% endif %}
+
+    <a class="shop-contact" href="tel:{{ product.shopkeeper.mobile_number }}">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.362 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.338 1.85.573 2.81.7A2 2 0 0 1 22 16.92Z"/></svg>
+        Call shop: {{ product.shopkeeper.mobile_number }}
+    </a>
+
+    {% if product.in_stock %}
+        <form method="POST" action="{% url 'add_to_cart' product.pk %}" id="addToCartForm">
+            {% csrf_token %}
+            <button class="cart-btn" type="submit" id="addToCartBtn">{% trans "Add to Cart" %}</button>
+        </form>
+    {% else %}
+        <form method="POST"
+              action="{% if is_notify_subscribed %}{% url 'cancel_notify_me' product.pk %}{% else %}{% url 'notify_me' product.pk %}{% endif %}"
+              id="notifyMeForm" data-mode="{% if is_notify_subscribed %}cancel{% else %}notify{% endif %}">
+            {% csrf_token %}
+            <button class="cart-btn out-of-stock{% if is_notify_subscribed %} subscribed{% endif %}" type="submit" id="notifyMeBtn">
+                {% if is_notify_subscribed %}🔔 We'll notify you — Cancel{% else %}🔔 Notify Me When Available{% endif %}
+            </button>
+        </form>
+    {% endif %}
+
+    <a href="{% url 'cart' %}" class="view-cart-bar" id="viewCartBar">
+        <span class="count" id="viewCartCount"></span>
+        <span class="action">{% trans "View Cart" %}
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
+        </span>
+    </a>
+
+    {% if product.in_stock %}
+    <script>
+        (function () {
+            var form = document.getElementById('addToCartForm');
+            var btn = document.getElementById('addToCartBtn');
+            var cartBadge = document.getElementById('cartBadge');
+            var viewCartBar = document.getElementById('viewCartBar');
+            var viewCartCount = document.getElementById('viewCartCount');
+
+            function handleSubmit(e) {
+                e.preventDefault();
+                btn.disabled = true;
+                btn.textContent = 'Adding...';
+
+                fetch(form.action, {
+                    method: 'POST',
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                    body: new FormData(form),
+                })
+                    .then(function (res) { return res.json(); })
+                    .then(function (data) {
+                        btn.disabled = false;
+                        if (data.status === 'ok') {
+                            btn.textContent = 'Added ✓';
+                            cartBadge.textContent = data.cart_count;
+                            cartBadge.classList.add('show');
+                            viewCartCount.textContent = data.cart_count + (data.cart_count === 1 ? ' item in cart' : ' items in cart');
+                            viewCartBar.classList.add('show');
+                            setTimeout(function () { btn.textContent = 'Add to Cart'; }, 1500);
+                        } else {
+                            btn.textContent = 'Add to Cart';
+                            alert(data.message || 'Could not add to cart');
+                        }
+                    })
+                    .catch(function () {
+                        // Network/JS failure: fall back to a normal form submit
+                        form.removeEventListener('submit', handleSubmit);
+                        form.submit();
+                    });
+            }
+
+            form.addEventListener('submit', handleSubmit);
+        })();
+    </script>
+    {% endif %}
+
+    {% if not product.in_stock %}
+    <script>
+        (function () {
+            var NOTIFY_URL = "{% url 'notify_me' product.pk %}";
+            var CANCEL_URL = "{% url 'cancel_notify_me' product.pk %}";
+            var form = document.getElementById('notifyMeForm');
+            var btn = document.getElementById('notifyMeBtn');
+
+            function setMode(mode) {
+                if (mode === 'cancel') {
+                    form.action = CANCEL_URL;
+                    form.dataset.mode = 'cancel';
+                    btn.textContent = "🔔 We'll notify you — Cancel";
+                    btn.classList.add('subscribed');
+                } else {
+                    form.action = NOTIFY_URL;
+                    form.dataset.mode = 'notify';
+                    btn.textContent = '🔔 Notify Me When Available';
+                    btn.classList.remove('subscribed');
+                }
+            }
+
+            function handleSubmit(e) {
+                e.preventDefault();
+                var mode = form.dataset.mode;
+                btn.disabled = true;
+                btn.textContent = mode === 'cancel' ? 'Cancelling...' : 'Submitting...';
+
+                fetch(form.action, {
+                    method: 'POST',
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                    body: new FormData(form),
+                })
+                    .then(function (res) { return res.json(); })
+                    .then(function (data) {
+                        btn.disabled = false;
+                        if (data.status === 'ok') {
+                            setMode(mode === 'cancel' ? 'notify' : 'cancel');
+                        } else if (data.status === 'already_in_stock') {
+                            btn.textContent = 'Back in stock!';
+                        } else {
+                            setMode(mode);
+                            alert(data.message || 'Something went wrong');
+                        }
+                    })
+                    .catch(function () {
+                        // Network/JS failure: fall back to a normal form submit
+                        form.removeEventListener('submit', handleSubmit);
+                        form.submit();
+                    });
+            }
+
+            form.addEventListener('submit', handleSubmit);
+        })();
+    </script>
+    {% endif %}
+
+    {% if delivery_available %}
+    <a class="address-bar" href="{% url 'manage_addresses' %}">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+        <div>
+            <div class="label">{% trans "Deliver to" %}</div>
+            <div class="place">{{ customer.address|default:"Set your location"|truncatechars:32 }}</div>
+        </div>
+        <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
+    </a>
+    {% endif %}
+</div>
+
+</body>
+</html>

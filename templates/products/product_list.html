@@ -1,0 +1,429 @@
+{% load i18n %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{% trans "My Products - GraminStock" %}</title>
+    {% load static %}
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; }
+        body { max-width: 480px; margin: 0 auto; padding: 20px; }
+        h1 { font-size: 22px; margin-bottom: 4px; }
+        .subtitle { color: #6b7280; font-size: 14px; margin-bottom: 20px; }
+        .add-link {
+            display: block;
+            text-align: center;
+            background: #2e7d32;
+            color: #fff;
+            text-decoration: none;
+            font-weight: 700;
+            padding: 12px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        .message {
+            font-size: 13px;
+            padding: 10px 12px;
+            border-radius: 8px;
+            margin-bottom: 12px;
+        }
+        .message.success { background: #e8f5e9; color: #1b5e20; }
+        .message.error { background: #fdecea; color: #c62828; }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: #f4f7f4;
+            color: #1f2937;
+            text-decoration: none;
+            margin-bottom: 14px;
+        }
+
+        .product-row {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            border: 1px solid #eeeeee;
+            border-radius: 12px;
+            padding: 12px;
+            margin-bottom: 10px;
+        }
+        .product-row img {
+            width: 56px;
+            height: 56px;
+            border-radius: 8px;
+            object-fit: cover;
+            background: #f4f7f4;
+            flex-shrink: 0;
+        }
+        .product-info { flex: 1; min-width: 0; }
+        .product-info h3 { font-size: 15px; }
+        .product-info p { font-size: 13px; color: #6b7280; margin-bottom: 8px; }
+
+        .stock-tag {
+            font-size: 12px;
+            font-weight: 700;
+            padding: 4px 8px;
+            border-radius: 20px;
+            white-space: nowrap;
+            display: inline-block;
+            margin-bottom: 8px;
+        }
+        .stock-tag.in { background: #e8f5e9; color: #1b5e20; }
+        .stock-tag.out { background: #fdecea; color: #c62828; }
+        .stock-tag.low { background: #fff8e1; color: #f9a825; }
+
+        .row-actions { display: flex; gap: 8px; }
+        .row-actions a, .row-actions button {
+            font-size: 12px;
+            font-weight: 700;
+            padding: 6px 12px;
+            border-radius: 8px;
+            border: none;
+            text-decoration: none;
+            cursor: pointer;
+        }
+        .edit-btn { background: #eef2ff; color: #3730a3; }
+        .delete-btn { background: #fdecea; color: #c62828; }
+        .delete-form { display: inline; margin: 0; }
+
+        .empty { color: #9ca3af; text-align: center; margin-top: 40px; }
+
+        .search-bar {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border: 1px solid #e5e7eb;
+            border-radius: 10px;
+            padding: 10px 12px;
+            margin-bottom: 16px;
+            background: #fff;
+        }
+        .search-bar svg { flex-shrink: 0; color: #9ca3af; }
+        .search-bar input[type="text"] {
+            flex: 1;
+            border: none;
+            outline: none;
+            font-size: 14px;
+            font-family: inherit;
+        }
+        .search-bar .clear-search {
+            font-size: 12px;
+            font-weight: 700;
+            color: #6b7280;
+            text-decoration: none;
+            padding: 2px 6px;
+            flex-shrink: 0;
+        }
+        .search-results-note {
+            font-size: 13px;
+            color: #6b7280;
+            margin-bottom: 12px;
+        }
+
+        .search-wrap { position: relative; margin-bottom: 16px; }
+        .search-wrap .search-bar { margin-bottom: 0; }
+        .suggestions-dropdown {
+            display: none;
+            position: absolute;
+            top: calc(100% + 4px);
+            left: 0;
+            right: 0;
+            background: #fff;
+            border: 1px solid #e5e7eb;
+            border-radius: 10px;
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
+            z-index: 50;
+            overflow: hidden;
+        }
+        .suggestions-dropdown.open { display: block; }
+        .suggestion-item {
+            padding: 10px 12px;
+            font-size: 14px;
+            color: #1f2937;
+            cursor: pointer;
+        }
+        .suggestion-item:hover,
+        .suggestion-item.active {
+            background: #f4f7f4;
+        }
+        .suggestion-item + .suggestion-item {
+            border-top: 1px solid #f3f4f6;
+        }
+        .suggestion-empty {
+            padding: 10px 12px;
+            font-size: 13px;
+            color: #9ca3af;
+        }
+
+        /* In-page delete confirmation modal */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.45);
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            padding: 20px;
+        }
+        .modal-overlay.open { display: flex; }
+        .modal-box {
+            background: #fff;
+            border-radius: 14px;
+            padding: 22px;
+            width: 100%;
+            max-width: 340px;
+            text-align: center;
+        }
+        .modal-box h3 { font-size: 16px; margin-bottom: 8px; }
+        .modal-box p { font-size: 13px; color: #6b7280; margin-bottom: 20px; }
+        .modal-actions { display: flex; gap: 10px; }
+        .modal-actions button {
+            flex: 1;
+            padding: 11px;
+            border-radius: 10px;
+            border: none;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+        }
+        .modal-cancel { background: #f3f4f6; color: #374151; }
+        .modal-confirm { background: #c62828; color: #fff; }
+    </style>
+     <link rel="stylesheet" href="{% static 'css/responsive.css' %}">
+</head>
+<body>
+    <a href="{% url 'shopkeeper_dashboard' %}" class="back-link" aria-label="{% trans 'Back' %}">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg>
+    </a>
+    <h1>{% trans "My Products" %}</h1>
+    <p class="subtitle">{{ shopkeeper.shop_name }}</p>
+
+    {% if messages %}
+        {% for message in messages %}
+            <p class="message {{ message.tags }}">{{ message }}</p>
+        {% endfor %}
+    {% endif %}
+
+    <a href="{% url 'add_product' %}" class="add-link">{% trans "+ Add Product" %}</a>
+
+    <form method="GET" action="{% url 'product_list' %}" class="search-wrap">
+        {% if stock_filter %}<input type="hidden" name="stock" value="{{ stock_filter }}">{% endif %}
+        <div class="search-bar">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+            </svg>
+            <input type="text" id="searchInput" name="q" placeholder="{% trans 'Search your products...' %}"
+                   value="{{ query }}" autocomplete="off">
+            {% if query %}
+                <a href="{% url 'product_list' %}{% if stock_filter %}?stock={{ stock_filter }}{% endif %}" class="clear-search">{% trans "Clear" %}</a>
+            {% endif %}
+        </div>
+        <div class="suggestions-dropdown" id="suggestionsDropdown"></div>
+    </form>
+
+    {% if stock_filter == 'low' %}
+        <p class="search-results-note">
+            Showing {{ products|length }} low stock product{{ products|length|pluralize }}
+            &middot; <a href="{% url 'product_list' %}{% if query %}?q={{ query }}{% endif %}">{% trans "Show all" %}</a>
+        </p>
+    {% elif stock_filter == 'out' %}
+        <p class="search-results-note">
+            Showing {{ products|length }} out of stock product{{ products|length|pluralize }}
+            &middot; <a href="{% url 'product_list' %}{% if query %}?q={{ query }}{% endif %}">{% trans "Show all" %}</a>
+        </p>
+    {% elif query %}
+        <p class="search-results-note">
+            {{ products|length }} result{{ products|length|pluralize }} for "{{ query }}"
+        </p>
+    {% endif %}
+
+    {% if products %}
+        {% for product in products %}
+        <div class="product-row">
+            {% if product.photo %}
+                <img src="{{ product.photo.url }}" alt="{{ product.name }}">
+            {% else %}
+                <img src="" alt="">
+            {% endif %}
+            <div class="product-info">
+                <h3>{{ product.name }}{% if product.brand %} · {{ product.brand }}{% endif %}</h3>
+                <p>{{ product.get_category_display }} · ₹{{ product.price }}</p>
+
+                {% if not product.in_stock %}
+                    <span class="stock-tag out">{% trans "Out of stock" %}</span>
+                {% elif product.is_low_stock %}
+                    <span class="stock-tag low">Low: {{ product.stock }} left</span>
+                {% else %}
+                    <span class="stock-tag in">{{ product.stock }} in stock</span>
+                {% endif %}
+
+                <div class="row-actions">
+                    <a href="{% url 'edit_product' product.pk %}" class="edit-btn">{% trans "Edit" %}</a>
+                    <form id="delete-form-{{ product.pk }}" class="delete-form" method="POST" action="{% url 'delete_product' product.pk %}">
+                        {% csrf_token %}
+                        <button type="button" class="delete-btn"
+                                onclick="openDeleteModal('{{ product.pk }}', '{{ product.name|escapejs }}')">
+                            {% trans "Delete" %}
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+        {% if query %}
+            <p class="empty">No products match "{{ query }}".</p>
+        {% elif stock_filter == 'low' %}
+            <p class="empty">{% trans "No low stock products right now." %}</p>
+        {% elif stock_filter == 'out' %}
+            <p class="empty">{% trans "No out of stock products right now." %}</p>
+        {% else %}
+            <p class="empty">{% trans "No products added yet." %}</p>
+        {% endif %}
+    {% endif %}
+
+    <!-- Shared in-page delete confirmation modal -->
+    <div class="modal-overlay" id="deleteModal">
+        <div class="modal-box">
+            <h3 id="deleteModalTitle">{% trans "Delete this product?" %}</h3>
+            <p>{% trans "This cannot be undone." %}</p>
+            <div class="modal-actions">
+                <button type="button" class="modal-cancel" onclick="closeDeleteModal()">{% trans "Cancel" %}</button>
+                <button type="button" class="modal-confirm" id="deleteModalConfirm">{% trans "Delete" %}</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let pendingDeletePk = null;
+
+        function openDeleteModal(pk, name) {
+            pendingDeletePk = pk;
+            document.getElementById('deleteModalTitle').textContent = 'Delete ' + name + '?';
+            document.getElementById('deleteModal').classList.add('open');
+        }
+
+        function closeDeleteModal() {
+            pendingDeletePk = null;
+            document.getElementById('deleteModal').classList.remove('open');
+        }
+
+        document.getElementById('deleteModalConfirm').addEventListener('click', function () {
+            if (pendingDeletePk) {
+                document.getElementById('delete-form-' + pendingDeletePk).submit();
+            }
+        });
+
+        // Close modal if the dark overlay itself is tapped (not the box)
+        document.getElementById('deleteModal').addEventListener('click', function (e) {
+            if (e.target === this) closeDeleteModal();
+        });
+    </script>
+
+    <script>
+        // ---- Live search suggestions ----
+        const searchInput = document.getElementById('searchInput');
+        const dropdown = document.getElementById('suggestionsDropdown');
+        const suggestionsUrl = "{% url 'product_search_suggestions' %}";
+
+        let debounceTimer = null;
+        let activeIndex = -1;
+        let currentItems = [];
+
+        function closeDropdown() {
+            dropdown.classList.remove('open');
+            dropdown.innerHTML = '';
+            activeIndex = -1;
+            currentItems = [];
+        }
+
+        function renderSuggestions(suggestions) {
+            currentItems = suggestions;
+            activeIndex = -1;
+
+            if (!suggestions.length) {
+                dropdown.innerHTML = '<div class="suggestion-empty">No matches</div>';
+                dropdown.classList.add('open');
+                return;
+            }
+
+            dropdown.innerHTML = suggestions.map((s, i) =>
+                `<div class="suggestion-item" data-index="${i}" data-value="${s.value.replace(/"/g, '&quot;')}">${s.label}</div>`
+            ).join('');
+            dropdown.classList.add('open');
+
+            dropdown.querySelectorAll('.suggestion-item').forEach(function (el) {
+                el.addEventListener('click', function () {
+                    selectSuggestion(this.dataset.value);
+                });
+            });
+        }
+
+        function selectSuggestion(value) {
+            searchInput.value = value;
+            closeDropdown();
+            searchInput.form.submit();
+        }
+
+        searchInput.addEventListener('input', function () {
+            const query = this.value.trim();
+            clearTimeout(debounceTimer);
+
+            if (query.length < 2) {
+                closeDropdown();
+                return;
+            }
+
+            debounceTimer = setTimeout(function () {
+                fetch(suggestionsUrl + '?q=' + encodeURIComponent(query))
+                    .then(function (res) { return res.ok ? res.json() : { suggestions: [] }; })
+                    .then(function (data) { renderSuggestions(data.suggestions || []); })
+                    .catch(function () { closeDropdown(); });
+            }, 250);
+        });
+
+        searchInput.addEventListener('keydown', function (e) {
+            const items = dropdown.querySelectorAll('.suggestion-item');
+            if (!items.length) return;
+
+            if (e.key === 'ArrowDown') {
+                e.preventDefault();
+                activeIndex = Math.min(activeIndex + 1, items.length - 1);
+                updateActive(items);
+            } else if (e.key === 'ArrowUp') {
+                e.preventDefault();
+                activeIndex = Math.max(activeIndex - 1, 0);
+                updateActive(items);
+            } else if (e.key === 'Enter' && activeIndex >= 0) {
+                e.preventDefault();
+                selectSuggestion(currentItems[activeIndex].value);
+            } else if (e.key === 'Escape') {
+                closeDropdown();
+            }
+        });
+
+        function updateActive(items) {
+            items.forEach(function (el, i) {
+                el.classList.toggle('active', i === activeIndex);
+            });
+            if (activeIndex >= 0) {
+                searchInput.value = currentItems[activeIndex].value;
+            }
+        }
+
+        // Close dropdown when clicking outside
+        document.addEventListener('click', function (e) {
+            if (!e.target.closest('.search-wrap')) {
+                closeDropdown();
+            }
+        });
+    </script>
+</body>
+</html>

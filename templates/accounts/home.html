@@ -1,0 +1,688 @@
+{% load i18n %}
+{% load product_i18n_tags %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{% trans "Home - GraminStock" %}</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    {% load static %}
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; }
+        img { max-width: 100%; display: block; }
+        body { max-width: 480px; margin: 0 auto; padding-bottom: 76px; background: #fff; color: #1f2937; }
+
+        /* Top bar */
+        .topbar {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 16px; border-bottom: 1px solid #f1f1f1;
+        }
+        .location { display: flex; align-items: center; gap: 10px; }
+        .location svg { flex-shrink: 0; color: #2e7d32; }
+        .location .label { font-size: 12px; color: #6b7280; }
+        .location .place { font-size: 15px; font-weight: 700; }
+        .bell-wrap { position: relative; color: #1f2937; }
+        .bell-badge {
+            position: absolute; top: -5px; right: -6px;
+            min-width: 16px; height: 16px; padding: 0 4px;
+            background: #e53935; color: #fff; font-size: 9.5px; font-weight: 700;
+            border-radius: 999px; display: flex; align-items: center; justify-content: center;
+            border: 1.5px solid #fff;
+        }
+
+        /* Search */
+        .search-wrap { position: relative; display: flex; align-items: center; gap: 8px; padding: 14px 16px 0; }
+        .search-wrap form { flex: 1; min-width: 0; }
+        .search-box {
+            display: flex; align-items: center; gap: 12px; width: 100%;
+            border: 1.5px solid #d1d5db; border-radius: 16px; padding: 16px 18px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.04); box-sizing: border-box;
+        }
+        .search-box input {
+            border: none; outline: none; flex: 1; font-size: 18px; color: #1f2937; background: transparent;
+        }
+        .search-box input::placeholder { color: #9ca3af; }
+        .search-box button { background: none; border: none; display: flex; }
+        .search-box svg { width: 20px; height: 20px; }
+
+        .search-back-btn {
+            background: none; border: none; display: flex; align-items: center; justify-content: center;
+            width: 36px; height: 36px; border-radius: 50%; color: #1f2937; cursor: pointer; flex-shrink: 0;
+            text-decoration: none;
+        }
+        .search-back-btn:hover { background: #f4f7f4; }
+
+        /* ---- Full-screen search overlay (opens on tapping the search bar) ---- */
+        .search-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: #fff;
+            z-index: 200;
+            overflow-y: auto;
+        }
+        .search-overlay.open { display: block; }
+        .overlay-header {
+            display: flex; align-items: center; gap: 8px;
+            padding: 14px 16px; border-bottom: 1px solid #f1f1f1;
+        }
+        .overlay-back {
+            background: none; border: none; display: flex; align-items: center; justify-content: center;
+            width: 34px; height: 34px; border-radius: 50%; color: #1f2937; cursor: pointer; flex-shrink: 0;
+        }
+        .overlay-back:hover { background: #f4f7f4; }
+        .overlay-search-slot { flex: 1; }
+        .overlay-search-slot .search-box { border-radius: 24px; }
+        .overlay-body { padding: 20px 16px; }
+
+        .overlay-section { margin-bottom: 28px; }
+        .overlay-section h3 { font-size: 16px; font-weight: 800; margin-bottom: 14px; }
+
+        .quick-scroll, .popcat-scroll {
+            display: flex; gap: 12px; overflow-x: auto; padding-bottom: 4px;
+            -webkit-overflow-scrolling: touch; scrollbar-width: none;
+        }
+        .quick-scroll::-webkit-scrollbar, .popcat-scroll::-webkit-scrollbar { display: none; }
+
+        .quick-card { flex: 0 0 112px; text-decoration: none; color: inherit; }
+        .quick-card-img, .quick-card-noimg {
+            width: 100%; aspect-ratio: 1 / 1; border-radius: 12px; object-fit: cover;
+            background: #f4f7f4; margin-bottom: 6px; border: 1px solid #f1f1f1;
+        }
+        .quick-card-noimg { display: flex; align-items: center; justify-content: center; color: #c7ccd1; font-size: 11px; }
+        .quick-card-name {
+            font-size: 12px; font-weight: 600; overflow: hidden; text-overflow: ellipsis;
+            white-space: nowrap; margin-bottom: 2px;
+        }
+        .quick-card-price { font-size: 12.5px; font-weight: 700; }
+
+        .popcat-item { flex: 0 0 78px; text-decoration: none; color: inherit; text-align: center; }
+        .popcat-circle {
+            width: 78px; height: 78px; border-radius: 50%; overflow: hidden;
+            background: #f4f7f4; margin-bottom: 6px; border: 1px solid #eee;
+        }
+        .popcat-circle img { width: 100%; height: 100%; object-fit: cover; }
+        .popcat-label { font-size: 11.5px; font-weight: 600; }
+
+        .overlay-results { display: none; }
+        .overlay-results.open { display: block; }
+        .overlay-suggestion-item {
+            padding: 14px 4px; font-size: 14.5px; display: flex; align-items: center; gap: 12px;
+            border-bottom: 1px solid #f3f4f6; cursor: pointer;
+        }
+        .overlay-suggestion-item svg { color: #9ca3af; flex-shrink: 0; }
+        .overlay-suggestion-item:hover { background: #f9fafb; }
+        .overlay-suggestion-thumb, .overlay-suggestion-noimg {
+            width: 38px; height: 38px; border-radius: 8px; object-fit: cover;
+            background: #f4f7f4; border: 1px solid #f1f1f1; flex-shrink: 0;
+        }
+        .overlay-suggestion-noimg { display: flex; align-items: center; justify-content: center; color: #c7ccd1; }
+        .overlay-suggestion-item span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .overlay-suggestion-empty { padding: 20px 4px; font-size: 13.5px; color: #9ca3af; text-align: center; }
+
+        /* Section headers */
+        .section { padding: 22px 16px 0; }
+        .section-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 14px; }
+        .section-head h2 { font-size: 18px; font-weight: 700; }
+        .section-head a.clear-link { font-size: 13px; color: #2e7d32; font-weight: 600; text-decoration: none; }
+
+        /* Category grid — small, uniform, image-only cards */
+         .cat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.cat-card {
+    display: block;
+    border-radius: 12px;
+    overflow: hidden;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    text-decoration: none;
+    border: 2px solid transparent;
+}
+.cat-card.active { border-color: #2e7d32; }
+.cat-card img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+        /* Products */
+        .product-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 4px; }
+        .product-card { border: 1px solid #eee; border-radius: 12px; padding: 6px; position: relative; }
+        .stock-pill {
+            display: inline-block; font-size: 8.5px; font-weight: 700; padding: 3px 6px;
+            border-radius: 20px; margin-bottom: 6px;
+        }
+        .stock-pill.in { background: #e8f5e9; color: #1b5e20; }
+        .stock-pill.low { background: #fff8e1; color: #f9a825; }
+        .stock-pill.out { background: #fdecea; color: #c62828; }
+        .product-img-wrap {
+            width: 100%; aspect-ratio: 1 / 1; overflow: hidden;
+            border-radius: 8px; background: #f4f7f4; margin-bottom: 6px;
+        }
+        .product-card img {
+            width: 100%; height: 100%; object-fit: cover; display: block;
+        }
+        .product-card .no-photo {
+            width: 100%; aspect-ratio: 1 / 1; border-radius: 8px; background: #f4f7f4;
+            display: flex; align-items: center; justify-content: center; color: #c7ccd1;
+            font-size: 10px; margin-bottom: 6px;
+        }
+        .product-card h3 {
+            font-size: 11.5px; margin-bottom: 2px; overflow: hidden;
+            text-overflow: ellipsis; white-space: nowrap;
+        }
+        .product-card.hidden-product { display: none; }
+        .show-more-wrap { text-align: center; margin-top: 14px; }
+        .show-more-btn {
+        display: inline-block; font-size: 13px; font-weight: 700; color: #2e7d32;
+        background: #e8f5e9; border: none; border-radius: 10px; padding: 10px 22px;
+        cursor: pointer;
+}
+        .product-card .spec {
+            font-size: 10px; color: #9ca3af; margin-bottom: 4px; overflow: hidden;
+            text-overflow: ellipsis; white-space: nowrap;
+        }
+        .product-card .price { font-size: 12.5px; font-weight: 700; }
+        .offer-pill {
+    display: inline-block; font-size: 8.5px; font-weight: 700; padding: 3px 6px;
+    border-radius: 20px; margin-bottom: 6px; margin-left: 4px;
+    background: #fff3e0; color: #e65100;
+}
+.price-row { display: flex; align-items: baseline; gap: 5px; }
+.price-row .price.strike { font-size: 10.5px; font-weight: 500; color: #9ca3af; text-decoration: line-through; }
+.price-row .price.discounted { color: #c62828; }
+        .notify-btn {
+            margin-top: 4px; display: inline-block; font-size: 9.5px; font-weight: 700;
+            color: #c62828; background: #fdecea; border: none; border-radius: 8px; padding: 5px 7px;
+            cursor: pointer;
+        }
+        .notify-btn.subscribed { color: #1b5e20; background: #e8f5e9; }
+
+        .empty { color: #9ca3af; text-align: center; margin-top: 30px; font-size: 14px; }
+
+        /* Bottom nav */
+        .bottom-nav {
+            position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+            width: 100%; max-width: 480px; background: #fff; border-top: 1px solid #f1f1f1;
+            display: flex; justify-content: space-around; padding: 10px 0 12px;
+        }
+        .nav-item {
+            display: flex; flex-direction: column; align-items: center; gap: 4px;
+            font-size: 11px; color: #9ca3af; text-decoration: none; background: none; border: none;
+        }
+        .nav-item.active { color: #2e7d32; font-weight: 700; }
+        .nav-item.disabled { color: #d1d5db; }
+
+        .nav-icon-wrap { position: relative; display: inline-flex; }
+        .nav-cart-badge {
+            position: absolute; top: -6px; right: -8px;
+            min-width: 16px; height: 16px; padding: 0 4px;
+            background: #2e7d32; color: #fff; font-size: 9.5px; font-weight: 700;
+            border-radius: 999px; display: none; align-items: center; justify-content: center;
+            border: 1.5px solid #fff;
+        }
+        .nav-cart-badge.show { display: flex; }
+
+        /* ---- Responsive: tablet & laptop/desktop ---- */
+        /* Below 600px (phones): layout is unchanged from the mobile-app design above. */
+
+        @media (min-width: 600px) {
+            body {
+                max-width: 720px;
+                padding-bottom: 30px;
+            }
+            .cat-grid { grid-template-columns: repeat(5, 1fr); gap: 14px; }
+            .product-grid { grid-template-columns: repeat(4, 1fr); gap: 14px; }
+            .product-card h3 { font-size: 13px; }
+            .product-card .spec { font-size: 11px; }
+            .product-card .price { font-size: 14px; }
+
+            .bottom-nav {
+                position: static;
+                transform: none;
+                max-width: none;
+                border-top: none;
+                border-bottom: 1px solid #f1f1f1;
+                order: -1;
+                justify-content: flex-start;
+                gap: 28px;
+                padding: 14px 20px;
+            }
+            .nav-item { flex-direction: row; font-size: 13px; }
+            body { display: flex; flex-direction: column; }
+        }
+
+        @media (min-width: 1024px) {
+            body {
+                max-width: 1100px;
+                padding-left: 24px;
+                padding-right: 24px;
+            }
+            .cat-grid { grid-template-columns: repeat(5, 1fr); gap: 18px; }
+            .cat-card { max-width: 180px; }
+            .product-grid { grid-template-columns: repeat(6, 1fr); gap: 18px; }
+            .topbar { padding-left: 0; padding-right: 0; }
+            .search-wrap { padding-left: 0; padding-right: 0; }
+            .search-box { padding: 16px 20px; }
+            .search-box input { font-size: 17px; }
+            .section { padding-left: 0; padding-right: 0; }
+        }
+    </style>
+    <link rel="stylesheet" href="{% static 'css/responsive.css' %}">
+</head>
+<body>
+
+<form id="csrfForm" style="display:none;">{% csrf_token %}</form>
+
+<!-- Top bar -->
+<div class="topbar">
+    <a class="location" href="{% url 'manage_addresses' %}" style="text-decoration:none; color:inherit;">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+        <div>
+            <div class="label">{% trans "Deliver to" %}</div>
+            <div class="place">{{ customer.address|default:"Set your location"|truncatechars:28 }}</div>
+        </div>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="2" style="margin-left:2px;"><path d="m9 18 6-6-6-6"/></svg>
+    </a>
+    <a href="{% url 'notifications' %}" class="bell-wrap">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        {% if unread_notifications_count > 0 %}
+        <span class="bell-badge">{{ unread_notifications_count }}</span>
+        {% endif %}
+    </a>
+</div>
+
+<!-- Search -->
+<div class="search-wrap">
+    {% if search_query %}
+    <a href="{% url 'home' %}" class="search-back-btn" aria-label="{% trans 'Back to home' %}">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg>
+    </a>
+    {% endif %}
+    <form method="get" action="{% url 'home' %}" id="searchForm">
+        <div class="search-box">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input type="text" id="searchInput" name="q" value="{{ search_query }}" placeholder="{% trans 'Search for products, categories...' %}" autocomplete="off">
+            {% if selected_category %}<input type="hidden" name="category" value="{{ selected_category }}">{% endif %}
+            <button type="submit">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6b7280" stroke-width="2"><path d="m21 21-4.3-4.3"/><circle cx="11" cy="11" r="8"/></svg>
+            </button>
+        </div>
+    </form>
+</div>
+
+<!-- Full-screen search overlay, opens when the search bar is tapped -->
+<div class="search-overlay" id="searchOverlay">
+    <div class="overlay-header">
+        <button type="button" class="overlay-back" id="overlayBack" aria-label="{% trans 'Back' %}">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg>
+        </button>
+        <div class="overlay-search-slot" id="overlaySearchSlot"></div>
+    </div>
+
+    <div class="overlay-body">
+        <div class="overlay-results" id="overlayResults"></div>
+
+        <div id="overlayEmptyState">
+            {% if popular_products %}
+            <div class="overlay-section">
+                <h3>{% trans "Your quick picks" %}</h3>
+                <div class="quick-scroll">
+                    {% for product in popular_products|slice:":8" %}
+                    <a href="{% url 'product_detail' product.pk %}" class="quick-card">
+                        {% if product.photo %}
+                            <img class="quick-card-img" src="{{ product.photo.url }}" alt="{{ product.name }}">
+                        {% else %}
+                            <div class="quick-card-noimg">{% trans "No photo" %}</div>
+                        {% endif %}
+                        <div class="quick-card-name">{{product|localized_name}}</div>
+                        <div class="quick-card-price">₹{{ product.price }}</div>
+                    </a>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            <div class="overlay-section">
+                <h3>{% trans "Popular Category" %}</h3>
+                <div class="popcat-scroll">
+                    {% for card in category_cards %}
+                    <a href="{% url 'category_products' card.value %}" class="popcat-item">
+                        <div class="popcat-circle">
+                            {% if card.value == 'groceries' %}
+                                <img src="{% static 'images/groceries.png' %}" alt="{{ card.label }}">
+                            {% elif card.value == 'tools' %}
+                                <img src="{% static 'images/tools.png' %}" alt="{{ card.label }}">
+                            {% elif card.value == 'pumps_pipes' %}
+                                <img src="{% static 'images/pumps&pies.png' %}" alt="{{ card.label }}">
+                            {% elif card.value == 'plants_seeds' %}
+                                <img src="{% static 'images/agriculture.png' %}" alt="{{ card.label }}">
+                            {% elif card.value == 'medicine' %}
+                                <img src="{% static 'images/medicine.png' %}" alt="{{ card.label }}">
+                            {% endif %}
+                        </div>
+                        <div class="popcat-label">{{ card.label }}</div>
+                    </a>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<!-- Categories (single block, all 5 in one row) -->
+<div class="section" id="categories"{% if search_query %} style="display:none;"{% endif %}>
+    <div class="section-head">
+        <h2>{% trans "Shop by Categories" %}</h2>
+        {% if selected_category or search_query %}
+        <a href="{% url 'home' %}" class="clear-link">{% trans "Clear" %}</a>
+        {% endif %}
+    </div>
+    <div class="cat-grid">
+        {% for card in category_cards %}
+        <a href="{% url 'category_products' card.value %}" class="cat-card {% if card.active %}active{% endif %}" title="{{ card.label }} ({{ card.count }})">
+            {% if card.value == 'groceries' %}
+                <img src="{% static 'images/groceries.png' %}" alt="{{ card.label }}">
+            {% elif card.value == 'tools' %}
+                <img src="{% static 'images/tools.png' %}" alt="{{ card.label }}">
+            {% elif card.value == 'pumps_pipes' %}
+                <img src="{% static 'images/pumps&pies.png' %}" alt="{{ card.label }}">
+            {% elif card.value == 'plants_seeds' %}
+                <img src="{% static 'images/agriculture.png' %}" alt="{{ card.label }}">
+            {% elif card.value == 'medicine' %}
+                <img src="{% static 'images/medicine.png' %}" alt="{{ card.label }}">
+            {% endif %}
+        </a>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- Products -->
+<div class="section">
+    <div class="section-head">
+        <h2>{% if search_query %}Results for "{{ search_query }}"{% elif selected_category_label %}{{ selected_category_label }}{% else %}Popular Products{% endif %}</h2>
+    </div>
+
+    {% if popular_products %}
+<div class="product-grid" id="productGrid">
+    {% for product in popular_products %}
+    <div class="product-card{% if forloop.counter > 9 %} hidden-product{% endif %}">
+        {% if not product.in_stock %}
+    <span class="stock-pill out">{% trans "OUT OF STOCK" %}</span>
+{% elif product.is_low_stock %}
+    <span class="stock-pill low">{{ product.stock }} LEFT</span>
+{% else %}
+    <span class="stock-pill in">{% trans "IN STOCK" %}</span>
+{% endif %}
+{% if product.active_offer %}
+    <span class="offer-pill">{{ product.active_offer.discount_percent }}% OFF</span>
+{% endif %}
+<a href="{% url 'product_detail' product.pk %}">
+    {% if product.photo %}
+        <div class="product-img-wrap">
+            <img src="{{ product.photo.url }}" alt="{{ product|localized_name }}">
+        </div>
+    {% else %}
+        <div class="no-photo">{% trans "No photo" %}</div>
+    {% endif %}
+</a>
+<a href="{% url 'product_detail' product.pk %}" style="text-decoration:none; color:inherit;">
+    <h3>{{ product|localized_name }}</h3>
+    <p class="spec">{% if product.brand %}{{ product.brand }}{% else %}{{ product.shopkeeper.shop_name }}{% endif %}</p>
+    {% if product.active_offer %}
+        <div class="price-row">
+            <div class="price discounted">₹{{ product.discounted_price }}</div>
+            <div class="price strike">₹{{ product.price }}</div>
+        </div>
+    {% else %}
+        <div class="price">₹{{ product.price }}</div>
+    {% endif %}
+</a>
+        {% if not product.in_stock %}
+            <button class="notify-btn{% if product.is_notify_subscribed %} subscribed{% endif %}"
+                    type="button"
+                    data-product-id="{{ product.pk }}"
+                    data-mode="{% if product.is_notify_subscribed %}cancel{% else %}notify{% endif %}">{% if product.is_notify_subscribed %}Notifying ✓{% else %}Notify Me{% endif %}</button>
+        {% endif %}
+    </div>
+    {% endfor %}
+</div>
+{% if popular_products|length > 9 %}
+<div class="show-more-wrap">
+    <button type="button" class="show-more-btn" id="showMoreBtn" onclick="toggleShowMore()">{% trans "Show more" %}</button>
+</div>
+{% endif %}
+{% else %}
+    {% if search_query %}
+        <p class="empty">{% trans "No products found for" %} "{{ search_query }}".</p>
+    {% elif selected_category_label %}
+        <p class="empty">{% trans "No products found in this category." %}</p>
+    {% else %}
+        <p class="empty">{% trans "No shops in your area have products right now. We will reach you soon." %}</p>
+    {% endif %}
+{% endif %}
+</div>
+
+<!-- Bottom nav -->
+<div class="bottom-nav">
+    <a href="{% url 'home' %}" class="nav-item active">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><path d="M9 22V12h6v10"/></svg>
+        {% trans "Home" %}
+    </a>
+    <a href="{% url 'my_orders' %}" class="nav-item">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="16" x2="16" y2="16"/></svg>
+        {% trans "My Orders" %}
+    </a>
+    <a href="{% url 'customer_offers' %}" class="nav-item">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 12V8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v4"/><path d="M4 12h16l-1.4 8.4a2 2 0 0 1-2 1.6H7.4a2 2 0 0 1-2-1.6Z"/></svg>
+        {% trans "Offers" %}
+    </a>
+    <a href="{% url 'nearby_shops' %}" class="nav-item">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+        {% trans "Nearby" %}
+    </a>
+    <a href="{% url 'cart' %}" class="nav-item">
+        <span class="nav-icon-wrap">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"/></svg>
+            <span class="nav-cart-badge {% if cart_count > 0 %}show{% endif %}">{{ cart_count }}</span>
+        </span>
+        {% trans "Cart" %}
+    </a>
+    <a href="{% url 'profile' %}" class="nav-item">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        {% trans "Profile" %}
+    </a>
+</div>
+
+<script>
+function toggleShowMore() {
+    const grid = document.getElementById('productGrid');
+    const btn = document.getElementById('showMoreBtn');
+    const hidden = grid.querySelectorAll('.product-card.hidden-product');
+    const isExpanded = btn.dataset.expanded === 'true';
+
+    if (!isExpanded) {
+        hidden.forEach(card => card.classList.remove('hidden-product'));
+        btn.textContent = 'Show less';
+        btn.dataset.expanded = 'true';
+    } else {
+        const cards = grid.querySelectorAll('.product-card');
+        cards.forEach((card, i) => {
+            if (i >= 9) card.classList.add('hidden-product');
+        });
+        btn.textContent = 'Show more';
+        btn.dataset.expanded = 'false';
+        grid.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+}
+document.addEventListener('DOMContentLoaded', function() {
+    {% if customer.address %}
+    // Customer already has a saved/selected address — don't silently overwrite it.
+    return;
+    {% endif %}
+    if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(function(position) {
+            const lat = position.coords.latitude;
+            const lng = position.coords.longitude;
+
+            fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}`)
+                .then(res => res.json())
+                .then(data => {
+                    const csrftoken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+                    const formData = new FormData();
+                    formData.append('latitude', lat);
+                    formData.append('longitude', lng);
+                    formData.append('address', data.display_name || '');
+
+                    fetch("{% url 'update_location' %}", {
+                        method: 'POST',
+                        headers: { 'X-CSRFToken': csrftoken },
+                        body: formData
+                    });
+                })
+                .catch(() => {});
+        }, function() {
+            // Silently ignore if denied — home page still shows normally
+        });
+    }
+});
+</script>
+
+<script>
+    // ---- Full-screen search overlay ----
+    const searchInput = document.getElementById('searchInput');
+    const searchForm = document.getElementById('searchForm');
+    const searchWrap = document.querySelector('.search-wrap');
+    const overlay = document.getElementById('searchOverlay');
+    const overlaySearchSlot = document.getElementById('overlaySearchSlot');
+    const overlayBack = document.getElementById('overlayBack');
+    const overlayResults = document.getElementById('overlayResults');
+    const overlayEmptyState = document.getElementById('overlayEmptyState');
+    const suggestionsUrl = "{% url 'home_search_suggestions' %}";
+    const productDetailUrlTemplate = "{% url 'product_detail' 0 %}";
+
+    let debounceTimer = null;
+
+    function openOverlay() {
+        overlaySearchSlot.appendChild(searchForm);
+        overlay.classList.add('open');
+        document.body.style.overflow = 'hidden';
+        searchInput.focus();
+        renderForCurrentQuery();
+    }
+
+    function closeOverlay() {
+        searchWrap.appendChild(searchForm);
+        overlay.classList.remove('open');
+        document.body.style.overflow = '';
+        searchInput.blur();
+    }
+
+    function renderForCurrentQuery() {
+        const query = searchInput.value.trim();
+        if (query.length < 2) {
+            overlayResults.classList.remove('open');
+            overlayEmptyState.style.display = '';
+            return;
+        }
+        overlayEmptyState.style.display = 'none';
+        overlayResults.classList.add('open');
+
+        fetch(suggestionsUrl + '?q=' + encodeURIComponent(query))
+            .then(function (res) { return res.ok ? res.json() : { suggestions: [] }; })
+            .then(function (data) { renderOverlaySuggestions(data.suggestions || []); })
+            .catch(function () { renderOverlaySuggestions([]); });
+    }
+
+    function renderOverlaySuggestions(suggestions) {
+        if (!suggestions.length) {
+            overlayResults.innerHTML = '<div class="overlay-suggestion-empty">No matches yet — try a different word, or press Enter to search anyway.</div>';
+            return;
+        }
+        overlayResults.innerHTML = suggestions.map((s) =>
+            `<div class="overlay-suggestion-item" data-value="${s.value.replace(/"/g, '&quot;')}" data-pk="${s.pk}">
+                ${s.photo
+                    ? `<img class="overlay-suggestion-thumb" src="${s.photo}" alt="${s.label.replace(/"/g, '&quot;')}">`
+                    : `<div class="overlay-suggestion-noimg"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></div>`
+                }
+                <span>${s.label}</span>
+            </div>`
+        ).join('');
+
+        overlayResults.querySelectorAll('.overlay-suggestion-item').forEach(function (el) {
+            el.addEventListener('click', function () {
+                window.location.href = productDetailUrlTemplate.replace('/0/', '/' + this.dataset.pk + '/');
+            });
+        });
+    }
+
+    searchInput.addEventListener('focus', openOverlay);
+    overlayBack.addEventListener('click', closeOverlay);
+
+    searchInput.addEventListener('input', function () {
+        clearTimeout(debounceTimer);
+        debounceTimer = setTimeout(renderForCurrentQuery, 250);
+    });
+
+    searchInput.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+            closeOverlay();
+        }
+    });
+
+    // --- Notify Me (out-of-stock alerts) ---
+    (function () {
+        var csrfToken = document.querySelector('#csrfForm [name=csrfmiddlewaretoken]').value;
+        var NOTIFY_URL_TEMPLATE = "{% url 'notify_me' 0 %}";
+        var CANCEL_URL_TEMPLATE = "{% url 'cancel_notify_me' 0 %}";
+
+        document.body.addEventListener('click', function (e) {
+            var btn = e.target.closest('.notify-btn');
+            if (!btn) return;
+
+            var mode = btn.dataset.mode;
+            var pk = btn.dataset.productId;
+            var url = (mode === 'cancel' ? CANCEL_URL_TEMPLATE : NOTIFY_URL_TEMPLATE).replace('/0/', '/' + pk + '/');
+
+            btn.disabled = true;
+            var originalText = btn.textContent;
+            btn.textContent = mode === 'cancel' ? 'Cancelling...' : 'Submitting...';
+
+            var formData = new FormData();
+            formData.append('csrfmiddlewaretoken', csrfToken);
+
+            fetch(url, {
+                method: 'POST',
+                headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                body: formData,
+            })
+                .then(function (res) { return res.json(); })
+                .then(function (data) {
+                    btn.disabled = false;
+                    if (data.status === 'ok') {
+                        if (mode === 'cancel') {
+                            btn.dataset.mode = 'notify';
+                            btn.classList.remove('subscribed');
+                            btn.textContent = 'Notify Me';
+                        } else {
+                            btn.dataset.mode = 'cancel';
+                            btn.classList.add('subscribed');
+                            btn.textContent = 'Notifying ✓';
+                        }
+                    } else if (data.status === 'already_in_stock') {
+                        btn.textContent = 'Back in stock!';
+                    } else {
+                        btn.textContent = originalText;
+                        alert(data.message || 'Something went wrong');
+                    }
+                })
+                .catch(function () {
+                    btn.disabled = false;
+                    btn.textContent = originalText;
+                    alert('Network error - please try again');
+                });
+        });
+    })();
+</script>
+</body>
+</html>

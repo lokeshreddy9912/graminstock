@@ -1,0 +1,378 @@
+{% load i18n %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{% trans "Edit Shop Profile - GraminStock" %}</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/login.css' %}">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+    #shop-map {
+        width: 100%;
+        height: 260px;
+        border-radius: 12px;
+        border: 1px solid #e5e7eb;
+        margin-top: 8px;
+        z-index: 0;
+    }
+    .map-hint {
+        font-size: 12px; color: #6b7280; margin-top: 6px;
+    }
+    .locate-btn {
+        display: inline-flex; align-items: center; gap: 6px;
+        margin-top: 8px; padding: 8px 14px;
+        background: #eef7ee; color: #2e7d32; border: 1px solid #c8e6c9;
+        border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .locate-btn:hover { background: #dff0df; }
+    .coords-readout {
+        font-size: 12px; color: #374151; margin-top: 6px;
+    }
+    body {
+        display: block;
+    }
+
+    .topbar {
+        display: flex; align-items: center; gap: 12px;
+        padding: 16px; border-bottom: 1px solid #f1f1f1; max-width: 480px; margin: 0 auto;
+    }
+    .topbar a.back {
+        color: #1f2937; display: flex; align-items: center; justify-content: center;
+        width: 34px; height: 34px; border-radius: 50%; flex-shrink: 0; text-decoration: none;
+    }
+    .topbar a.back:hover { background: #f4f7f4; }
+    .topbar h1 { font-size: 17px; font-weight: 700; color: #1f2937; }
+
+    .auth-container {
+        margin: -7px auto 32px;
+    }
+
+    .current-photo-row {
+        display: flex; align-items: center; gap: 10px; margin-bottom: 8px;
+    }
+    .current-photo-row img {
+        width: 44px; height: 44px; border-radius: 10px; object-fit: cover; border: 1px solid #e5e7eb;
+    }
+    .current-photo-row span { font-size: 12px; color: #6b7280; }
+
+    .delivery-toggle {
+        display: flex;
+        gap: 10px;
+        margin-top: 6px;
+    }
+    .delivery-toggle label {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 10px 0;
+        border: 2px solid #c8e6c9;
+        border-radius: 10px;
+        font-size: 14px;
+        font-weight: 600;
+        color: #2e7d32;
+        cursor: pointer;
+    }
+    .delivery-toggle input {
+        display: none;
+    }
+    .delivery-toggle label.selected {
+        background: #2e7d32;
+        border-color: #2e7d32;
+        color: #ffffff;
+    }
+
+    @media (min-width: 768px) {
+        .topbar { max-width: 100%; padding-left: 40px; padding-right: 40px; }
+        .auth-container { max-width: 720px; }
+        #shop-map { height: 380px; }
+    }
+    </style>
+</head>
+<body>
+
+<div class="topbar">
+    <a class="back" href="{% url 'shopkeeper_profile' %}">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg>
+    </a>
+    <h1>{% trans "Edit Shop Profile" %}</h1>
+</div>
+
+    <div class="auth-container">
+
+        {% if messages %}
+            {% for message in messages %}
+                <p class="message {{ message.tags }}">{{ message }}</p>
+            {% endfor %}
+        {% endif %}
+
+        <form method="POST" action="{% url 'shopkeeper_edit_profile' %}" autocomplete="off" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            <h2>{% trans "Owner details" %}</h2>
+
+            <label for="owner_name">{% trans "Owner Name" %}</label>
+            <input type="text" id="owner_name" name="owner_name" value="{{ shopkeeper.owner_name }}" minlength="3" required autocomplete="off">
+
+            <label for="email">{% trans "Email" %}</label>
+            <input type="email" id="email" name="email" value="{{ shopkeeper.email }}" required autocomplete="off">
+
+            <label for="mobile_number">{% trans "Mobile Number" %}</label>
+            <input type="text" id="mobile_number" name="mobile_number" value="{{ shopkeeper.mobile_number }}" required pattern="[6-9][0-9]{9}" maxlength="10" inputmode="numeric" autocomplete="off">
+
+            <p style="font-size:12px;color:#6b7280;margin-top:6px;">
+                {% trans "Enter a 10-digit mobile number. This is also used to log in, so use one only you have access to." %}
+            </p>
+
+            <h2>{% trans "Shop address" %}</h2>
+
+            <label for="shop_name">{% trans "Shop Name" %}</label>
+            <input type="text" id="shop_name" name="shop_name" value="{{ shopkeeper.shop_name }}" minlength="2" required>
+
+            <label for="house_number">{% trans "House/Shop Number" %}</label>
+            <input type="text" id="house_number" name="house_number" value="{{ shopkeeper.house_number }}">
+
+            <label for="street">{% trans "Street" %}</label>
+            <input type="text" id="street" name="street" value="{{ shopkeeper.street }}" required>
+
+            <label for="village">{% trans "Village" %}</label>
+            <input type="text" id="village" name="village" value="{{ shopkeeper.village }}" required>
+
+            <label for="mandal">{% trans "Mandal" %}</label>
+            <input type="text" id="mandal" name="mandal" value="{{ shopkeeper.mandal }}" required>
+
+            <label for="district">{% trans "District" %}</label>
+            <input type="text" id="district" name="district" value="{{ shopkeeper.district }}" required>
+
+            <label for="state">{% trans "State" %}</label>
+            <input type="text" id="state" name="state" value="{{ shopkeeper.state }}" required>
+
+            <label for="pincode">{% trans "Pincode" %}</label>
+            <input type="text" id="pincode" name="pincode" value="{{ shopkeeper.pincode }}" pattern="[0-9]{6}" maxlength="6" title="{% trans 'Enter a valid 6-digit pincode' %}" required>
+
+            <label>{% trans "Shop Location on Map" %}</label>
+            <div id="shop-map"></div>
+            <button type="button" class="locate-btn" id="locate-btn">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
+                {% trans "Use my current location" %}
+            </button>
+            <p class="map-hint">{% trans "Tap or drag the pin on the map to mark your shop's exact location. This helps customers and delivery find you." %}</p>
+            <p class="coords-readout" id="coords-readout"></p>
+            <input type="hidden" id="latitude" name="latitude" value="{{ shopkeeper.latitude|default:'' }}">
+            <input type="hidden" id="longitude" name="longitude" value="{{ shopkeeper.longitude|default:'' }}">
+
+            <h2>{% trans "Shop details" %}</h2>
+
+            {% if shopkeeper.shop_photo %}
+            <div class="current-photo-row">
+                <img src="{{ shopkeeper.shop_photo.url }}" alt="{% trans 'Current shop photo' %}">
+                <span>{% trans "Current shop photo" %}</span>
+            </div>
+            {% endif %}
+            <label for="shop_photo">Shop Photo {% if shopkeeper.shop_photo %}(leave blank to keep current){% endif %}</label>
+            <input type="file" id="shop_photo" name="shop_photo" accept="image/*">
+
+            {% if shopkeeper.shop_logo %}
+            <div class="current-photo-row">
+                <img src="{{ shopkeeper.shop_logo.url }}" alt="{% trans 'Current shop logo' %}">
+                <span>{% trans "Current shop logo" %}</span>
+            </div>
+            {% endif %}
+            <label for="shop_logo">Shop Logo {% if shopkeeper.shop_logo %}(leave blank to keep current){% endif %}</label>
+            <input type="file" id="shop_logo" name="shop_logo" accept="image/*">
+
+            <label for="opening_time">{% trans "Opening Time" %}</label>
+            <select id="opening_time" name="opening_time" required>
+                <option value="00:00" {% if shopkeeper.opening_time|time:"H:i" == "00:00" %}selected{% endif %}>{% trans "12 AM" %}</option>
+                <option value="01:00" {% if shopkeeper.opening_time|time:"H:i" == "01:00" %}selected{% endif %}>{% trans "1 AM" %}</option>
+                <option value="02:00" {% if shopkeeper.opening_time|time:"H:i" == "02:00" %}selected{% endif %}>{% trans "2 AM" %}</option>
+                <option value="03:00" {% if shopkeeper.opening_time|time:"H:i" == "03:00" %}selected{% endif %}>{% trans "3 AM" %}</option>
+                <option value="04:00" {% if shopkeeper.opening_time|time:"H:i" == "04:00" %}selected{% endif %}>{% trans "4 AM" %}</option>
+                <option value="05:00" {% if shopkeeper.opening_time|time:"H:i" == "05:00" %}selected{% endif %}>{% trans "5 AM" %}</option>
+                <option value="06:00" {% if shopkeeper.opening_time|time:"H:i" == "06:00" %}selected{% endif %}>{% trans "6 AM" %}</option>
+                <option value="07:00" {% if shopkeeper.opening_time|time:"H:i" == "07:00" %}selected{% endif %}>{% trans "7 AM" %}</option>
+                <option value="08:00" {% if shopkeeper.opening_time|time:"H:i" == "08:00" %}selected{% endif %}>{% trans "8 AM" %}</option>
+                <option value="09:00" {% if shopkeeper.opening_time|time:"H:i" == "09:00" %}selected{% endif %}>{% trans "9 AM" %}</option>
+                <option value="10:00" {% if shopkeeper.opening_time|time:"H:i" == "10:00" %}selected{% endif %}>{% trans "10 AM" %}</option>
+                <option value="11:00" {% if shopkeeper.opening_time|time:"H:i" == "11:00" %}selected{% endif %}>{% trans "11 AM" %}</option>
+                <option value="12:00" {% if shopkeeper.opening_time|time:"H:i" == "12:00" %}selected{% endif %}>{% trans "12 PM" %}</option>
+                <option value="13:00" {% if shopkeeper.opening_time|time:"H:i" == "13:00" %}selected{% endif %}>{% trans "1 PM" %}</option>
+                <option value="14:00" {% if shopkeeper.opening_time|time:"H:i" == "14:00" %}selected{% endif %}>{% trans "2 PM" %}</option>
+                <option value="15:00" {% if shopkeeper.opening_time|time:"H:i" == "15:00" %}selected{% endif %}>{% trans "3 PM" %}</option>
+                <option value="16:00" {% if shopkeeper.opening_time|time:"H:i" == "16:00" %}selected{% endif %}>{% trans "4 PM" %}</option>
+                <option value="17:00" {% if shopkeeper.opening_time|time:"H:i" == "17:00" %}selected{% endif %}>{% trans "5 PM" %}</option>
+                <option value="18:00" {% if shopkeeper.opening_time|time:"H:i" == "18:00" %}selected{% endif %}>{% trans "6 PM" %}</option>
+                <option value="19:00" {% if shopkeeper.opening_time|time:"H:i" == "19:00" %}selected{% endif %}>{% trans "7 PM" %}</option>
+                <option value="20:00" {% if shopkeeper.opening_time|time:"H:i" == "20:00" %}selected{% endif %}>{% trans "8 PM" %}</option>
+                <option value="21:00" {% if shopkeeper.opening_time|time:"H:i" == "21:00" %}selected{% endif %}>{% trans "9 PM" %}</option>
+                <option value="22:00" {% if shopkeeper.opening_time|time:"H:i" == "22:00" %}selected{% endif %}>{% trans "10 PM" %}</option>
+                <option value="23:00" {% if shopkeeper.opening_time|time:"H:i" == "23:00" %}selected{% endif %}>{% trans "11 PM" %}</option>
+            </select>
+
+            <label for="closing_time">{% trans "Closing Time" %}</label>
+            <select id="closing_time" name="closing_time" required>
+                <option value="00:00" {% if shopkeeper.closing_time|time:"H:i" == "00:00" %}selected{% endif %}>{% trans "12 AM" %}</option>
+                <option value="01:00" {% if shopkeeper.closing_time|time:"H:i" == "01:00" %}selected{% endif %}>{% trans "1 AM" %}</option>
+                <option value="02:00" {% if shopkeeper.closing_time|time:"H:i" == "02:00" %}selected{% endif %}>{% trans "2 AM" %}</option>
+                <option value="03:00" {% if shopkeeper.closing_time|time:"H:i" == "03:00" %}selected{% endif %}>{% trans "3 AM" %}</option>
+                <option value="04:00" {% if shopkeeper.closing_time|time:"H:i" == "04:00" %}selected{% endif %}>{% trans "4 AM" %}</option>
+                <option value="05:00" {% if shopkeeper.closing_time|time:"H:i" == "05:00" %}selected{% endif %}>{% trans "5 AM" %}</option>
+                <option value="06:00" {% if shopkeeper.closing_time|time:"H:i" == "06:00" %}selected{% endif %}>{% trans "6 AM" %}</option>
+                <option value="07:00" {% if shopkeeper.closing_time|time:"H:i" == "07:00" %}selected{% endif %}>{% trans "7 AM" %}</option>
+                <option value="08:00" {% if shopkeeper.closing_time|time:"H:i" == "08:00" %}selected{% endif %}>{% trans "8 AM" %}</option>
+                <option value="09:00" {% if shopkeeper.closing_time|time:"H:i" == "09:00" %}selected{% endif %}>{% trans "9 AM" %}</option>
+                <option value="10:00" {% if shopkeeper.closing_time|time:"H:i" == "10:00" %}selected{% endif %}>{% trans "10 AM" %}</option>
+                <option value="11:00" {% if shopkeeper.closing_time|time:"H:i" == "11:00" %}selected{% endif %}>{% trans "11 AM" %}</option>
+                <option value="12:00" {% if shopkeeper.closing_time|time:"H:i" == "12:00" %}selected{% endif %}>{% trans "12 PM" %}</option>
+                <option value="13:00" {% if shopkeeper.closing_time|time:"H:i" == "13:00" %}selected{% endif %}>{% trans "1 PM" %}</option>
+                <option value="14:00" {% if shopkeeper.closing_time|time:"H:i" == "14:00" %}selected{% endif %}>{% trans "2 PM" %}</option>
+                <option value="15:00" {% if shopkeeper.closing_time|time:"H:i" == "15:00" %}selected{% endif %}>{% trans "3 PM" %}</option>
+                <option value="16:00" {% if shopkeeper.closing_time|time:"H:i" == "16:00" %}selected{% endif %}>{% trans "4 PM" %}</option>
+                <option value="17:00" {% if shopkeeper.closing_time|time:"H:i" == "17:00" %}selected{% endif %}>{% trans "5 PM" %}</option>
+                <option value="18:00" {% if shopkeeper.closing_time|time:"H:i" == "18:00" %}selected{% endif %}>{% trans "6 PM" %}</option>
+                <option value="19:00" {% if shopkeeper.closing_time|time:"H:i" == "19:00" %}selected{% endif %}>{% trans "7 PM" %}</option>
+                <option value="20:00" {% if shopkeeper.closing_time|time:"H:i" == "20:00" %}selected{% endif %}>{% trans "8 PM" %}</option>
+                <option value="21:00" {% if shopkeeper.closing_time|time:"H:i" == "21:00" %}selected{% endif %}>{% trans "9 PM" %}</option>
+                <option value="22:00" {% if shopkeeper.closing_time|time:"H:i" == "22:00" %}selected{% endif %}>{% trans "10 PM" %}</option>
+                <option value="23:00" {% if shopkeeper.closing_time|time:"H:i" == "23:00" %}selected{% endif %}>{% trans "11 PM" %}</option>
+            </select>
+
+            <label>{% trans "Delivery Available?" %}</label>
+            <div class="delivery-toggle">
+                <label id="delivery_yes_label"><input type="radio" name="delivery_available" value="yes" {% if shopkeeper.delivery_available %}checked{% endif %} required> {% trans "Yes" %}</label>
+                <label id="delivery_no_label"><input type="radio" name="delivery_available" value="no" {% if not shopkeeper.delivery_available %}checked{% endif %} required> {% trans "No" %}</label>
+            </div>
+
+            <div id="delivery_radius_wrap" style="display:none;">
+                <label for="delivery_radius_km">{% trans "Delivery Radius (km)" %}</label>
+                <input type="number" id="delivery_radius_km" name="delivery_radius_km" value="{{ shopkeeper.delivery_radius_km|default:'' }}" min="0.5" step="0.5">
+            </div>
+
+            <label>{% trans "Pickup Available?" %}</label>
+            <div class="delivery-toggle">
+                <label id="pickup_yes_label"><input type="radio" name="pickup_available" value="yes" {% if shopkeeper.pickup_available %}checked{% endif %} required> {% trans "Yes" %}</label>
+                <label id="pickup_no_label"><input type="radio" name="pickup_available" value="no" {% if not shopkeeper.pickup_available %}checked{% endif %} required> {% trans "No" %}</label>
+            </div>
+            <p style="font-size:12px;color:#6b7280;margin-top:6px;">
+                {% trans "If enabled, customers can order and collect from your shop themselves — useful even if you don't offer delivery." %}
+            </p>
+
+            <button type="submit">{% trans "Save Changes" %}</button>
+        </form>
+
+    </div>
+
+    <script>
+        const yesRadio = document.querySelector('input[name="delivery_available"][value="yes"]');
+        const noRadio = document.querySelector('input[name="delivery_available"][value="no"]');
+        const yesLabel = document.getElementById('delivery_yes_label');
+        const noLabel = document.getElementById('delivery_no_label');
+        const radiusWrap = document.getElementById('delivery_radius_wrap');
+        const radiusInput = document.getElementById('delivery_radius_km');
+
+        function updateDeliveryUI() {
+            yesLabel.classList.toggle('selected', yesRadio.checked);
+            noLabel.classList.toggle('selected', noRadio.checked);
+
+            if (yesRadio.checked) {
+                radiusWrap.style.display = 'block';
+                radiusInput.setAttribute('required', 'required');
+            } else {
+                radiusWrap.style.display = 'none';
+                radiusInput.removeAttribute('required');
+            }
+        }
+
+        yesRadio.addEventListener('change', updateDeliveryUI);
+        noRadio.addEventListener('change', updateDeliveryUI);
+        updateDeliveryUI();
+
+        const pickupYesRadio = document.querySelector('input[name="pickup_available"][value="yes"]');
+        const pickupNoRadio = document.querySelector('input[name="pickup_available"][value="no"]');
+        const pickupYesLabel = document.getElementById('pickup_yes_label');
+        const pickupNoLabel = document.getElementById('pickup_no_label');
+
+        function updatePickupUI() {
+            pickupYesLabel.classList.toggle('selected', pickupYesRadio.checked);
+            pickupNoLabel.classList.toggle('selected', pickupNoRadio.checked);
+        }
+
+        pickupYesRadio.addEventListener('change', updatePickupUI);
+        pickupNoRadio.addEventListener('change', updatePickupUI);
+        updatePickupUI();
+    </script>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <script>
+        const latInput = document.getElementById('latitude');
+        const lngInput = document.getElementById('longitude');
+        const coordsReadout = document.getElementById('coords-readout');
+
+        // Default center: existing shop location if set, else a general India view
+        const existingLat = parseFloat(latInput.value);
+        const existingLng = parseFloat(lngInput.value);
+        const hasExisting = !isNaN(existingLat) && !isNaN(existingLng);
+        const startLat = hasExisting ? existingLat : 22.9734;
+        const startLng = hasExisting ? existingLng : 78.6569;
+        const startZoom = hasExisting ? 16 : 5;
+
+        const map = L.map('shop-map').setView([startLat, startLng], startZoom);
+
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; OpenStreetMap contributors',
+            maxZoom: 19
+        }).addTo(map);
+
+        let marker = null;
+
+        function updateCoordsReadout(lat, lng) {
+            coordsReadout.textContent = "{% trans 'Pinned location:' %} " + lat.toFixed(6) + ", " + lng.toFixed(6);
+        }
+
+        function placeMarker(lat, lng) {
+            if (marker) {
+                marker.setLatLng([lat, lng]);
+            } else {
+                marker = L.marker([lat, lng], { draggable: true }).addTo(map);
+                marker.on('dragend', function () {
+                    const pos = marker.getLatLng();
+                    latInput.value = pos.lat.toFixed(6);
+                    lngInput.value = pos.lng.toFixed(6);
+                    updateCoordsReadout(pos.lat, pos.lng);
+                });
+            }
+            latInput.value = lat.toFixed(6);
+            lngInput.value = lng.toFixed(6);
+            updateCoordsReadout(lat, lng);
+        }
+
+        if (hasExisting) {
+            placeMarker(startLat, startLng);
+        }
+
+        map.on('click', function (e) {
+            placeMarker(e.latlng.lat, e.latlng.lng);
+        });
+
+        document.getElementById('locate-btn').addEventListener('click', function () {
+            if (!navigator.geolocation) {
+                alert("{% trans 'Location access is not supported on this device.' %}");
+                return;
+            }
+            navigator.geolocation.getCurrentPosition(
+                function (position) {
+                    const lat = position.coords.latitude;
+                    const lng = position.coords.longitude;
+                    map.setView([lat, lng], 16);
+                    placeMarker(lat, lng);
+                },
+                function () {
+                    alert("{% trans 'Could not access your location. Please tap the map to pin it manually.' %}");
+                }
+            );
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,137 @@
+{% load i18n %}
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{% trans "Create Account" %} - GraminStock</title>
+    <link rel="stylesheet" href="{% static 'css/login.css' %}">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+</head>
+<body>
+    <div class="auth-container">
+        <img src="{% static 'images/Graminstocklogo.png' %}" alt="{% trans 'GraminStock' %}" class="logo">
+
+        <h1>{% trans "Create your account" %}</h1>
+
+        {% if messages %}
+            {% for message in messages %}
+                <p class="message {{ message.tags }}">{{ message }}</p>
+            {% endfor %}
+        {% endif %}
+
+       <form method="POST" action="{% url 'signup' %}" autocomplete="off">
+        {% csrf_token %}
+
+        {% if request.session.address %}
+        <div class="location-card" id="location-card">
+            <div class="location-card-text">
+                <label for="address" id="location-card-label">{% trans "Delivery Location" %}</label>
+                <textarea id="address" name="address" rows="2">{{ request.session.address }}</textarea>
+            </div>
+            <button type="button" id="detect-btn" class="location-card-change">{% trans "Detect again" %}</button>
+        </div>
+        {% else %}
+        <div class="location-card location-card-empty" id="location-card">
+            <div class="location-card-text">
+                <label for="address" id="location-card-label">{% trans "Delivery Location" %}</label>
+                <textarea id="address" name="address" rows="2" placeholder="{% trans 'Enter your address' %}"></textarea>
+            </div>
+            <button type="button" id="detect-btn" class="location-card-change">{% trans "Detect" %}</button>
+        </div>
+        {% endif %}
+        <p id="location-status" style="font-size:12px; color:#6b7280; margin:-10px 0 14px;"></p>
+
+        <label for="name">{% trans "Name" %}</label>
+        <input type="text" id="name" name="name" placeholder="{% trans 'Enter your full name' %}" minlength="2" required autocomplete="off">
+
+        <label for="mobile_number">{% trans "Mobile Number" %}</label>
+        <input type="tel" id="mobile_number" name="mobile_number" placeholder="{% trans 'Enter your mobile number' %}"
+               pattern="[6-9][0-9]{9}" maxlength="10" title="{% trans 'Enter a valid 10-digit mobile number' %}" required autocomplete="off">
+
+        <label for="email">{% trans "Email" %}</label>
+        <input type="email" id="email" name="email" placeholder="{% trans 'Enter your email address' %}" required autocomplete="off">
+
+        <label for="password">{% trans "Password" %}</label>
+        <input type="password" id="password" name="password" placeholder="{% trans 'Enter your password' %}"
+               minlength="6" title="{% trans 'At least 6 characters, including a letter and a number' %}" required autocomplete="new-password">
+
+    <label for="confirm_password">{% trans "Confirm Password" %}</label>
+    <input type="password" id="confirm_password" name="confirm_password" placeholder="{% trans 'Confirm your password' %}" required autocomplete="new-password">
+
+            <input type="hidden" name="latitude" value="{{ request.session.latitude|default:'' }}">
+            <input type="hidden" name="longitude" value="{{ request.session.longitude|default:'' }}">
+
+            <button type="submit">{% trans "Create Account" %}</button>
+        </form>
+
+        <p>{% trans "Already have an account?" %} <a href="{% url 'login' %}">{% trans "Login" %}</a></p>
+    </div>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const btn = document.getElementById('detect-btn');
+        const statusEl = document.getElementById('location-status');
+        const addressField = document.getElementById('address');
+        const latField = document.querySelector('input[name="latitude"]');
+        const lngField = document.querySelector('input[name="longitude"]');
+        const card = document.getElementById('location-card');
+        const label = document.getElementById('location-card-label');
+
+        function autoGrow() {
+            addressField.style.height = 'auto';
+            addressField.style.height = addressField.scrollHeight + 'px';
+        }
+        addressField.addEventListener('input', autoGrow);
+        autoGrow();
+
+        btn.addEventListener('click', function() {
+            if (!navigator.geolocation) {
+                statusEl.textContent = 'Location not supported on this browser';
+                statusEl.style.color = '#b71c1c';
+                return;
+            }
+
+            const originalText = btn.textContent;
+            btn.disabled = true;
+            btn.textContent = 'Detecting...';
+            statusEl.textContent = '';
+            statusEl.style.color = '#6b7280';
+
+            navigator.geolocation.getCurrentPosition(
+                function(position) {
+                    const lat = position.coords.latitude;
+                    const lng = position.coords.longitude;
+                    latField.value = lat;
+                    lngField.value = lng;
+
+                    fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}`)
+                        .then(res => res.json())
+                        .then(data => {
+                            addressField.value = data.display_name || '';
+                            autoGrow();
+                            card.classList.remove('location-card-empty');
+                            label.textContent = 'Delivery Location';
+                            btn.textContent = 'Detect again';
+                            btn.disabled = false;
+                        })
+                        .catch(() => {
+                            statusEl.textContent = "Got your location, but couldn't look up the address. You can type it in manually.";
+                            statusEl.style.color = '#b71c1c';
+                            btn.textContent = originalText;
+                            btn.disabled = false;
+                        });
+                },
+                function(error) {
+                    statusEl.textContent = 'Location access denied. You can enter your address manually.';
+                    statusEl.style.color = '#b71c1c';
+                    btn.textContent = originalText;
+                    btn.disabled = false;
+                }
+            );
+        });
+    });
+    </script>
+</body>
+</html>

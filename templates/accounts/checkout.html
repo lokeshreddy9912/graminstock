@@ -1,0 +1,225 @@
+{% load i18n %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{% trans "Checkout - GraminStock" %}</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    {% load static %}
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; }
+        body { max-width: 480px; margin: 0 auto; padding-bottom: 130px; background: #fff; color: #1f2937; }
+
+        .topbar {
+            display: flex; align-items: center; gap: 12px;
+            padding: 16px; border-bottom: 1px solid #f1f1f1;
+        }
+        .back-btn {
+            display: flex; align-items: center; justify-content: center;
+            width: 34px; height: 34px; border-radius: 50%; background: #f4f7f4;
+            color: #1f2937; flex-shrink: 0; text-decoration: none;
+        }
+        .topbar h1 { font-size: 18px; font-weight: 700; }
+
+        .message {
+            font-size: 13px; padding: 10px 12px; border-radius: 8px;
+            margin: 12px 16px 0;
+        }
+        .message.success { background: #e8f5e9; color: #1b5e20; }
+        .message.error { background: #fdecea; color: #c62828; }
+
+        .section { padding: 16px; border-bottom: 8px solid #f7f8f7; }
+        .section-title {
+            display: flex; align-items: center; justify-content: space-between;
+            font-size: 14px; font-weight: 700; color: #1b5e20; margin-bottom: 10px;
+        }
+        .section-title a { font-size: 12px; font-weight: 600; color: #2e7d32; text-decoration: none; }
+
+        .address-card {
+            border: 1px solid #eee; border-radius: 14px; padding: 12px 14px;
+            font-size: 13px; color: #374151; line-height: 1.5;
+        }
+
+        .payment-card {
+            display: flex; align-items: center; gap: 12px;
+            border: 2px solid #2e7d32; background: #f3fbf3;
+            border-radius: 14px; padding: 14px;
+        }
+        .payment-icon {
+            width: 40px; height: 40px; border-radius: 10px; background: #e8f5e9;
+            display: flex; align-items: center; justify-content: center; flex-shrink: 0; color: #2e7d32;
+        }
+        .payment-info .payment-name { font-size: 14px; font-weight: 700; }
+        .payment-info .payment-note { font-size: 12px; color: #6b7280; margin-top: 2px; }
+
+        .shop-group { margin-bottom: 14px; }
+        .shop-group:last-child { margin-bottom: 0; }
+        .shop-header {
+            display: flex; align-items: center; gap: 8px;
+            font-size: 13px; font-weight: 700; color: #1b5e20; margin-bottom: 8px;
+        }
+        .order-item {
+            display: flex; justify-content: space-between; align-items: baseline;
+            font-size: 13px; color: #374151; padding: 5px 0;
+        }
+        .order-item .qty { color: #6b7280; margin-right: 6px; }
+        .shop-total-row {
+            display: flex; justify-content: space-between; font-size: 12px;
+            color: #6b7280; margin-top: 6px; padding-top: 6px; border-top: 1px dashed #e5e7eb;
+        }
+        .shop-phone {
+            font-size: 12px; color: #2e7d32; font-weight: 600; text-decoration: none;
+            display: inline-flex; align-items: center; gap: 5px; margin-bottom: 8px;
+        }
+        .fulfillment-toggle {
+            display: flex; gap: 8px; margin: 8px 0 10px;
+        }
+        .fulfillment-toggle label {
+            flex: 1; text-align: center; padding: 8px 0; border-radius: 8px;
+            border: 2px solid #c8e6c9; font-size: 12.5px; font-weight: 700; color: #2e7d32; cursor: pointer;
+        }
+        .fulfillment-toggle input { display: none; }
+        .fulfillment-toggle label.selected { background: #2e7d32; border-color: #2e7d32; color: #fff; }
+        .fulfillment-note {
+            font-size: 11.5px; color: #6b7280; padding: 8px 10px; background: #f4f7f4;
+            border-radius: 8px; margin: 8px 0 10px;
+        }
+
+        .summary-bar {
+            position: fixed; bottom: 0; left: 0; right: 0;
+            max-width: 480px; margin: 0 auto;
+            background: #fff; border-top: 1px solid #f1f1f1;
+            padding: 14px 16px; box-shadow: 0 -4px 16px rgba(0,0,0,0.06);
+        }
+        .summary-total {
+            display: flex; justify-content: space-between; align-items: baseline;
+            margin-bottom: 12px;
+        }
+        .summary-total .label { font-size: 13px; color: #6b7280; }
+        .summary-total .amount { font-size: 20px; font-weight: 700; color: #1f2937; }
+        .summary-sub { font-size: 12px; color: #6b7280; margin-bottom: 10px; }
+
+        .place-order-btn {
+            display: block; width: 100%; text-align: center;
+            background: #2e7d32; color: #fff; font-weight: 700; font-size: 15px;
+            padding: 14px; border-radius: 10px; border: none; cursor: pointer;
+        }
+    </style>
+     <link rel="stylesheet" href="{% static 'css/responsive.css' %}">
+</head>
+<body>
+
+<div class="topbar">
+    <a href="{% url 'cart' %}" class="back-btn">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg>
+    </a>
+    <h1>{% trans "Checkout" %}</h1>
+</div>
+
+{% if messages %}
+    {% for message in messages %}
+        <p class="message {{ message.tags }}">{{ message }}</p>
+    {% endfor %}
+{% endif %}
+
+<form method="POST" action="{% url 'checkout' %}">
+    {% csrf_token %}
+
+    <div class="section">
+        <div class="section-title">
+            <span>{% trans "Delivering to" %}</span>
+            <a href="{% url 'manage_addresses' %}">{% trans "Change" %}</a>
+        </div>
+        {% if delivery_address %}
+            <div class="address-card">{{ delivery_address }}</div>
+        {% else %}
+            <div class="address-card">{% trans "No address saved yet — needed only if you choose delivery below." %}</div>
+        {% endif %}
+    </div>
+
+    <div class="section">
+        <div class="section-title"><span>{% trans "Payment method" %}</span></div>
+        <div class="payment-card">
+            <div class="payment-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M2 10h20"/></svg>
+            </div>
+            <div class="payment-info">
+                <div class="payment-name">{% trans "Cash on Delivery / Pickup" %}</div>
+                <div class="payment-note">{% trans "Pay in cash when your order arrives or when you collect it. This is currently the only payment option." %}</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="section">
+        <div class="section-title"><span>{% trans "Order summary" %}</span></div>
+        {% for group in grouped %}
+            <div class="shop-group">
+                <div class="shop-header">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l1-5h16l1 5"/><path d="M3 9a2 2 0 0 0 4 0 2 2 0 0 0 4 0 2 2 0 0 0 4 0 2 2 0 0 0 4 0"/><path d="M4 9v9a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V9"/></svg>
+                    {{ group.shop.shop_name }}
+                </div>
+                <a class="shop-phone" href="tel:{{ group.shop.mobile_number }}">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.362 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.338 1.85.573 2.81.7A2 2 0 0 1 22 16.92Z"/></svg>
+                    {{ group.shop.mobile_number }}
+                </a>
+
+                {% if group.choice_required %}
+                    <div class="fulfillment-toggle" data-shop="{{ group.shop.id }}">
+                        <label class="selected" id="delivery_label_{{ group.shop.id }}">
+                            <input type="radio" name="fulfillment_{{ group.shop.id }}" value="delivery" checked> {% trans "Delivery" %}
+                        </label>
+                        <label id="pickup_label_{{ group.shop.id }}">
+                            <input type="radio" name="fulfillment_{{ group.shop.id }}" value="pickup"> {% trans "Self Pickup" %}
+                        </label>
+                    </div>
+                {% elif group.can_pickup %}
+                    <input type="hidden" name="fulfillment_{{ group.shop.id }}" value="pickup">
+                    <div class="fulfillment-note">{% trans "🏬 This shop only offers self pickup — no delivery." %}</div>
+                {% else %}
+                    <input type="hidden" name="fulfillment_{{ group.shop.id }}" value="delivery">
+                    <div class="fulfillment-note">{% trans "🚚 This shop delivers — pickup isn't offered here." %}</div>
+                {% endif %}
+
+                {% for item in group.items %}
+                    <div class="order-item">
+                        <span><span class="qty">{{ item.quantity }}×</span>{{ item.product.name }}</span>
+                        <span>₹{{ item.line_total }}</span>
+                    </div>
+                {% endfor %}
+                <div class="shop-total-row">
+                    <span>{% trans "Shop subtotal" %}</span>
+                    <span>₹{{ group.shop_total }}</span>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+
+    <div class="summary-bar">
+        <div class="summary-sub">Pay ₹{{ subtotal }} in cash on arrival or pickup</div>
+        <div class="summary-total">
+            <span class="label">{% trans "Total payable" %}</span>
+            <span class="amount">₹{{ subtotal }}</span>
+        </div>
+        <button class="place-order-btn" type="submit">{% trans "Place Order" %}</button>
+    </div>
+</form>
+
+<script>
+    document.querySelectorAll('.fulfillment-toggle').forEach(function (toggle) {
+        var shopId = toggle.getAttribute('data-shop');
+        var deliveryRadio = toggle.querySelector('input[value="delivery"]');
+        var pickupRadio = toggle.querySelector('input[value="pickup"]');
+        var deliveryLabel = document.getElementById('delivery_label_' + shopId);
+        var pickupLabel = document.getElementById('pickup_label_' + shopId);
+
+        function update() {
+            deliveryLabel.classList.toggle('selected', deliveryRadio.checked);
+            pickupLabel.classList.toggle('selected', pickupRadio.checked);
+        }
+        deliveryRadio.addEventListener('change', update);
+        pickupRadio.addEventListener('change', update);
+    });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,370 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+
+    font-family: "Segoe UI", Arial, sans-serif;
+}
+
+
+body {
+    background: #ffffff;
+
+    min-height: 100vh;
+
+    display: flex;
+
+    justify-content: center;
+
+    align-items: flex-start;
+
+    padding: 55px 16px;
+}
+
+
+.landing-container {
+    width: 100%;
+
+    max-width: 650px;
+
+    text-align: center;
+}
+
+
+/* HEADER */
+
+.landing-header h1 {
+    color: #111827;
+
+    font-size: 32px;
+
+    font-weight: 800;
+
+    margin-bottom: 8px;
+}
+
+
+.landing-header p {
+    color: #6b7280;
+
+    font-size: 15px;
+
+    margin-bottom: 32px;
+}
+
+
+/* CARDS */
+
+.role-options {
+    display: flex;
+
+    gap: 20px;
+
+    justify-content: center;
+
+    flex-wrap: wrap;
+}
+
+
+.role-card {
+    position: relative;
+
+    flex: 1 1 280px;
+
+    max-width: 310px;
+
+    display: flex;
+
+    flex-direction: column;
+
+    align-items: center;
+
+    text-align: center;
+
+    background: #ffffff;
+
+    border: 1px solid #e5e7eb;
+
+    border-radius: 20px;
+
+    padding: 30px 22px 24px;
+
+    text-decoration: none;
+
+    box-shadow:
+        0 4px 15px rgba(0, 0, 0, 0.06);
+
+    transition:
+        transform 0.2s ease,
+        box-shadow 0.2s ease,
+        border-color 0.2s ease;
+}
+
+
+.role-card:hover {
+    transform: translateY(-4px);
+
+    box-shadow:
+        0 12px 28px rgba(0, 0, 0, 0.10);
+}
+
+
+/* Customer */
+
+.role-card--customer:hover {
+    border-color: #16a34a;
+}
+
+
+/* Shop Owner */
+
+.role-card--shop:hover {
+    border-color: #2563eb;
+}
+
+
+/* BADGES */
+
+.role-badge {
+    position: absolute;
+
+    top: 20px;
+
+    right: 20px;
+
+    width: 40px;
+
+    height: 40px;
+
+    border-radius: 50%;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    color: #ffffff;
+}
+
+
+.role-badge svg {
+    width: 21px;
+
+    height: 21px;
+}
+
+
+.role-badge--customer {
+    background: #16a34a;
+}
+
+
+.role-badge--shop {
+    background: #2563eb;
+}
+
+
+/* CUSTOMER IMAGE */
+
+.customer-image {
+    width: 180px;
+
+    height: 200px;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    margin-bottom: 12px;
+}
+
+
+.customer-image svg {
+    width: 100%;
+
+    height: 100%;
+}
+
+
+/* SHOP IMAGE */
+
+.shop-image {
+    width: 180px;
+
+    height: 180px;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    margin-bottom: 20px;
+}
+
+
+.shop-image svg {
+    width: 100%;
+
+    height: 100%;
+}
+
+
+/* TITLES */
+
+.role-title {
+    font-size: 20px;
+
+    font-weight: 800;
+
+    margin-bottom: 9px;
+}
+
+
+.role-title--customer {
+    color: #16a34a;
+}
+
+
+.role-title--shop {
+    color: #2563eb;
+}
+
+
+/* DESCRIPTION */
+
+.role-subtitle {
+    color: #6b7280;
+
+    font-size: 13.5px;
+
+    line-height: 1.5;
+
+    min-height: 42px;
+
+    margin-bottom: 22px;
+}
+
+
+/* BUTTON */
+
+.role-cta {
+    width: 100%;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    gap: 8px;
+
+    padding: 13px 12px;
+
+    border-radius: 12px;
+
+    color: #ffffff;
+
+    font-size: 14px;
+
+    font-weight: 600;
+}
+
+
+.role-cta svg {
+    width: 18px;
+
+    height: 18px;
+}
+
+
+.role-cta--customer {
+    background: #16a34a;
+}
+
+
+.role-cta--shop {
+    background: #2563eb;
+}
+
+
+.arrow {
+    font-size: 20px;
+
+    margin-left: auto;
+}
+
+
+/* SECURITY */
+
+.landing-trust {
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    gap: 8px;
+
+    margin-top: 28px;
+
+    color: #6b7280;
+
+    font-size: 13.5px;
+}
+
+
+.landing-trust svg {
+    width: 19px;
+
+    height: 19px;
+}
+
+
+/* MOBILE */
+
+@media (max-width: 620px) {
+
+    body {
+        padding: 35px 14px;
+    }
+
+    .role-options {
+        flex-direction: column;
+
+        align-items: center;
+    }
+
+    .role-card {
+        width: 100%;
+
+        max-width: 350px;
+    }
+}
+
+
+@media (max-width: 480px) {
+
+    .landing-header h1 {
+        font-size: 26px;
+    }
+
+    .landing-header p {
+        font-size: 14px;
+    }
+
+    .customer-image {
+        width: 160px;
+
+        height: 180px;
+    }
+
+    .shop-image {
+        width: 160px;
+
+        height: 160px;
+    }
+}

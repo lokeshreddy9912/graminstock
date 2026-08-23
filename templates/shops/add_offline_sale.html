@@ -1,0 +1,189 @@
+{% load i18n %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{% trans "Add Offline Sale - GraminStock" %}</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    {% load static %}
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; }
+        body { max-width: 480px; margin: 0 auto; padding-bottom: 30px; background: #fff; color: #1f2937; }
+
+        .topbar {
+            display: flex; align-items: center; gap: 12px;
+            padding: 16px; border-bottom: 1px solid #f1f1f1;
+        }
+        .back-btn {
+            display: flex; align-items: center; justify-content: center;
+            width: 34px; height: 34px; border-radius: 50%; background: #f4f7f4;
+            color: #1f2937; flex-shrink: 0; text-decoration: none;
+        }
+        .topbar h1 { font-size: 18px; font-weight: 700; }
+
+        .message {
+            font-size: 13px; padding: 10px 12px; border-radius: 8px;
+            margin: 12px 16px 0;
+        }
+        .message.success { background: #e8f5e9; color: #1b5e20; }
+        .message.error { background: #fdecea; color: #c62828; }
+
+        .hint {
+            font-size: 12.5px; color: #6b7280; padding: 14px 16px 0;
+        }
+
+        form { padding: 14px 16px; }
+        .field { margin-bottom: 16px; }
+        .field label {
+            display: block; font-size: 13px; font-weight: 700; margin-bottom: 7px;
+        }
+        .field select, .field input, .field textarea {
+            width: 100%; font-size: 14px; padding: 12px; border-radius: 10px;
+            border: 1px solid #ddd; background: #fff; color: #1f2937; font-family: inherit;
+        }
+        .field .sub-hint { font-size: 11.5px; color: #9ca3af; margin-top: 5px; }
+
+        .row-2 { display: flex; gap: 12px; }
+        .row-2 .field { flex: 1; }
+
+        .time-row { display: flex; align-items: center; gap: 6px; }
+        .time-row select {
+            flex: 1; font-size: 14px; padding: 12px 6px; border-radius: 10px;
+            border: 1px solid #ddd; background: #fff; color: #1f2937; text-align: center;
+        }
+        .time-row .time-colon { font-weight: 700; color: #9ca3af; }
+
+        .submit-btn {
+            display: block; width: 100%; text-align: center;
+            background: #2e7d32; color: #fff; font-weight: 700; font-size: 15px;
+            padding: 13px; border-radius: 10px; border: none; cursor: pointer; margin-top: 4px;
+        }
+    </style>
+     <link rel="stylesheet" href="{% static 'css/responsive.css' %}">
+</head>
+<body>
+
+<div class="topbar">
+    <a href="{% url 'sales_report' %}" class="back-btn">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg>
+    </a>
+    <h1>{% trans "Add Offline Sale" %}</h1>
+</div>
+
+{% if messages %}
+    {% for message in messages %}
+        <p class="message {{ message.tags }}">{{ message }}</p>
+    {% endfor %}
+{% endif %}
+
+<p class="hint">{% trans "Log a sale made in person at your shop — it'll be added to your sales report and, if you pick a catalog product, its stock will be reduced automatically." %}</p>
+
+<form method="POST">
+    {% csrf_token %}
+
+    <div class="field">
+        <label for="product">{% trans "Product (optional)" %}</label>
+        <select name="product" id="product">
+            <option value="">{% trans "— Not from my catalog —" %}</option>
+            {% for product in products %}
+                <option value="{{ product.pk }}" data-price="{{ product.price }}">{{ product.name }} ({{ product.stock }} in stock)</option>
+            {% endfor %}
+        </select>
+        <div class="sub-hint">{% trans "Pick a product to reduce its stock automatically, or leave blank and type a name below." %}</div>
+    </div>
+
+    <div class="field">
+        <label for="product_name">{% trans "Product name" %}</label>
+        <input type="text" name="product_name" id="product_name" placeholder="{% trans 'e.g. Red Chilli Powder 500g' %}">
+    </div>
+
+    <div class="row-2">
+        <div class="field">
+            <label for="quantity">{% trans "Quantity" %}</label>
+            <input type="number" name="quantity" id="quantity" min="1" value="1" required>
+        </div>
+        <div class="field">
+            <label for="unit_price">{% trans "Unit Price (₹)" %}</label>
+            <input type="number" name="unit_price" id="unit_price" min="0" step="0.01" required>
+        </div>
+    </div>
+
+    <div class="field">
+        <label for="sale_date">{% trans "Date of Sale" %}</label>
+        <input type="date" name="sale_date" id="sale_date" value="{{ today|date:'Y-m-d' }}">
+    </div>
+
+    <div class="field">
+        <label>{% trans "Time of Sale (IST)" %}</label>
+        <div class="time-row">
+            <select name="sale_hour" id="sale_hour">
+                <option value="0">00</option>
+                <option value="1">01</option>
+                <option value="2">02</option>
+                <option value="3">03</option>
+                <option value="4">04</option>
+                <option value="5">05</option>
+                <option value="6">06</option>
+                <option value="7">07</option>
+                <option value="8">08</option>
+                <option value="9">09</option>
+                <option value="10">10</option>
+                <option value="11">11</option>
+                <option value="12">12</option>
+                <option value="13">13</option>
+                <option value="14">14</option>
+                <option value="15" selected>15</option>
+                <option value="16">16</option>
+                <option value="17">17</option>
+                <option value="18">18</option>
+                <option value="19">19</option>
+                <option value="20">20</option>
+                <option value="21">21</option>
+                <option value="22">22</option>
+                <option value="23">23</option>
+            </select>
+            <span class="time-colon">:</span>
+            <select name="sale_minute" id="sale_minute">
+                <option value="00" selected>00</option>
+                <option value="05">05</option>
+                <option value="10">10</option>
+                <option value="15">15</option>
+                <option value="20">20</option>
+                <option value="25">25</option>
+                <option value="30">30</option>
+                <option value="35">35</option>
+                <option value="40">40</option>
+                <option value="45">45</option>
+                <option value="50">50</option>
+                <option value="55">55</option>
+            </select>
+        </div>
+        <div class="sub-hint">{% trans "24-hour format, Indian Standard Time. Leave date blank to use the current date &amp; time." %}</div>
+    </div>
+
+    <div class="field">
+        <label for="notes">{% trans "Notes (optional)" %}</label>
+        <textarea name="notes" id="notes" rows="2" placeholder="{% trans 'e.g. Regular customer, paid cash' %}"></textarea>
+    </div>
+
+    <button type="submit" class="submit-btn">{% trans "Save Sale" %}</button>
+</form>
+
+<script>
+    // Auto-fill name + price when a catalog product is picked, and lock the name field.
+    document.getElementById('product').addEventListener('change', function () {
+        var opt = this.options[this.selectedIndex];
+        var nameField = document.getElementById('product_name');
+        var priceField = document.getElementById('unit_price');
+        if (this.value) {
+            nameField.value = opt.textContent.replace(/\s*\(\d+ in stock\)$/, '');
+            nameField.readOnly = true;
+            if (opt.dataset.price) { priceField.value = opt.dataset.price; }
+        } else {
+            nameField.readOnly = false;
+        }
+    });
+</script>
+
+</body>
+</html>

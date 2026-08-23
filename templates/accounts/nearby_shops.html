@@ -1,0 +1,658 @@
+{% load i18n %}
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{% trans "Nearby Shops - GraminStock" %}</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+          integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; }
+        body { max-width: 480px; margin: 0 auto; padding-bottom: 76px; background: #fff; color: #1f2937; }
+
+        .topbar {
+            display: flex; align-items: center; gap: 12px;
+            padding: 16px; border-bottom: 1px solid #f1f1f1;
+        }
+        .topbar a { color: #1f2937; display: flex; }
+        .topbar h1 { font-size: 17px; font-weight: 700; }
+
+        .search-wrap { padding: 14px 16px 0; }
+        .search-box {
+            display: flex; align-items: center; gap: 12px; width: 100%;
+            border: 1.5px solid #d1d5db; border-radius: 16px; padding: 14px 18px;
+        }
+        .search-box input { border: none; outline: none; flex: 1; font-size: 16px; background: transparent; }
+        .search-box button { background: none; border: none; display: flex; }
+
+        .radius-row {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 12px 16px 0; font-size: 13px; color: #6b7280;
+        }
+        .radius-row select {
+            border: 1px solid #d1d5db; border-radius: 8px; padding: 4px 8px; font-size: 13px; color: #1f2937;
+        }
+
+        .view-toggle { display: flex; gap: 8px; padding: 12px 16px; }
+        .view-toggle button {
+            flex: 1; padding: 8px; border-radius: 10px; border: 1.5px solid #d1d5db;
+            background: #fff; color: #6b7280; font-size: 13px; font-weight: 600;
+        }
+        .view-toggle button.active { background: #2e7d32; border-color: #2e7d32; color: #fff; }
+
+        #statusMsg { padding: 0 16px 8px; font-size: 13px; color: #6b7280; }
+        #statusMsg.error { color: #e53935; }
+
+        #mapView { display: none; padding: 0 16px; }
+        #map { height: 360px; border-radius: 12px; overflow: hidden; }
+
+        #listView { padding: 0 16px; }
+        .shop-card {
+            display: flex; gap: 12px; align-items: center;
+            border: 1px solid #eee; border-radius: 12px; padding: 12px; margin-bottom: 10px;
+            text-decoration: none; color: inherit;
+        }
+        .shop-card .photo {
+            flex-shrink: 0; width: 64px; height: 64px; border-radius: 10px; overflow: hidden;
+            background: #f4f7f4; display: flex; align-items: center; justify-content: center;
+        }
+        .shop-card .photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .shop-card .photo .no-photo { color: #c7ccd1; font-size: 10px; text-align: center; padding: 0 4px; }
+        .shop-card .info { flex: 1; min-width: 0; }
+        .shop-card .name { font-size: 15px; font-weight: 700; }
+        .shop-card .addr { font-size: 12px; color: #6b7280; margin-top: 2px; }
+        .shop-card .dist { font-size: 12px; color: #2e7d32; font-weight: 700; margin-top: 4px; }
+        .shop-card .chevron { flex-shrink: 0; color: #9ca3af; }
+
+        .product-card {
+            border: 1px solid #eee; border-radius: 12px; padding: 12px; margin-bottom: 10px;
+        }
+        .product-card .main-row {
+            display: flex; gap: 12px; align-items: center;
+            text-decoration: none; color: inherit;
+        }
+        .product-card .photo {
+            flex-shrink: 0; width: 64px; height: 64px; border-radius: 10px; overflow: hidden;
+            background: #f4f7f4; display: flex; align-items: center; justify-content: center;
+        }
+        .product-card .photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .product-card .photo .no-photo { color: #c7ccd1; font-size: 10px; text-align: center; padding: 0 4px; }
+        .product-card .info { flex: 1; min-width: 0; }
+        .product-card .name { font-size: 15px; font-weight: 700; }
+        .product-card .shop { font-size: 12px; color: #6b7280; margin-top: 2px; }
+        .product-card .meta {
+            display: flex; align-items: center; gap: 8px; margin-top: 4px;
+            font-size: 12px;
+        }
+        .product-card .price { color: #2e7d32; font-weight: 700; }
+        .location-banner {
+            display: flex; align-items: center; justify-content: space-between; gap: 10px;
+            background: #fff4e5; border: 1px solid #ffcc80; color: #7a4a00;
+            padding: 8px 12px; border-radius: 8px; font-size: 13px; margin-bottom: 8px;
+        }
+        .location-banner button {
+            flex-shrink: 0; background: #2e7d32; color: #fff; border: none;
+            border-radius: 6px; padding: 6px 10px; font-size: 12.5px; cursor: pointer;
+        }
+        .user-location-marker { position: relative; }
+        .user-location-marker .user-dot {
+            position: absolute; top: 7px; left: 7px; width: 16px; height: 16px;
+            background: #1a73e8; border: 3px solid #fff; border-radius: 50%;
+            box-shadow: 0 0 4px rgba(0,0,0,0.5); z-index: 2;
+        }
+        .user-location-marker .user-dot-ring {
+            position: absolute; top: -4px; left: -4px; width: 34px; height: 34px;
+            background: rgba(26,115,232,0.25); border-radius: 50%; z-index: 1;
+        }
+        .shop-marker { position: relative; }
+        .shop-marker .shop-pin {
+            position: absolute; top: 0; left: 1px; width: 34px; height: 34px;
+            background: #2e7d32; border: 2px solid #fff; border-radius: 50% 50% 50% 0;
+            transform: rotate(-45deg); box-shadow: 0 1px 4px rgba(0,0,0,0.4);
+            display: flex; align-items: center; justify-content: center;
+        }
+        .shop-marker .shop-pin span {
+            display: block; transform: rotate(45deg); font-size: 19px; line-height: 1;
+        }
+        .product-card .dist { color: #6b7280; }
+        .product-card .chevron { flex-shrink: 0; color: #9ca3af; transition: transform 0.15s; }
+        .product-card .chevron.open { transform: rotate(90deg); }
+
+        .other-shops-list { margin-top: 8px; }
+        .other-shop-row {
+            display: flex; gap: 12px; align-items: center;
+            padding: 10px 0; border-top: 1px dashed #f1f1f1;
+            text-decoration: none; color: inherit;
+        }
+
+
+        .leaflet-popup-content { font-size: 13px; min-width: 160px; }
+        .popup-shop-name { font-weight: 700; margin-bottom: 4px; }
+        .popup-product { display: flex; justify-content: space-between; margin-top: 2px; }
+        .popup-actions { margin-top: 8px; }
+        .popup-actions a {
+            display: inline-block; background: #2e7d32; color: #fff; text-decoration: none;
+            font-size: 12px; font-weight: 600; padding: 5px 10px; border-radius: 6px;
+        }
+
+        .empty { color: #9ca3af; text-align: center; margin-top: 30px; font-size: 14px; padding: 0 16px; }
+
+        .bottom-nav {
+            position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+            width: 100%; max-width: 480px; background: #fff; border-top: 1px solid #f1f1f1;
+            display: flex; justify-content: space-around; padding: 10px 0 12px;
+        }
+        .nav-item {
+            display: flex; flex-direction: column; align-items: center; gap: 4px;
+            font-size: 11px; color: #9ca3af; text-decoration: none; background: none; border: none;
+        }
+        .nav-item.active { color: #2e7d32; font-weight: 700; }
+        .nav-icon-wrap { position: relative; display: inline-flex; }
+        .nav-cart-badge {
+            position: absolute; top: -6px; right: -8px;
+            min-width: 16px; height: 16px; padding: 0 4px;
+            background: #2e7d32; color: #fff; font-size: 9.5px; font-weight: 700;
+            border-radius: 999px; display: none; align-items: center; justify-content: center;
+            border: 1.5px solid #fff;
+        }
+        .nav-cart-badge.show { display: flex; }
+
+        /* Desktop/laptop: stretch to use the full screen width instead of
+           staying pinned to a narrow phone-sized column. */
+        @media (min-width: 768px) {
+            body { max-width: 100%; padding: 0 40px 76px; }
+            .topbar, .search-wrap, .radius-row, .view-toggle, #statusMsg, #mapView { padding-left: 0; padding-right: 0; }
+            #map { height: 480px; }
+            #listView {
+                display: grid;
+                grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+                gap: 14px;
+                padding: 0;
+            }
+            .shop-card, .product-card { margin-bottom: 0; }
+            .bottom-nav { max-width: 100%; padding-left: 40px; padding-right: 40px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="topbar">
+    <a href="{% url 'home' %}" aria-label="{% trans 'Back' %}">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg>
+    </a>
+    <h1>{% trans "Nearby Shops" %}</h1>
+</div>
+
+<div class="search-wrap">
+    <form method="get" action="{% url 'nearby_shops' %}" id="nearbySearchForm">
+        <div class="search-box">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input type="text" name="q" id="productInput" value="{{ search_query }}"
+                   placeholder="{% trans 'Search for a product, e.g. Rice' %}" autocomplete="off">
+            <button type="submit">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6b7280" stroke-width="2"><path d="m21 21-4.3-4.3"/><circle cx="11" cy="11" r="8"/></svg>
+            </button>
+        </div>
+    </form>
+</div>
+
+<div class="radius-row">
+    <span id="shopCountLabel">{% trans "Finding shops near you..." %}</span>
+    <select id="radiusSelect">
+        <option value="1">1 km</option>
+        <option value="3">3 km</option>
+        <option value="5" selected>5 km</option>
+        <option value="10">10 km</option>
+        <option value="25">25 km</option>
+    </select>
+</div>
+
+<div class="view-toggle">
+    <button type="button" id="listBtn" class="active">{% trans "List View" %}</button>
+    <button type="button" id="mapBtn">{% trans "Map View" %}</button>
+</div>
+
+<div id="statusMsg"></div>
+
+<div id="mapView">
+    <div id="locationBanner" class="location-banner" style="display:none;">
+        <span id="locationBannerText"></span>
+        <button type="button" id="retryLocationBtn">{% trans "Update my location" %}</button>
+    </div>
+    <div id="map"></div>
+</div>
+<div id="listView"></div>
+
+<!-- Bottom nav -->
+<div class="bottom-nav">
+    <a href="{% url 'home' %}" class="nav-item">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><path d="M9 22V12h6v10"/></svg>
+        {% trans "Home" %}
+    </a>
+    <a href="{% url 'my_orders' %}" class="nav-item">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="16" x2="16" y2="16"/></svg>
+        {% trans "My Orders" %}
+    </a>
+    <a href="{% url 'customer_offers' %}" class="nav-item">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 12V8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v4"/><path d="M4 12h16l-1.4 8.4a2 2 0 0 1-2 1.6H7.4a2 2 0 0 1-2-1.6Z"/></svg>
+        {% trans "Offers" %}
+    </a>
+    <a href="{% url 'nearby_shops' %}" class="nav-item active">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+        {% trans "Nearby" %}
+    </a>
+    <a href="{% url 'cart' %}" class="nav-item">
+        <span class="nav-icon-wrap">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"/></svg>
+            <span class="nav-cart-badge {% if cart_count > 0 %}show{% endif %}">{{ cart_count }}</span>
+        </span>
+        {% trans "Cart" %}
+    </a>
+    <a href="{% url 'profile' %}" class="nav-item">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        {% trans "Profile" %}
+    </a>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script>
+(function () {
+    const NEARBY_API_URL = "{% url 'nearby_shops_api' %}";
+
+    // Fallback location saved on the customer's account (set during the
+    // location-permission flow). Used if the browser denies/has no fresh
+    // geolocation for this session.
+    const savedLat = {{ customer.latitude|default:"null" }};
+    const savedLng = {{ customer.longitude|default:"null" }};
+
+    const productInput = document.getElementById('productInput');
+    const radiusSelect = document.getElementById('radiusSelect');
+    const statusMsg = document.getElementById('statusMsg');
+    const shopCountLabel = document.getElementById('shopCountLabel');
+    const listView = document.getElementById('listView');
+    const mapView = document.getElementById('mapView');
+    const listBtn = document.getElementById('listBtn');
+    const mapBtn = document.getElementById('mapBtn');
+    const locationBanner = document.getElementById('locationBanner');
+    const locationBannerText = document.getElementById('locationBannerText');
+    const retryLocationBtn = document.getElementById('retryLocationBtn');
+
+    let map = null;
+    let markers = [];
+    let userLat = savedLat;
+    let userLng = savedLng;
+    let usingSavedLocation = true;
+
+    function updateLocationBanner() {
+        if (usingSavedLocation) {
+            locationBannerText.textContent = '{% trans "Showing your saved address, not your current location." %}';
+            locationBanner.style.display = 'flex';
+        } else {
+            locationBanner.style.display = 'none';
+        }
+    }
+
+    retryLocationBtn.addEventListener('click', function () {
+        if (!navigator.geolocation) {
+            setStatus('{% trans "This browser does not support location access." %}', true);
+            return;
+        }
+        locationBannerText.textContent = '{% trans "Getting your current location..." %}';
+        navigator.geolocation.getCurrentPosition(
+            function (position) {
+                userLat = position.coords.latitude;
+                userLng = position.coords.longitude;
+                usingSavedLocation = false;
+                updateLocationBanner();
+                search({ silent: true });
+            },
+            function () {
+                setStatus('{% trans "Could not get your location. Check that location access is allowed for this site, and that you are on a secure (https) connection." %}', true);
+                usingSavedLocation = true;
+                updateLocationBanner();
+            },
+            { enableHighAccuracy: true, timeout: 8000 }
+        );
+    });
+
+    function setStatus(text, isError) {
+        statusMsg.textContent = text || '';
+        statusMsg.classList.toggle('error', !!isError);
+    }
+
+    function showList() {
+        listBtn.classList.add('active');
+        mapBtn.classList.remove('active');
+        listView.style.display = 'block';
+        mapView.style.display = 'none';
+    }
+
+    function showMap() {
+        mapBtn.classList.add('active');
+        listBtn.classList.remove('active');
+        listView.style.display = 'none';
+        mapView.style.display = 'block';
+        if (map) {
+            // Leaflet needs a resize kick after being unhidden.
+            setTimeout(() => map.invalidateSize(), 50);
+        }
+    }
+    listBtn.addEventListener('click', showList);
+    mapBtn.addEventListener('click', showMap);
+
+    function ensureMap() {
+        if (map) return map;
+        map = L.map('map');
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; OpenStreetMap contributors',
+            maxZoom: 19,
+        }).addTo(map);
+        return map;
+    }
+
+    function clearMarkers() {
+        markers.forEach(m => m.remove());
+        markers = [];
+    }
+
+    function popupHtml(shop) {
+        let rows = shop.products.slice(0, 4).map(p => (
+            `<div class="popup-product"><span>${p.name}</span><span>₹${p.price}</span></div>`
+        )).join('');
+        const viewUrl = shop.shop_url;
+        return `
+            <div class="popup-shop-name">${shop.shop_name}</div>
+            <div>${shop.distance_km} km away</div>
+            ${rows}
+            <div class="popup-actions">
+                <a href="${viewUrl}">{% trans "View Shop" %}</a>
+            </div>
+        `;
+    }
+
+    function renderShops(data) {
+        const shops = data.shops || [];
+        const products = data.products || [];
+        const isSearch = !!data.query;
+
+        if (isSearch) {
+            shopCountLabel.textContent = products.length
+                ? `${products.length} product(s) found within ${data.radius_km} km`
+                : `{% trans "No products found nearby" %}`;
+        } else {
+            shopCountLabel.textContent = shops.length
+                ? `${shops.length} shop(s) found within ${data.radius_km} km`
+                : `{% trans "No shops found nearby" %}`;
+        }
+
+        // --- List view ---
+        listView.innerHTML = '';
+
+        if (isSearch) {
+            // Each item in data.products is already a group from the
+            // backend: { name, photo, offers: [...sorted by distance,
+            // price], shop_count, min_price, min_distance_km }. offers[0]
+            // is the nearest/cheapest match -- shown as the main row --
+            // and any remaining offers go in the expandable list.
+            if (!products.length) {
+                listView.innerHTML = `<p class="empty">{% trans "No nearby shops have this product in stock right now." %}</p>`;
+            }
+
+            products.forEach(group => {
+                const offers = group.offers || [];
+                if (!offers.length) return;
+                const nearest = offers[0];
+                const others = offers.slice(1);
+
+                const card = document.createElement('div');
+                card.className = 'product-card';
+
+                const photoHtml = group.photo
+                    ? `<img src="${group.photo}" alt="${group.name}">`
+                    : `<div class="no-photo">{% trans "No photo" %}</div>`;
+
+                // All other shops carrying this product are listed
+                // directly beneath the nearest match -- no toggle needed,
+                // the customer can see every option and price at a glance.
+                const otherShopsHtml = others.length
+                    ? `<div class="other-shops-list">
+                           ${others.map(o => {
+                               const otherPhotoHtml = o.photo
+                                   ? `<img src="${o.photo}" alt="${group.name}">`
+                                   : `<div class="no-photo">{% trans "No photo" %}</div>`;
+                               return `
+                               <a class="other-shop-row" href="${o.detail_url}">
+                                   <div class="photo">${otherPhotoHtml}</div>
+                                   <div class="info">
+                                       <div class="name">${group.name}</div>
+                                       <div class="shop">${o.shop_name}</div>
+                                       <div class="meta">
+                                           <span class="price">₹${o.price}</span>
+                                           <span class="dist">📍 ${o.distance_km} km away</span>
+                                       </div>
+                                   </div>
+                                   <svg class="chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
+                               </a>
+                               `;
+                           }).join('')}
+                       </div>`
+                    : '';
+
+                card.innerHTML = `
+                    <a class="main-row" href="${nearest.detail_url}">
+                        <div class="photo">${photoHtml}</div>
+                        <div class="info">
+                            <div class="name">${group.name}</div>
+                            <div class="shop">${nearest.shop_name}</div>
+                            <div class="meta">
+                                <span class="price">₹${nearest.price}</span>
+                                <span class="dist">📍 ${nearest.distance_km} km away</span>
+                            </div>
+                        </div>
+                        <svg class="chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
+                    </a>
+                    ${otherShopsHtml}
+                `;
+
+                listView.appendChild(card);
+            });
+        } else {
+            if (!shops.length) {
+                listView.innerHTML = `<p class="empty">{% trans "No nearby shops have this product in stock right now." %}</p>`;
+            }
+            shops.forEach(shop => {
+                const card = document.createElement('a');
+                card.className = 'shop-card';
+                card.href = shop.shop_url;
+                const photoHtml = shop.shop_photo
+                    ? `<img src="${shop.shop_photo}" alt="${shop.shop_name}">`
+                    : `<div class="no-photo">{% trans "No photo" %}</div>`;
+                card.innerHTML = `
+                    <div class="photo">${photoHtml}</div>
+                    <div class="info">
+                        <div class="name">${shop.shop_name}</div>
+                        <div class="addr">${shop.address}</div>
+                        <div class="dist">📍 ${shop.distance_km} km away</div>
+                    </div>
+                    <svg class="chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
+                `;
+                listView.appendChild(card);
+            });
+        }
+
+        // --- Map view ---
+        ensureMap();
+        clearMarkers();
+        const bounds = [];
+
+        // A distinct icon (not the default pin) so the customer's marker
+        // is never mistaken for -- or hidden under -- a shop's marker
+        // when a shop happens to sit at the exact same coordinates
+        // (e.g. "0 km away"). zIndexOffset keeps it drawn on top even
+        // then, since Leaflet otherwise stacks later-added markers above
+        // earlier ones.
+        const userIcon = L.divIcon({
+            className: 'user-location-marker',
+            html: '<div class="user-dot"></div><div class="user-dot-ring"></div>',
+            iconSize: [26, 26],
+            iconAnchor: [13, 13],
+        });
+
+        const userMarker = L.marker([data.user_lat, data.user_lng], {
+            title: 'You',
+            icon: userIcon,
+            zIndexOffset: 1000,
+        }).addTo(map).bindPopup('{% trans "You are here" %}');
+        markers.push(userMarker);
+        bounds.push([data.user_lat, data.user_lng]);
+
+        // A shop-shaped pin (not the default teardrop) so shops read as
+        // "a place to buy something" at a glance, distinct from the
+        // customer's own dot.
+        const shopIcon = L.divIcon({
+            className: 'shop-marker',
+            html: '<div class="shop-pin"><span>🏪</span></div><div class="shop-pin-point"></div>',
+            iconSize: [36, 44],
+            iconAnchor: [18, 44],
+            popupAnchor: [0, -40],
+        });
+
+        shops.forEach(shop => {
+            const marker = L.marker([shop.latitude, shop.longitude], { icon: shopIcon }).addTo(map);
+            marker.bindPopup(popupHtml(shop));
+            markers.push(marker);
+            bounds.push([shop.latitude, shop.longitude]);
+        });
+
+        if (bounds.length) {
+            map.fitBounds(bounds, { padding: [30, 30], maxZoom: 15 });
+        } else {
+            map.setView([data.user_lat, data.user_lng], 13);
+        }
+    }
+
+    function syncUrl(q) {
+        // Keep the address bar in sync with the current search so that
+        // pressing "back" from a product page returns here with the same
+        // query still remembered, instead of a blank search box.
+        const url = new URL(window.location.href);
+        if (q) {
+            url.searchParams.set('q', q);
+        } else {
+            url.searchParams.delete('q');
+        }
+        history.replaceState(null, '', url);
+    }
+
+    function search(options) {
+        const silent = !!(options && options.silent);
+        const q = productInput.value.trim();
+        if (q.length === 1) {
+            // Only block on 1 character -- 0 chars means "show nearest
+            // shops", not an incomplete search.
+            setStatus('{% trans "Type at least 2 characters to search, or clear the box to see all nearby shops." %}', false);
+            return;
+        }
+        if (userLat === null || userLng === null) {
+            setStatus('{% trans "We need your location to find nearby shops." %}', true);
+            return;
+        }
+
+        syncUrl(q);
+
+        // "silent" is used for the automatic background searches (saved
+        // location on load, then the GPS refinement right after) so the
+        // customer doesn't see a "Searching..." flash for something that
+        // resolves almost instantly -- only an explicit search or radius
+        // change shows the status text.
+        if (!silent) {
+            setStatus(
+                q ? '{% trans "Searching nearby shops..." %}' : '{% trans "Finding shops near you..." %}',
+                false
+            );
+        }
+
+        const params = new URLSearchParams({
+            lat: userLat,
+            lng: userLng,
+            radius: radiusSelect.value,
+        });
+        if (q) {
+            params.set('q', q);
+        }
+
+        fetch(`${NEARBY_API_URL}?${params.toString()}`)
+            .then(res => res.json().then(data => ({ ok: res.ok, data })))
+            .then(({ ok, data }) => {
+                if (!ok) {
+                    setStatus(data.message || '{% trans "Something went wrong." %}', true);
+                    return;
+                }
+                setStatus('', false);
+                renderShops(data);
+            })
+            .catch(() => setStatus('{% trans "Could not reach the server. Please try again." %}', true));
+    }
+
+    document.getElementById('nearbySearchForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        search();
+    });
+    radiusSelect.addEventListener('change', search);
+
+    function requestBrowserLocation() {
+        // Show results right away using the saved location (if we have
+        // one) instead of making the customer wait on a fresh GPS fix --
+        // this is what made "back" from a product page feel slow. The
+        // fresh fix still runs in the background and quietly refines the
+        // list (more accurate distances) once it resolves. Both calls are
+        // silent -- no "Searching..." flash for something automatic.
+        if (userLat !== null && userLng !== null) {
+            search({ silent: true });
+            // Flag that what's currently shown is the saved address, not
+            // a live GPS fix -- cleared the moment a fresh fix arrives.
+            // Silent geolocation failures (e.g. no HTTPS) would otherwise
+            // leave the customer looking at a stale pin with no
+            // indication it isn't their current location.
+            usingSavedLocation = true;
+            updateLocationBanner();
+        }
+
+        if (!navigator.geolocation) {
+            return;
+        }
+        navigator.geolocation.getCurrentPosition(
+            function (position) {
+                userLat = position.coords.latitude;
+                userLng = position.coords.longitude;
+                usingSavedLocation = false;
+                updateLocationBanner();
+                search({ silent: true });
+            },
+            function () {
+                // Permission denied / unavailable / blocked (e.g. the
+                // page isn't served over HTTPS, which browsers require
+                // for geolocation) -- always surface this, not just when
+                // there's no saved fallback, so the customer knows the
+                // map may not reflect where they actually are.
+                if (userLat === null || userLng === null) {
+                    setStatus('{% trans "Enable location access, or set your address in your profile, to see nearby shops." %}', true);
+                } else {
+                    usingSavedLocation = true;
+                    updateLocationBanner();
+                }
+            },
+            { enableHighAccuracy: true, timeout: 8000 }
+        );
+    }
+
+    requestBrowserLocation();
+})();
+</script>
+</body>
+</html>

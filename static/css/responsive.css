@@ -1,0 +1,61 @@
+/*
+ * Shared responsive rules for GraminStock.
+ * Widens the page and grids on tablet/laptop screens without touching
+ * the phone layout (nothing changes below 600px).
+ */
+
+/* ---------- Tablet (600px+) ---------- */
+@media (min-width: 600px) {
+    body {
+        max-width: 720px !important;
+    }
+
+    .cat-grid,
+    .product-grid,
+    .quick-grid,
+    .stats-grid {
+        gap: 14px !important;
+    }
+    .product-grid { grid-template-columns: repeat(4, 1fr) !important; }
+    .cat-grid { grid-template-columns: repeat(5, 1fr) !important; }
+
+    body:has(.bottom-nav) {
+        display: flex;
+        flex-direction: column;
+    }
+    .bottom-nav {
+        position: static !important;
+        transform: none !important;
+        max-width: none !important;
+        border-top: none !important;
+        border-bottom: 1px solid #f1f1f1;
+        order: -1;
+        justify-content: flex-start !important;
+        gap: 28px;
+        padding: 14px 20px !important;
+    }
+    .bottom-nav .nav-item {
+        flex-direction: row !important;
+        font-size: 13px !important;
+    }
+}
+
+/* ---------- Laptop / desktop (1024px+) ---------- */
+@media (min-width: 1024px) {
+    body {
+        max-width: 1100px !important;
+        padding-left: 24px;
+        padding-right: 24px;
+    }
+
+    .product-grid { grid-template-columns: repeat(6, 1fr) !important; }
+    .cat-grid { grid-template-columns: repeat(5, 1fr) !important; }
+    .quick-grid { grid-template-columns: repeat(4, 1fr) !important; }
+    .stats-grid { grid-template-columns: repeat(4, 1fr) !important; }
+
+    .topbar, .search-wrap, .section {
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+    }
+    .suggestions-dropdown { left: 0 !important; right: 0 !important; }
+}

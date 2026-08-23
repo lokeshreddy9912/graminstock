@@ -1,0 +1,508 @@
+{% load i18n %}
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" xmlns="http://www.w3.org/1999/html">
+<head>
+    <meta charset="UTF-8">
+    <title>{% trans "Shopkeeper Signup" %} - GraminStock</title>
+    <link rel="stylesheet" href="{% static 'css/login.css' %}">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+          integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+    .delivery-toggle {
+    display: flex;
+    gap: 10px;
+    margin-top: 6px;
+}
+.delivery-toggle label {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 0;
+    border: 2px solid #c8e6c9;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #2e7d32;
+    cursor: pointer;
+}
+.delivery-toggle input {
+    display: none;
+}
+.delivery-toggle label.selected {
+    background: #2e7d32;
+    border-color: #2e7d32;
+    color: #ffffff;
+}
+.location-detect-box {
+    border: 1.5px dashed #c8e6c9;
+    border-radius: 10px;
+    padding: 12px;
+    margin: 8px 0 4px;
+    text-align: center;
+}
+#detect-location-btn {
+    background: #2e7d32;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 16px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    width: 100%;
+}
+#detect-location-btn:disabled { opacity: 0.6; cursor: default; }
+#location-status { font-size: 12.5px; color: #6b7280; margin-top: 6px; }
+#location-status.ok { color: #2e7d32; font-weight: 600; }
+#location-status.error { color: #e53935; }
+#location-map {
+    width: 100%;
+    height: 260px;
+    border-radius: 10px;
+    margin-top: 10px;
+    border: 1.5px solid #c8e6c9;
+}
+#location-map-hint {
+    font-size: 12px;
+    color: #6b7280;
+    margin-top: 6px;
+}
+
+/* Custom confirm modal, styled to match the app instead of the plain
+   browser confirm() popup. */
+.confirm-overlay {
+    display: none;
+    position: fixed !important;
+    top: 0; left: 0; right: 0; bottom: 0;
+    width: 100vw; height: 100vh;
+    z-index: 9999;
+    background: rgba(0,0,0,0.55);
+    align-items: center; justify-content: center;
+    padding: 20px;
+}
+.confirm-overlay.show { display: flex; }
+.confirm-box {
+    background: #fff; border-radius: 16px; padding: 24px 22px;
+    max-width: 340px; width: 100%; text-align: center;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+}
+.confirm-box .confirm-icon {
+    width: 46px; height: 46px; border-radius: 50%; background: #fff4e5;
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 14px; color: #b26a00;
+}
+.confirm-box p {
+    font-size: 14.5px; color: #1f2937; line-height: 1.5; margin-bottom: 20px;
+}
+.confirm-box .confirm-actions {
+    display: flex; gap: 10px;
+}
+.confirm-box button {
+    flex: 1; padding: 11px 0; border-radius: 10px; font-size: 14px;
+    font-weight: 700; cursor: pointer; border: none;
+}
+.confirm-box .btn-keep {
+    background: #f3fbf3; color: #2e7d32; border: 1.5px solid #c8e6c9;
+}
+.confirm-box .btn-keep:hover { background: #e8f5e9; }
+.confirm-box .btn-replace {
+    background: #2e7d32; color: #fff;
+}
+.confirm-box .btn-replace:hover { background: #256428; }
+    </style>
+</head>
+<body>
+    <div class="auth-container">
+        <img src="{% static 'images/Graminstocklogo.png' %}" alt="{% trans 'GraminStock' %}" class="logo">
+
+        <h1>{% trans "Register your shop" %}</h1>
+
+        {% if messages %}
+            {% for message in messages %}
+                <p class="message {{ message.tags }}">{{ message }}</p>
+            {% endfor %}
+        {% endif %}
+
+        <form method="POST" action="{% url 'shopkeeper_signup' %}" autocomplete="off" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            <h2>{% trans "Owner details" %}</h2>
+
+            <label for="owner_name">{% trans "Owner Name" %}</label>
+            <input type="text" id="owner_name" name="owner_name" placeholder="{% trans 'Enter your full name' %}" minlength="3" required autocomplete="off">
+
+            <label for="mobile_number">{% trans "Mobile Number" %}</label>
+            <input type="tel" id="mobile_number" name="mobile_number" placeholder="{% trans 'Enter your mobile number' %}"
+                   pattern="[6-9][0-9]{9}" maxlength="10" title="{% trans 'Enter a valid 10-digit mobile number' %}" required autocomplete="off">
+
+            <label for="email">{% trans "Email" %}</label>
+            <input type="email" id="email" name="email" placeholder="{% trans 'Enter your email address' %}" required autocomplete="off">
+
+            <label for="password">{% trans "Password" %}</label>
+            <input type="password" id="password" name="password" placeholder="{% trans 'Enter your password' %}"
+                   minlength="6" title="{% trans 'At least 6 characters, including a letter and a number' %}" required autocomplete="new-password">
+
+            <label for="confirm_password">{% trans "Confirm Password" %}</label>
+            <input type="password" id="confirm_password" name="confirm_password" placeholder="{% trans 'Confirm your password' %}" required autocomplete="new-password">
+
+            <h2>{% trans "Shop address" %}</h2>
+            <div class="location-detect-box">
+    <button type="button" id="detect-location-btn">📍 {% trans "Detect my current location" %}</button>
+    <p id="location-status"></p>
+
+    <div id="location-map"></div>
+    <p id="location-map-hint">{% trans "Drag the pin (or tap the map) to your exact shop/house location." %}</p>
+</div>
+           <input type="hidden" id="latitude" name="latitude">
+           <input type="hidden" id="longitude" name="longitude">
+
+            <label for="shop_name">{% trans "Shop Name" %}</label>
+            <input type="text" id="shop_name" name="shop_name" placeholder="{% trans 'Enter your shop name' %}" minlength="2" required>
+
+            <label for="house_number">{% trans "House/Shop Number" %}</label>
+            <input type="text" id="house_number" name="house_number" placeholder="{% trans 'e.g. 12-3-45' %}">
+
+            <label for="street">{% trans "Street" %}</label>
+            <input type="text" id="street" name="street" placeholder="{% trans 'Enter street name' %}" required>
+
+            <label for="village">{% trans "Village" %}</label>
+            <input type="text" id="village" name="village" placeholder="{% trans 'Enter village name' %}" required>
+
+            <label for="mandal">{% trans "Mandal" %}</label>
+            <input type="text" id="mandal" name="mandal" placeholder="{% trans 'Enter mandal' %}" required>
+
+            <label for="district">{% trans "District" %}</label>
+            <input type="text" id="district" name="district" placeholder="{% trans 'Enter district' %}" required>
+
+            <label for="state">{% trans "State" %}</label>
+            <input type="text" id="state" name="state" placeholder="{% trans 'Enter state' %}" required>
+
+            <label for="pincode">{% trans "Pincode" %}</label>
+            <input type="text" id="pincode" name="pincode" placeholder="{% trans '6-digit pincode' %}" pattern="[0-9]{6}" maxlength="6" title="{% trans 'Enter a valid 6-digit pincode' %}" required>
+
+            <h2>{% trans "Shop details" %}</h2>
+
+            <label for="shop_photo">{% trans "Shop Photo" %}</label>
+            <input type="file" id="shop_photo" name="shop_photo" accept="image/*">
+
+            <label for="shop_logo">{% trans "Shop Logo" %}</label>
+            <input type="file" id="shop_logo" name="shop_logo" accept="image/*">
+
+            <label for="opening_time">{% trans "Opening Time" %}</label>
+            <select id="opening_time" name="opening_time" required>
+                <option value="">{% trans "Select hour" %}</option>
+                <option value="00:00">{% trans "12 AM" %}</option>
+                <option value="01:00">{% trans "1 AM" %}</option>
+                <option value="02:00">{% trans "2 AM" %}</option>
+                <option value="03:00">{% trans "3 AM" %}</option>
+                <option value="04:00">{% trans "4 AM" %}</option>
+                <option value="05:00">{% trans "5 AM" %}</option>
+                <option value="06:00">{% trans "6 AM" %}</option>
+                <option value="07:00">{% trans "7 AM" %}</option>
+                <option value="08:00">{% trans "8 AM" %}</option>
+                <option value="09:00" selected>{% trans "9 AM" %}</option>
+                <option value="10:00">{% trans "10 AM" %}</option>
+                <option value="11:00">{% trans "11 AM" %}</option>
+                <option value="12:00">{% trans "12 PM" %}</option>
+                <option value="13:00">{% trans "1 PM" %}</option>
+                <option value="14:00">{% trans "2 PM" %}</option>
+                <option value="15:00">{% trans "3 PM" %}</option>
+                <option value="16:00">{% trans "4 PM" %}</option>
+                <option value="17:00">{% trans "5 PM" %}</option>
+                <option value="18:00">{% trans "6 PM" %}</option>
+                <option value="19:00">{% trans "7 PM" %}</option>
+                <option value="20:00">{% trans "8 PM" %}</option>
+                <option value="21:00">{% trans "9 PM" %}</option>
+                <option value="22:00">{% trans "10 PM" %}</option>
+                <option value="23:00">{% trans "11 PM" %}</option>
+            </select>
+
+            <label for="closing_time">{% trans "Closing Time" %}</label>
+            <select id="closing_time" name="closing_time" required>
+                <option value="">{% trans "Select hour" %}</option>
+                <option value="00:00">{% trans "12 AM" %}</option>
+                <option value="01:00">{% trans "1 AM" %}</option>
+                <option value="02:00">{% trans "2 AM" %}</option>
+                <option value="03:00">{% trans "3 AM" %}</option>
+                <option value="04:00">{% trans "4 AM" %}</option>
+                <option value="05:00">{% trans "5 AM" %}</option>
+                <option value="06:00">{% trans "6 AM" %}</option>
+                <option value="07:00">{% trans "7 AM" %}</option>
+                <option value="08:00">{% trans "8 AM" %}</option>
+                <option value="09:00">{% trans "9 AM" %}</option>
+                <option value="10:00">{% trans "10 AM" %}</option>
+                <option value="11:00">{% trans "11 AM" %}</option>
+                <option value="12:00">{% trans "12 PM" %}</option>
+                <option value="13:00">{% trans "1 PM" %}</option>
+                <option value="14:00">{% trans "2 PM" %}</option>
+                <option value="15:00">{% trans "3 PM" %}</option>
+                <option value="16:00">{% trans "4 PM" %}</option>
+                <option value="17:00">{% trans "5 PM" %}</option>
+                <option value="18:00">{% trans "6 PM" %}</option>
+                <option value="19:00">{% trans "7 PM" %}</option>
+                <option value="20:00">{% trans "8 PM" %}</option>
+                <option value="21:00" selected>{% trans "9 PM" %}</option>
+                <option value="22:00">{% trans "10 PM" %}</option>
+                <option value="23:00">{% trans "11 PM" %}</option>
+            </select>
+
+            <label>{% trans "Delivery Available?" %}</label>
+            <div class="delivery-toggle">
+                <label id="delivery_yes_label"><input type="radio" name="delivery_available" value="yes" required> {% trans "Yes" %}</label>
+                <label id="delivery_no_label"><input type="radio" name="delivery_available" value="no" required> {% trans "No" %}</label>
+            </div>
+
+            <div id="delivery_radius_wrap" style="display:none;">
+                <label for="delivery_radius_km">{% trans "Delivery Radius (km)" %}</label>
+                <input type="number" id="delivery_radius_km" name="delivery_radius_km" placeholder="{% trans 'e.g. 5' %}" min="0.5" step="0.5">
+            </div>
+
+            <label>{% trans "Pickup Available?" %}</label>
+            <div class="delivery-toggle">
+                <label id="pickup_yes_label"><input type="radio" name="pickup_available" value="yes" required> {% trans "Yes" %}</label>
+                <label id="pickup_no_label"><input type="radio" name="pickup_available" value="no" required> {% trans "No" %}</label>
+            </div>
+            <p style="font-size:12px;color:#6b7280;margin-top:6px;">
+                {% trans "If enabled, customers can order and collect from your shop themselves — useful even if you don't offer delivery." %}
+            </p>
+
+            <button type="submit">{% trans "Create Shop Account" %}</button>
+        </form>
+
+        <p>{% trans "Already have a shop account?" %} <a href="{% url 'shopkeeper_login' %}">{% trans "Login" %}</a></p>
+    </div>
+
+    <div id="confirmOverlay" class="confirm-overlay">
+        <div class="confirm-box">
+            <div class="confirm-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
+            </div>
+            <p>{% trans "This will replace the location you pinned with the current GPS location from your device." %}</p>
+            <div class="confirm-actions">
+                <button type="button" class="btn-keep" id="confirmKeepBtn">{% trans "Keep my pin" %}</button>
+                <button type="button" class="btn-replace" id="confirmReplaceBtn">{% trans "Use GPS instead" %}</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+            integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <script>
+        const yesRadio = document.querySelector('input[name="delivery_available"][value="yes"]');
+        const noRadio = document.querySelector('input[name="delivery_available"][value="no"]');
+        const yesLabel = document.getElementById('delivery_yes_label');
+        const noLabel = document.getElementById('delivery_no_label');
+        const radiusWrap = document.getElementById('delivery_radius_wrap');
+        const radiusInput = document.getElementById('delivery_radius_km');
+
+        function updateDeliveryUI() {
+            yesLabel.classList.toggle('selected', yesRadio.checked);
+            noLabel.classList.toggle('selected', noRadio.checked);
+
+            if (yesRadio.checked) {
+                radiusWrap.style.display = 'block';
+                radiusInput.setAttribute('required', 'required');
+            } else {
+                radiusWrap.style.display = 'none';
+                radiusInput.removeAttribute('required');
+                radiusInput.value = '';
+            }
+        }
+
+        yesRadio.addEventListener('change', updateDeliveryUI);
+        noRadio.addEventListener('change', updateDeliveryUI);
+        updateDeliveryUI();
+
+        const pickupYesRadio = document.querySelector('input[name="pickup_available"][value="yes"]');
+        const pickupNoRadio = document.querySelector('input[name="pickup_available"][value="no"]');
+        const pickupYesLabel = document.getElementById('pickup_yes_label');
+        const pickupNoLabel = document.getElementById('pickup_no_label');
+
+        function updatePickupUI() {
+            pickupYesLabel.classList.toggle('selected', pickupYesRadio.checked);
+            pickupNoLabel.classList.toggle('selected', pickupNoRadio.checked);
+        }
+
+        pickupYesRadio.addEventListener('change', updatePickupUI);
+        pickupNoRadio.addEventListener('change', updatePickupUI);
+        updatePickupUI();
+        // --- Detect current location (lat/lng) and best-effort autofill address ---
+const detectBtn = document.getElementById('detect-location-btn');
+const locStatus = document.getElementById('location-status');
+const latField = document.getElementById('latitude');
+const lngField = document.getElementById('longitude');
+
+function fillField(fieldId, value, force) {
+    const field = document.getElementById(fieldId);
+    if (!field || !value) return;
+    if (force || !field.value) {
+        field.value = value;
+    }
+}
+
+function reverseGeocodeAndFill(lat, lng, force = false) {
+    return fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}&zoom=16&addressdetails=1`)
+        .then(res => res.json())
+        .then(data => {
+            const addr = (data && data.address) || {};
+            fillField('house_number', addr.house_number || addr.building || '', force);
+            fillField('street', addr.road || addr.pedestrian || addr.footway || addr.residential || addr.neighbourhood || addr.quarter || addr.hamlet || '', force);
+            fillField('village', addr.village || addr.town || addr.suburb || addr.hamlet || '', force);
+            fillField('mandal', addr.county || addr.state_district || addr.taluk || '', force);
+            fillField('district', addr.state_district || addr.county || '', force);
+            fillField('state', addr.state || '', force);
+            fillField('pincode', addr.postcode || '', force);
+        })
+        .catch(() => { /* address autofill is best-effort; lat/lng is already saved */ });
+}
+
+// --- Map: lets the shopkeeper see and fine-tune the exact pin location ---
+const DEFAULT_MAP_CENTER = [20.5937, 78.9629]; // India, used until we know a real location
+const DEFAULT_MAP_ZOOM = 5;
+const PINNED_MAP_ZOOM = 17; // close enough to see the street/area without being too tight
+
+const map = L.map('location-map', { keyboard: false }).setView(DEFAULT_MAP_CENTER, DEFAULT_MAP_ZOOM);
+
+const streetLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19,
+    attribution: '&copy; OpenStreetMap contributors',
+});
+
+// Satellite imagery shows real rooftops/houses, which plain street tiles
+// don't render until you're extremely zoomed in.
+const satelliteLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+    maxZoom: 19,
+    attribution: 'Tiles &copy; Esri',
+});
+
+streetLayer.addTo(map);
+L.control.layers({ '{% trans "Street map" %}': streetLayer, '{% trans "Satellite" %}': satelliteLayer }).addTo(map);
+
+let marker = null;
+let pinnedManually = false;
+
+function setPin(lat, lng, { recenter = true, zoom = null } = {}) {
+    latField.value = lat;
+    lngField.value = lng;
+
+    if (marker) {
+        marker.setLatLng([lat, lng]);
+    } else {
+        marker = L.marker([lat, lng], { draggable: true, keyboard: false }).addTo(map);
+        marker.on('dragend', function () {
+            const pos = marker.getLatLng();
+            pinnedManually = true;
+            setPin(pos.lat, pos.lng, { recenter: false });
+            locStatus.textContent = '{% trans "Pin moved. Updating address..." %}';
+            locStatus.className = 'ok';
+            reverseGeocodeAndFill(pos.lat, pos.lng, true).then(() => {
+                locStatus.textContent = '{% trans "Location updated. Please check the address fields below." %}';
+                locStatus.className = 'ok';
+            });
+        });
+    }
+
+    if (recenter) {
+        map.setView([lat, lng], zoom || map.getZoom());
+    }
+}
+
+// Tapping/clicking anywhere on the map drops (or moves) the pin there.
+map.on('click', function (e) {
+    pinnedManually = true;
+    setPin(e.latlng.lat, e.latlng.lng, { recenter: false });
+    locStatus.textContent = '{% trans "Pin placed. Updating address..." %}';
+    locStatus.className = 'ok';
+    reverseGeocodeAndFill(e.latlng.lat, e.latlng.lng, true).then(() => {
+        locStatus.textContent = '{% trans "Location set. Please check the address fields below." %}';
+        locStatus.className = 'ok';
+    });
+});
+
+function detectLocation(isAutomatic) {
+    if (!navigator.geolocation) {
+        if (!isAutomatic) {
+            locStatus.textContent = '{% trans "Location is not supported on this browser." %}';
+            locStatus.className = 'error';
+        }
+        return;
+    }
+
+    detectBtn.disabled = true;
+    detectBtn.textContent = '{% trans "Detecting..." %}';
+    locStatus.textContent = '{% trans "Finding your location..." %}';
+    locStatus.className = '';
+
+    navigator.geolocation.getCurrentPosition(
+        function (position) {
+            const lat = position.coords.latitude;
+            const lng = position.coords.longitude;
+            setPin(lat, lng, { recenter: true, zoom: PINNED_MAP_ZOOM });
+
+            locStatus.textContent = '{% trans "Location captured. Filling address..." %}';
+            locStatus.className = 'ok';
+
+            reverseGeocodeAndFill(lat, lng, !isAutomatic).then(() => {
+                detectBtn.disabled = false;
+                detectBtn.textContent = '📍 {% trans "Location captured" %}';
+
+                const houseField = document.getElementById('house_number');
+                if (houseField && !houseField.value) {
+                    locStatus.textContent = '{% trans "Address filled. Map data has no house/shop number for this spot -- please type it in manually." %}';
+                    locStatus.className = 'ok';
+                    // Only pull focus (and scroll the page) to the house-number
+                    // field when the shopkeeper clicked the button themselves --
+                    // not on the silent, automatic page-load detect.
+                    if (!isAutomatic) {
+                        houseField.focus();
+                    }
+                } else {
+                    locStatus.textContent = '{% trans "Location captured. Drag the pin if it is not exact." %}';
+                    locStatus.className = 'ok';
+                }
+            });
+        },
+        function () {
+            if (!isAutomatic) {
+                locStatus.textContent = '{% trans "Could not access your location. Tap the map to set it manually." %}';
+                locStatus.className = 'error';
+            }
+            detectBtn.disabled = false;
+            detectBtn.textContent = '📍 {% trans "Detect my current location" %}';
+        },
+        { enableHighAccuracy: true, timeout: 8000 }
+    );
+}
+
+// Auto-run on page load, so the map opens on the shopkeeper's own location
+// instead of a zoomed-out India view. This runs quietly -- no error message
+// and no field focus -- so it never disrupts someone already typing at the
+// top of the form. They can still press the button or drag the pin later.
+detectLocation(true);
+
+const confirmOverlay = document.getElementById('confirmOverlay');
+const confirmKeepBtn = document.getElementById('confirmKeepBtn');
+const confirmReplaceBtn = document.getElementById('confirmReplaceBtn');
+
+detectBtn.addEventListener('click', function () {
+    if (pinnedManually) {
+        confirmOverlay.classList.add('show');
+        return;
+    }
+    detectLocation(false);
+});
+
+confirmKeepBtn.addEventListener('click', function () {
+    confirmOverlay.classList.remove('show');
+});
+
+confirmReplaceBtn.addEventListener('click', function () {
+    confirmOverlay.classList.remove('show');
+    detectLocation(false);
+});
+    </script>
+</body>
+</html>
