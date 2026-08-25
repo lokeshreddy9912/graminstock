@@ -10,7 +10,7 @@
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; }
         img { max-width: 100%; display: block; }
-        body { max-width: 480px; margin: 0 auto; padding-bottom: 76px; background: #fff; color: #1f2937; }
+        body { max-width: none; margin: 0; padding-bottom: 76px; background: #fff; color: #1f2937; }
 
         /* Top bar */
         .topbar {
@@ -201,8 +201,8 @@
 
         /* Bottom nav */
         .bottom-nav {
-            position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
-            width: 100%; max-width: 480px; background: #fff; border-top: 1px solid #f1f1f1;
+            position: fixed; bottom: 0; left: 0;
+            width: 100%; background: #fff; border-top: 1px solid #f1f1f1;
             display: flex; justify-content: space-around; padding: 10px 0 12px;
         }
         .nav-item {
@@ -227,7 +227,7 @@
 
         @media (min-width: 600px) {
             body {
-                max-width: 720px;
+                max-width: none;
                 padding-bottom: 30px;
             }
             .cat-grid { grid-template-columns: repeat(5, 1fr); gap: 14px; }
@@ -253,12 +253,11 @@
 
         @media (min-width: 1024px) {
             body {
-                max-width: 1100px;
-                padding-left: 24px;
-                padding-right: 24px;
+                max-width: none;
+                padding-left: 0;
+                padding-right: 0;
             }
             .cat-grid { grid-template-columns: repeat(5, 1fr); gap: 18px; }
-            .cat-card { max-width: 180px; }
             .product-grid { grid-template-columns: repeat(6, 1fr); gap: 18px; }
             .topbar { padding-left: 0; padding-right: 0; }
             .search-wrap { padding-left: 0; padding-right: 0; }
@@ -268,12 +267,19 @@
         }
     </style>
     <link rel="stylesheet" href="{% static 'css/responsive.css' %}">
+    <!-- Home page only: responsive.css re-caps body width with !important
+         for the tablet/desktop breakpoints (shared by many other pages),
+         so override it here to keep this page full-width. -->
+    <style>
+        body { max-width: none !important; }
+    </style>
 </head>
 <body>
 
 <form id="csrfForm" style="display:none;">{% csrf_token %}</form>
 
-<!-- Top bar -->
+<!-- Top bar (hidden while showing search results) -->
+{% if not search_query %}
 <div class="topbar">
     <a class="location" href="{% url 'manage_addresses' %}" style="text-decoration:none; color:inherit;">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0Z"/><circle cx="12" cy="10" r="3"/></svg>
@@ -290,6 +296,7 @@
         {% endif %}
     </a>
 </div>
+{% endif %}
 
 <!-- Search -->
 <div class="search-wrap">
@@ -463,7 +470,8 @@
 {% endif %}
 </div>
 
-<!-- Bottom nav -->
+<!-- Bottom nav (hidden while showing search results) -->
+{% if not search_query %}
 <div class="bottom-nav">
     <a href="{% url 'home' %}" class="nav-item active">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><path d="M9 22V12h6v10"/></svg>
@@ -493,6 +501,7 @@
         {% trans "Profile" %}
     </a>
 </div>
+{% endif %}
 
 <script>
 function toggleShowMore() {
@@ -684,5 +693,120 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     })();
 </script>
+
+<style>
+/* =========================================================
+   GRAMINSTOCK - EXACT PRODUCT IMAGE DISPLAY
+   Keeps the complete uploaded image visible.
+   No crop, stretch, zoom, or filter.
+   ========================================================= */
+
+.products-grid {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 12px;
+    box-sizing: border-box;
+}
+
+.product-card {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    overflow: hidden;
+}
+
+/* Fixed display area, but image itself keeps its original ratio */
+.product-img-wrap {
+    width: 100% !important;
+    height: 160px !important;
+    min-height: 160px !important;
+    max-height: 160px !important;
+
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+
+    overflow: hidden !important;
+    background: #ffffff !important;
+    box-sizing: border-box !important;
+}
+
+/* EXACT IMAGE:
+   - complete image remains visible
+   - original aspect ratio preserved
+   - no crop
+   - no stretching
+   - no filter
+   - no transform
+*/
+.product-img-wrap img,
+.product-card img {
+    display: block !important;
+
+    width: auto !important;
+    height: auto !important;
+
+    max-width: 100% !important;
+    max-height: 100% !important;
+
+    object-fit: contain !important;
+    object-position: center center !important;
+
+    filter: none !important;
+    transform: none !important;
+
+    background: transparent !important;
+}
+
+/* If another image wrapper is used by the existing template */
+.product-card .photo-box {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    overflow: hidden !important;
+    background: #ffffff !important;
+}
+
+.product-card .photo-box img {
+    width: auto !important;
+    height: auto !important;
+    max-width: 100% !important;
+    max-height: 100% !important;
+    object-fit: contain !important;
+    object-position: center center !important;
+    filter: none !important;
+    transform: none !important;
+}
+
+/* Tablet */
+@media (max-width: 1000px) {
+    .products-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .product-img-wrap {
+        height: 155px !important;
+        min-height: 155px !important;
+        max-height: 155px !important;
+    }
+}
+
+/* Mobile */
+@media (max-width: 600px) {
+    .products-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .product-img-wrap {
+        height: 145px !important;
+        min-height: 145px !important;
+        max-height: 145px !important;
+    }
+}
+</style>
+
 </body>
 </html>

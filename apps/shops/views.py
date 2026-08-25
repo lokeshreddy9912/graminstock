@@ -14,7 +14,7 @@ from django.db.models import Sum, F, Prefetch
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST
 from .models import Shopkeeper
-from apps.accounts.models import Order, OrderItem, Notification
+from apps.accounts.models import Order, OrderItem, Notification, Customer
 from apps.products.models import Product
 from apps.products.views import notify_back_in_stock
 from apps.analytics.models import OfflineSale
@@ -24,6 +24,7 @@ def shopkeeper_signup_view(request):
     if request.method == 'POST':
         owner_name = request.POST.get('owner_name', '').strip()
         mobile_number = request.POST.get('mobile_number', '').strip()
+        alternate_mobile_number = request.POST.get('alternate_mobile_number', '').strip()
         email = request.POST.get('email', '').strip()
         password = request.POST.get('password', '')
         confirm_password = request.POST.get('confirm_password', '')
@@ -55,6 +56,11 @@ def shopkeeper_signup_view(request):
 
         if not re.fullmatch(r'[6-9]\d{9}', mobile_number):
             messages.error(request, "Enter a valid 10-digit mobile number")
+            return redirect('shopkeeper_signup')
+
+        # Alternate mobile number is optional -- only validate if the shopkeeper entered one
+        if alternate_mobile_number and not re.fullmatch(r'[6-9]\d{9}', alternate_mobile_number):
+            messages.error(request, "Enter a valid 10-digit alternate mobile number")
             return redirect('shopkeeper_signup')
 
         if not re.fullmatch(r'[^@\s]+@[^@\s]+\.[^@\s]+', email):
@@ -145,6 +151,7 @@ def shopkeeper_signup_view(request):
         shopkeeper = Shopkeeper(
             owner_name=owner_name,
             mobile_number=mobile_number,
+            alternate_mobile_number=alternate_mobile_number,
             email=email,
             shop_name=shop_name,
             house_number=house_number,
@@ -475,12 +482,10 @@ def update_order_status_view(request, pk):
 
         if action == 'cancel':
             if order.status in _cancellable_statuses(order):
-                # Stock is only deducted once the shop leaves 'placed' (i.e.
-                # once they confirmed/accepted the order - see below). If
-                # that already happened, give the stock back now that the
-                # order won't be fulfilled.
-                if order.status != 'placed':
-                    _restock_order_items(order)
+                # Stock is deducted the moment the order is placed (see
+                # apps.accounts.views.checkout_view), so any cancellation
+                # -- at any status -- needs to give that stock back.
+                _restock_order_items(order)
 
                 order.status = 'cancelled'
                 order.save(update_fields=['status'])
@@ -497,13 +502,6 @@ def update_order_status_view(request, pk):
         else:
             next_status = _next_status_map(order).get(order.status)
             if next_status:
-                # The shop's first action on an order (accepting/confirming
-                # it) is what actually commits the stock - not the customer
-                # placing the order. That way stock isn't tied up by orders
-                # the shop hasn't accepted yet.
-                if order.status == 'placed':
-                    _deduct_order_items(order, shopkeeper, request)
-
                 order.status = next_status
                 order.save(update_fields=['status'])
                 messages.success(request, f"Order #{order.shop_order_number} {_action_labels(order)[next_status]}.")
@@ -749,10 +747,18 @@ def shopkeeper_profile_view(request):
     if not shopkeeper.is_approved:
         return redirect('shopkeeper_pending')
 
+    # Only offer "switch to customer" when a customer account is
+    # registered against this same phone number -- otherwise the link
+    # just dead-ends at a login screen for an account that isn't theirs.
+    matching_customer = Customer.objects.filter(
+        mobile_number=shopkeeper.mobile_number
+    ).first()
+
     context = {
         'shopkeeper': shopkeeper,
         'total_products': shopkeeper.products.filter(is_active=True).count(),
         'total_orders': Order.objects.filter(shopkeeper=shopkeeper).count(),
+        'matching_customer': matching_customer,
     }
     return render(request, 'shops/shopkeeper_profile.html', context)
 

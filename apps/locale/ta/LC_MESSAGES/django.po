@@ -1292,3 +1292,27 @@ msgstr "🚚 விநியோகம் இல்லை"
 
 msgid "🚚 This shop delivers — pickup isn't offered here."
 msgstr "🚚 இந்த கடை விநியோகிக்கிறது — இங்கே பிக்அப் இல்லை."
+
+msgid "Place the product on a plain white background for best results, whether you take a new photo or upload one."
+msgstr "சிறந்த முடிவுகளுக்காக, நீங்கள் புதிய புகைப்படம் எடுத்தாலும் அல்லது பதிவேற்றினாலும், பொருளை வெற்று வெள்ளை பின்னணியில் வையுங்கள்."
+
+msgid "Go to Map"
+msgstr "வரைபடத்திற்குச் செல்லவும்"
+
+msgid "Go to Shop"
+msgstr "கடைக்குச் செல்லவும்"
+
+msgid "Map View"
+msgstr "வரைபடக் காட்சி"
+
+
+msgid "List View"
+msgstr "பட்டியல் காட்சி"
+
+
+msgid "Alternate Mobile Number"
+msgstr "மாற்று மொபைல் எண்"
+
+
+msgid "Address filled. Map data has no house/shop number for this spot -- please type it in manually."
+msgstr "முகவரி நிரப்பப்பட்டது. இந்த இடத்திற்கான வீட்டு/கடை எண் வரைபடத் தரவில் இல்லை -- தயவுசெய்து அதை கைமுறையாக உள்ளிடவும்."

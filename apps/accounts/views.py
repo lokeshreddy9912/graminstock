@@ -1,5 +1,6 @@
 import re
 import math
+from collections import Counter
 from django.conf import settings
 from django.db import models, transaction
 from django.shortcuts import render, redirect, get_object_or_404
@@ -17,6 +18,7 @@ from django.views.decorators.cache import never_cache
 from django.utils import translation
 from apps.products.models import Product, Offer
 from apps.shops.models import Shopkeeper
+from apps.shops.views import _deduct_order_items, _restock_order_items
 from .models import Customer, Address, CartItem, Order, OrderItem, Notification, StockAlert
 
 DEFAULT_RADIUS_KM = 5
@@ -198,14 +200,25 @@ def login_view(request):
     return render(request, 'accounts/login.html')
 def forgot_password_view(request):
     """Step 1: customer enters their registered email. An OTP is
-    generated and emailed to them automatically."""
+    generated and emailed to them automatically.
+
+    If this is reached while already logged in (e.g. from the
+    profile / change-password page), only that logged-in customer's
+    own email is accepted -- typing in a different (even if valid)
+    registered email is rejected as invalid."""
+    logged_in_customer_id = request.session.get('customer_id')
+
     if request.method == 'POST':
         email = request.POST.get('email', '').strip()
 
         try:
             customer = Customer.objects.get(email__iexact=email)
         except Customer.DoesNotExist:
-            messages.error(request, "No account found with that email address")
+            messages.error(request, "Invalid email address")
+            return redirect('forgot_password')
+
+        if logged_in_customer_id and customer.id != logged_in_customer_id:
+            messages.error(request, "Invalid email address")
             return redirect('forgot_password')
 
         otp = f"{random.randint(0, 999999):06d}"
@@ -554,7 +567,17 @@ def home_view(request):
     if selected_category not in dict(Product.CATEGORY_CHOICES):
         selected_category = ''
 
-    products = available.select_related('shopkeeper').order_by('-created_at')
+    # "Popular" means most bought by customers in this region: rank by total
+    # quantity sold (across completed/in-progress orders, excluding
+    # cancelled ones) for the products already scoped to the customer's
+    # region above. Products with no sales yet still show up, ordered by
+    # recency, so new listings aren't hidden behind best-sellers.
+    products = available.select_related('shopkeeper').annotate(
+        region_sales=models.Sum(
+            'order_items__quantity',
+            filter=~models.Q(order_items__order__status='cancelled'),
+        )
+    ).order_by(models.F('region_sales').desc(nulls_last=True), '-created_at')
     if selected_category:
         products = products.filter(category=selected_category)
     if search_query:
@@ -689,10 +712,15 @@ def nearby_shops_view(request):
         return redirect('login')
 
     search_query = request.GET.get('q', '').strip()
+    selected_category = request.GET.get('category', '').strip()
+    if selected_category not in dict(Product.CATEGORY_CHOICES):
+        selected_category = ''
 
     context = {
         'customer': customer,
         'search_query': search_query,
+        'selected_category': selected_category,
+        'category_choices': Product.CATEGORY_CHOICES,
         'default_radius_km': DEFAULT_RADIUS_KM,
         'cart_count': _cart_count(customer),
     }
@@ -723,6 +751,13 @@ def nearby_shops_api_view(request):
             'error': 'invalid_query',
             'message': 'Enter at least 2 characters to search for a product.',
         }, status=400)
+
+    # An optional category filter (e.g. "tools", "groceries"). Silently
+    # ignored if it isn't one of the known categories, same as elsewhere
+    # in this file, rather than erroring out on a stray/stale value.
+    category = request.GET.get('category', '').strip()
+    if category not in dict(Product.CATEGORY_CHOICES):
+        category = ''
 
     # Prefer coordinates sent for this request (fresh browser geolocation),
     # fall back to the customer's saved location. Both are validated --
@@ -757,6 +792,9 @@ def nearby_shops_api_view(request):
     if query:
         matches = matches.filter(models.Q(name__icontains=query) | models.Q(brand__icontains=query))
 
+    if category:
+        matches = matches.filter(category=category)
+
     # With no product query, cap how many sample products we attach per
     # shop (there's no specific product to narrow on, so just show a
     # preview rather than every item they stock).
@@ -764,6 +802,10 @@ def nearby_shops_api_view(request):
 
     lang = getattr(request, 'LANGUAGE_CODE', 'en')
     shops_by_id = {}
+    # Tallies how many matched products fall into each category, per shop,
+    # so the shop's marker can use an icon for its dominant category
+    # instead of one generic icon for every shop.
+    category_counts_by_shop = {}
     # Groups same-named products together (case-insensitive) so a search
     # shows one card per product with all the shops carrying it, rather
     # than one card per shop-product pairing.
@@ -792,11 +834,14 @@ def nearby_shops_api_view(request):
             }
             shops_by_id[shop.id] = entry
 
+        category_counts_by_shop.setdefault(shop.id, Counter())[product.category] += 1
+
         localized_name = product.localized_name(lang)
 
         product_entry = {
             'id': product.pk,
             'name': localized_name,
+            'category': product.category,
             'photo': product.photo.url if product.photo else '',
             'price': float(product.price),
             'stock': product.stock,
@@ -830,59 +875,39 @@ def nearby_shops_api_view(request):
             if not group['photo'] and product_entry['photo']:
                 group['photo'] = product_entry['photo']
 
+    # A shop can carry products across several categories, so there's no
+    # single stored "category" on the shop itself -- use whichever
+    # category shows up most among this shop's matched products so the
+    # map marker can reflect what the shop is mainly known for here.
+    for shop_id, entry in shops_by_id.items():
+        counts = category_counts_by_shop.get(shop_id)
+        entry['category'] = counts.most_common(1)[0][0] if counts else ''
+
     shops = sorted(shops_by_id.values(), key=lambda s: s['distance_km'])
 
     products_flat = []
     for group in groups_by_name.values():
         offers = group['offers']
 
-        # Rank each shop's offer by a combined price + distance score.
-        #
-        # Each axis is scored as a ratio to the *best* value on that axis
-        # (best = 1.0, twice-as-bad = 2.0, etc.), not min-max scaled to
-        # 0-1 -- min-max scaling only captures *rank* within the group,
-        # so with just two offers each one is "best" on some axis and
-        # "worst" on the other, and they always tie regardless of how
-        # much better one actually is. Ratio-to-best preserves that
-        # magnitude: a shop 10x pricier shows up as 10x worse, not just
-        # "1 rank worse".
-        #
-        # Price is weighted higher than distance (customers care more
-        # about a big price gap than a small distance gap) -- tune
-        # PRICE_WEIGHT / DISTANCE_WEIGHT below to change the balance.
-        PRICE_WEIGHT = 0.7
-        DISTANCE_WEIGHT = 0.3
+        # Rank each shop's offer by distance only -- nearest shop first,
+        # price as a tiebreaker when two shops are equally far.
+        offers.sort(key=lambda o: (o['distance_km'], o['price']))
 
         prices = [o['price'] for o in offers]
         distances = [o['distance_km'] for o in offers]
-        min_price = min(prices)
-        # A shop at the customer's exact location has distance 0, which
-        # would make every distance ratio infinite -- floor it slightly
-        # so "very close" still scores near-best instead of blowing up.
-        min_dist = max(min(distances), 0.1)
-
-        def combined_score(offer):
-            price_ratio = offer['price'] / min_price if min_price else 1
-            dist_ratio = offer['distance_km'] / min_dist if offer['distance_km'] else 1
-            return price_ratio * PRICE_WEIGHT + dist_ratio * DISTANCE_WEIGHT
-
-        for offer in offers:
-            offer['match_score'] = round(combined_score(offer), 4)
-
-        offers.sort(key=lambda o: (o['match_score'], o['price'], o['distance_km']))
 
         group['shop_count'] = len(offers)
-        group['min_price'] = min_price
-        group['min_distance_km'] = min_dist
+        group['min_price'] = min(prices)
+        group['min_distance_km'] = min(distances)
         products_flat.append(group)
 
-    # Groups themselves are ordered by their best (lowest-score) offer, so
-    # the product with the single best price/distance match overall shows
-    # first in the list.
-    products_flat.sort(key=lambda g: g['offers'][0]['match_score'])
+    # Groups themselves are ordered by their nearest offer, so the
+    # product with a shop closest to the customer shows first.
+    products_flat.sort(key=lambda g: g['offers'][0]['distance_km'])
 
     return JsonResponse({
         'query': query,
+        'category': category,
         'radius_km': radius_km,
         'user_lat': lat,
         'user_lng': lng,
@@ -929,6 +954,11 @@ def product_detail_view(request, pk):
         product.shopkeeper.latitude, product.shopkeeper.longitude,
     )
 
+    # So the page can show "already in your cart: N" with a quantity
+    # stepper instead of a plain "Add to Cart" button when this
+    # product is already sitting in the customer's cart.
+    cart_item = CartItem.objects.filter(customer=customer, product=product).first()
+
     context = {
         'customer': customer,
         'product': product,
@@ -938,6 +968,8 @@ def product_detail_view(request, pk):
         'pickup_available': product.shopkeeper.pickup_available,
         'distance_km': distance_km,
         'cart_count': _cart_count(customer),
+        'cart_item': cart_item,
+        'cart_quantity': cart_item.quantity if cart_item else 0,
         'is_notify_subscribed': (
             not product.in_stock
             and StockAlert.objects.filter(customer=customer, product=product).exists()
@@ -1154,6 +1186,8 @@ def add_to_cart_view(request, pk):
             'status': 'ok',
             'cart_count': _cart_count(customer),
             'product_name': product.name,
+            'cart_item_id': cart_item.pk,
+            'quantity': cart_item.quantity,
         })
 
     messages.success(request, f"{product.name} added to cart")
@@ -1212,19 +1246,31 @@ def update_cart_item_view(request, pk):
     if request.method != 'POST' or not request.session.get('customer_id'):
         return redirect('login')
 
+    is_ajax = request.headers.get('X-Requested-With') == 'XMLHttpRequest'
+
     customer = get_object_or_404(Customer, id=request.session['customer_id'])
     cart_item = get_object_or_404(CartItem, pk=pk, customer=customer)
 
     action = request.POST.get('action')
+    removed = False
     if action == 'increase':
         cart_item.quantity += 1
         cart_item.save(update_fields=['quantity'])
     elif action == 'decrease':
         if cart_item.quantity <= 1:
             cart_item.delete()
+            removed = True
         else:
             cart_item.quantity -= 1
             cart_item.save(update_fields=['quantity'])
+
+    if is_ajax:
+        return JsonResponse({
+            'status': 'ok',
+            'removed': removed,
+            'quantity': 0 if removed else cart_item.quantity,
+            'cart_count': _cart_count(customer),
+        })
 
     return redirect('cart')
 
@@ -1356,10 +1402,8 @@ def checkout_view(request):
                 total_amount=group['shop_total'],
             )
             for item in group['items']:
-                # Stock is intentionally NOT reduced here. It's reduced only
-                # once the shopkeeper confirms the order (see
-                # apps.shops.views.update_order_status_view), so a placed-but-
-                # not-yet-confirmed order doesn't tie up inventory.
+                # Stock is deducted here, the moment the customer places
+                # the order -- not when the shopkeeper later confirms it.
                 OrderItem.objects.create(
                     order=order,
                     product=item.product,
@@ -1367,6 +1411,7 @@ def checkout_view(request):
                     unit_price=item.unit_price,
                     quantity=item.quantity,
                 )
+            _deduct_order_items(order, group['shop'], request)
             created_orders.append(order.pk)
 
             Notification.notify_customer(
@@ -1403,6 +1448,30 @@ def checkout_view(request):
 ORDER_STATUS_STEPS_DELIVERY = ['placed', 'confirmed', 'out_for_delivery', 'delivered']
 ORDER_STATUS_STEPS_PICKUP = ['placed', 'packed', 'delivered']
 
+# A fixed palette so each shop gets a consistent, distinguishable color
+# every time (based on shop id), without needing a DB field for it.
+SHOP_COLOR_PALETTE = [
+    {'bg': '#e8f5e9', 'text': '#1b5e20'},  # green
+    {'bg': '#e3f2fd', 'text': '#0d47a1'},  # blue
+    {'bg': '#fff3e0', 'text': '#e65100'},  # orange
+    {'bg': '#fce4ec', 'text': '#ad1457'},  # pink
+    {'bg': '#f3e5f5', 'text': '#6a1b9a'},  # purple
+    {'bg': '#fff8e1', 'text': '#8a6d00'},  # amber
+    {'bg': '#e0f2f1', 'text': '#00695c'},  # teal
+    {'bg': '#fdecea', 'text': '#c62828'},  # red
+]
+
+
+def _shop_color(shopkeeper_id):
+    return SHOP_COLOR_PALETTE[shopkeeper_id % len(SHOP_COLOR_PALETTE)]
+
+
+def _shop_directions_url(shopkeeper):
+    if shopkeeper.latitude is None or shopkeeper.longitude is None:
+        return None
+    return f"https://www.google.com/maps/dir/?api=1&destination={shopkeeper.latitude},{shopkeeper.longitude}&travelmode=driving"
+
+
 def _annotate_order_progress(order):
         """Attach display helpers used by the status line + order summary."""
         order.is_cancelled = order.status == 'cancelled'
@@ -1415,6 +1484,8 @@ def _annotate_order_progress(order):
         items = list(order.items.all())
         order.first_item = items[0] if items else None
         order.extra_items_count = max(len(items) - 1, 0)
+        order.shop_color = _shop_color(order.shopkeeper_id)
+        order.shop_directions_url = _shop_directions_url(order.shopkeeper)
         return order
 
 
@@ -1498,6 +1569,10 @@ def cancel_order_view(request, pk):
 
     if request.method == 'POST':
         if order.status in cancellable_statuses:
+            # Stock was deducted the moment this order was placed, so
+            # cancelling it needs to give that stock back.
+            _restock_order_items(order)
+
             order.status = 'cancelled'
             order.save(update_fields=['status'])
             messages.success(request, f"Order #{order.pk} was cancelled.")
@@ -1533,10 +1608,18 @@ def profile_view(request):
         request.session.flush()
         return redirect('login')
 
+    # Only offer "switch to shop owner" when a shopkeeper account is
+    # registered against this same phone number -- otherwise the link
+    # just dead-ends at a login screen for an account that isn't theirs.
+    matching_shopkeeper = Shopkeeper.objects.filter(
+        mobile_number=customer.mobile_number
+    ).first()
+
     context = {
         'customer': customer,
         'orders_count': Order.objects.filter(customer=customer).count(),
         'addresses_count': customer.addresses.count(),
+        'matching_shopkeeper': matching_shopkeeper,
     }
     return render(request, 'accounts/profile.html', context)
 

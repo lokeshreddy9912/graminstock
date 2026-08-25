@@ -1286,3 +1286,26 @@ msgstr "షాప్ యజమాని ఖాతాకు మారండి"
 
 msgid "Switch to Customer account"
 msgstr "కస్టమర్ ఖాతాకు మారండి"
+
+msgid "Place the product on a plain white background for best results, whether you take a new photo or upload one."
+msgstr "మంచి ఫలితాల కోసం, మీరు కొత్త ఫోటో తీసినా లేదా అప్‌లోడ్ చేసినా, ఉత్పత్తిని ఖాళీ తెలుపు నేపథ్యంలో ఉంచండి."
+
+msgid "Go to Map"
+msgstr "మ్యాప్‌కి వెళ్ళండి"
+
+
+msgid "Go to Shop"
+msgstr "దుకాణానికి వెళ్ళండి"
+
+msgid "Map View"
+msgstr "మ్యాప్ వీక్షణ"
+
+msgid "List View"
+msgstr "జాబితా వీక్షణ"
+
+msgid "Alternate Mobile Number"
+msgstr "ప్రత్యామ్నాయ మొబైల్ నంబర్"
+
+msgid "Address filled. Map data has no house/shop number for this spot -- please type it in manually."
+msgstr "చిరునామా నింపబడింది. ఈ ప్రదేశానికి సంబంధించిన ఇల్లు/దుకాణం నంబర్ మ్యాప్ డేటాలో లేదు -- దయచేసి దాన్ని మాన్యువల్‌గా నమోదు చేయండి."
+

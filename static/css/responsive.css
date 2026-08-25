@@ -1,61 +1,576 @@
 /*
- * Shared responsive rules for GraminStock.
- * Widens the page and grids on tablet/laptop screens without touching
- * the phone layout (nothing changes below 600px).
+ * ============================================================
+ * GRAMINSTOCK - GLOBAL RESPONSIVE LAYOUT
+ * ============================================================
+ *
+ * Mobile:
+ *   Keep the existing mobile/card layout.
+ *
+ * Tablet:
+ *   Use the full available screen.
+ *
+ * Laptop/Desktop:
+ *   Use the full browser width.
+ *
+ * IMPORTANT:
+ *   Many individual templates contain max-width: 480px.
+ *   The !important rules below override those restrictions.
  */
 
-/* ---------- Tablet (600px+) ---------- */
+
+/* ============================================================
+   GLOBAL
+   ============================================================ */
+
+html {
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+body {
+    width: 100% !important;
+    max-width: none !important;
+    min-width: 0 !important;
+
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+
+    box-sizing: border-box;
+}
+
+
+/* ============================================================
+   TABLET - 600px+
+   ============================================================ */
+
 @media (min-width: 600px) {
+
+    html,
     body {
-        max-width: 720px !important;
+        width: 100% !important;
+        max-width: none !important;
+
+        margin-left: 0 !important;
+        margin-right: 0 !important;
     }
 
-    .cat-grid,
+
+    /*
+     * Override mobile template restrictions.
+     */
+
+    body {
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+    }
+
+
+    /*
+     * Common page containers
+     */
+
+    .topbar,
+    .header,
+    .navbar,
+    .search-wrap,
+    .section,
+    .content,
+    .container,
+    .main,
+    .page-content,
+    .order-list,
+    .shop-block,
+    .shop-list,
+    .product-list,
     .product-grid,
+    .cat-grid,
     .quick-grid,
+    .stats-grid {
+        width: 100% !important;
+        max-width: none !important;
+    }
+
+
+    /*
+     * Product/category grids
+     */
+
+    .product-grid {
+        gap: 14px !important;
+    }
+
+    .cat-grid {
+        gap: 14px !important;
+    }
+
+    .quick-grid {
+        gap: 14px !important;
+    }
+
     .stats-grid {
         gap: 14px !important;
     }
-    .product-grid { grid-template-columns: repeat(4, 1fr) !important; }
-    .cat-grid { grid-template-columns: repeat(5, 1fr) !important; }
+
+
+    /*
+     * Four products across on tablet.
+     */
+
+    .product-grid {
+        grid-template-columns:
+            repeat(4, minmax(0, 1fr)) !important;
+    }
+
+    .cat-grid {
+        grid-template-columns:
+            repeat(4, minmax(0, 1fr)) !important;
+    }
+
+
+    /*
+     * Bottom navigation becomes normal top navigation
+     * on larger screens.
+     */
 
     body:has(.bottom-nav) {
-        display: flex;
-        flex-direction: column;
+        display: flex !important;
+        flex-direction: column !important;
     }
+
+
     .bottom-nav {
         position: static !important;
+
+        left: auto !important;
+        right: auto !important;
+        bottom: auto !important;
+
         transform: none !important;
+
+        width: 100% !important;
         max-width: none !important;
+
         border-top: none !important;
         border-bottom: 1px solid #f1f1f1;
+
         order: -1;
+
         justify-content: flex-start !important;
+
         gap: 28px;
+
         padding: 14px 20px !important;
     }
+
+
     .bottom-nav .nav-item {
         flex-direction: row !important;
+
         font-size: 13px !important;
     }
 }
 
-/* ---------- Laptop / desktop (1024px+) ---------- */
+
+/* ============================================================
+   LAPTOP / DESKTOP - 1024px+
+   ============================================================ */
+
 @media (min-width: 1024px) {
+
+    /*
+     * ========================================================
+     * FULL SCREEN
+     * ========================================================
+     */
+
+    html,
     body {
-        max-width: 1100px !important;
-        padding-left: 24px;
-        padding-right: 24px;
-    }
+        width: 100% !important;
+        max-width: none !important;
 
-    .product-grid { grid-template-columns: repeat(6, 1fr) !important; }
-    .cat-grid { grid-template-columns: repeat(5, 1fr) !important; }
-    .quick-grid { grid-template-columns: repeat(4, 1fr) !important; }
-    .stats-grid { grid-template-columns: repeat(4, 1fr) !important; }
+        min-width: 0 !important;
 
-    .topbar, .search-wrap, .section {
+        margin: 0 !important;
         padding-left: 0 !important;
         padding-right: 0 !important;
     }
-    .suggestions-dropdown { left: 0 !important; right: 0 !important; }
+
+
+    /*
+     * ========================================================
+     * OVERRIDE ALL 480px TEMPLATE RESTRICTIONS
+     * ========================================================
+     */
+
+    body {
+        max-width: none !important;
+    }
+
+
+    /*
+     * Common 480px containers
+     */
+
+    .container,
+    .content,
+    .main,
+    .page-content,
+    .section,
+    .order-list,
+    .shop-block,
+    .shop-list,
+    .product-list,
+    .search-wrap,
+    .topbar {
+        width: 100% !important;
+        max-width: none !important;
+
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+    }
+
+
+    /*
+     * Elements that commonly have max-width: 480px.
+     */
+
+    .bottom-nav,
+    .fixed-bottom,
+    .mobile-container,
+    .page-container {
+        max-width: none !important;
+    }
+
+
+    /*
+     * ========================================================
+     * PAGE PADDING
+     * ========================================================
+     */
+
+    .topbar {
+        padding-left: 32px !important;
+        padding-right: 32px !important;
+    }
+
+
+    .search-wrap {
+        padding-left: 32px !important;
+        padding-right: 32px !important;
+    }
+
+
+    .section {
+        padding-left: 32px !important;
+        padding-right: 32px !important;
+    }
+
+
+    .order-list {
+        padding-left: 32px !important;
+        padding-right: 32px !important;
+    }
+
+
+    .shop-block {
+        padding-left: 32px !important;
+        padding-right: 32px !important;
+    }
+
+
+    /*
+     * ========================================================
+     * PRODUCT GRID
+     * ========================================================
+     */
+
+    .product-grid {
+
+        width: 100% !important;
+        max-width: none !important;
+
+        display: grid !important;
+
+        grid-template-columns:
+            repeat(6, minmax(0, 1fr)) !important;
+
+        gap: 18px !important;
+
+        overflow-x: visible !important;
+
+        scroll-snap-type: none !important;
+    }
+
+
+    /*
+     * Product cards fill their grid column.
+     */
+
+    .product-grid .product-card {
+
+        width: 100% !important;
+
+        min-width: 0 !important;
+
+        max-width: none !important;
+
+        flex: none !important;
+    }
+
+
+    /*
+     * ========================================================
+     * CATEGORY GRID
+     * ========================================================
+     */
+
+    .cat-grid {
+
+        width: 100% !important;
+        max-width: none !important;
+
+        grid-template-columns:
+            repeat(5, minmax(0, 1fr)) !important;
+
+        gap: 18px !important;
+    }
+
+
+    /*
+     * ========================================================
+     * QUICK GRID
+     * ========================================================
+     */
+
+    .quick-grid {
+
+        width: 100% !important;
+        max-width: none !important;
+
+        grid-template-columns:
+            repeat(4, minmax(0, 1fr)) !important;
+
+        gap: 18px !important;
+    }
+
+
+    /*
+     * ========================================================
+     * STATS
+     * ========================================================
+     */
+
+    .stats-grid {
+
+        width: 100% !important;
+        max-width: none !important;
+
+        grid-template-columns:
+            repeat(4, minmax(0, 1fr)) !important;
+
+        gap: 18px !important;
+    }
+
+
+    /*
+     * ========================================================
+     * CATEGORY SHOP PRODUCTS
+     * ========================================================
+     */
+
+    .shop-block .product-grid {
+
+        display: grid !important;
+
+        grid-template-columns:
+            repeat(6, minmax(0, 1fr)) !important;
+
+        gap: 16px !important;
+
+        overflow-x: visible !important;
+    }
+
+
+    .shop-block .product-card {
+
+        width: 100% !important;
+
+        min-width: 0 !important;
+
+        max-width: none !important;
+    }
+
+
+    /*
+     * ========================================================
+     * ORDER CARDS
+     * ========================================================
+     */
+
+    .order-card {
+
+        width: 100% !important;
+
+        max-width: none !important;
+    }
+
+
+    /*
+     * ========================================================
+     * SUGGESTIONS
+     * ========================================================
+     */
+
+    .suggestions-dropdown {
+
+        left: 0 !important;
+        right: 0 !important;
+
+        width: 100% !important;
+
+        max-width: none !important;
+    }
+
+
+    /*
+     * ========================================================
+     * FORMS
+     * ========================================================
+     *
+     * Forms should use available width instead of remaining
+     * locked at 480px.
+     */
+
+    form {
+        max-width: none;
+    }
+
+
+    /*
+     * But inputs/buttons should not become ridiculously wide
+     * when their parent already controls their layout.
+     */
+
+    input,
+    select,
+    textarea {
+        box-sizing: border-box;
+    }
+
+
+    /*
+     * ========================================================
+     * BOTTOM NAV
+     * ========================================================
+     */
+
+    .bottom-nav {
+
+        width: 100% !important;
+
+        max-width: none !important;
+
+        left: 0 !important;
+        right: 0 !important;
+
+        transform: none !important;
+    }
+}
+
+
+/* ============================================================
+   LARGE DESKTOP - 1400px+
+   ============================================================ */
+
+@media (min-width: 1400px) {
+
+    .topbar {
+        padding-left: 40px !important;
+        padding-right: 40px !important;
+    }
+
+
+    .search-wrap {
+        padding-left: 40px !important;
+        padding-right: 40px !important;
+    }
+
+
+    .section {
+        padding-left: 40px !important;
+        padding-right: 40px !important;
+    }
+
+
+    .order-list {
+        padding-left: 40px !important;
+        padding-right: 40px !important;
+    }
+
+
+    .shop-block {
+        padding-left: 40px !important;
+        padding-right: 40px !important;
+    }
+
+
+    /*
+     * More products on very large screens.
+     */
+
+    .product-grid {
+
+        grid-template-columns:
+            repeat(7, minmax(0, 1fr)) !important;
+
+        gap: 20px !important;
+    }
+
+
+    .shop-block .product-grid {
+
+        grid-template-columns:
+            repeat(7, minmax(0, 1fr)) !important;
+
+        gap: 18px !important;
+    }
+}
+
+
+/* ============================================================
+   VERY LARGE DESKTOP - 1920px+
+   ============================================================ */
+
+@media (min-width: 1920px) {
+
+    .topbar {
+        padding-left: 48px !important;
+        padding-right: 48px !important;
+    }
+
+
+    .search-wrap {
+        padding-left: 48px !important;
+        padding-right: 48px !important;
+    }
+
+
+    .section {
+        padding-left: 48px !important;
+        padding-right: 48px !important;
+    }
+
+
+    .order-list {
+        padding-left: 48px !important;
+        padding-right: 48px !important;
+    }
+
+
+    .shop-block {
+        padding-left: 48px !important;
+        padding-right: 48px !important;
+    }
 }

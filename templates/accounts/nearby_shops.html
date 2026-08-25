@@ -37,6 +37,18 @@
             border: 1px solid #d1d5db; border-radius: 8px; padding: 4px 8px; font-size: 13px; color: #1f2937;
         }
 
+        .filter-row {
+            display: flex; align-items: center; gap: 8px; overflow-x: auto;
+            padding: 12px 16px 0; -webkit-overflow-scrolling: touch;
+        }
+        .filter-row::-webkit-scrollbar { display: none; }
+        .filter-chip {
+            flex: 0 0 auto; border: 1.5px solid #d1d5db; border-radius: 999px;
+            padding: 6px 14px; font-size: 13px; font-weight: 600; color: #4b5563;
+            background: #fff; white-space: nowrap;
+        }
+        .filter-chip.active { background: #2e7d32; border-color: #2e7d32; color: #fff; }
+
         .view-toggle { display: flex; gap: 8px; padding: 12px 16px; }
         .view-toggle button {
             flex: 1; padding: 8px; border-radius: 10px; border: 1.5px solid #d1d5db;
@@ -47,8 +59,20 @@
         #statusMsg { padding: 0 16px 8px; font-size: 13px; color: #6b7280; }
         #statusMsg.error { color: #e53935; }
 
-        #mapView { display: none; padding: 0 16px; }
+        #mapView { display: none; padding: 0 16px; position: relative; }
         #map { height: 360px; border-radius: 12px; overflow: hidden; }
+
+        .locate-btn {
+            position: absolute; right: 28px; bottom: 12px; z-index: 500;
+            width: 38px; height: 38px; border-radius: 50%; background: #fff;
+            border: 1px solid #d1d5db; box-shadow: 0 1px 4px rgba(0,0,0,0.3);
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer; color: #2e7d32;
+        }
+        .locate-btn.locating { color: #9ca3af; }
+        .locate-btn svg { animation: none; }
+        .locate-btn.locating svg { animation: locate-spin 1s linear infinite; }
+        @keyframes locate-spin { to { transform: rotate(360deg); } }
 
         #listView { padding: 0 16px; }
         .shop-card {
@@ -67,6 +91,17 @@
         .shop-card .addr { font-size: 12px; color: #6b7280; margin-top: 2px; }
         .shop-card .dist { font-size: 12px; color: #2e7d32; font-weight: 700; margin-top: 4px; }
         .shop-card .chevron { flex-shrink: 0; color: #9ca3af; }
+
+        /* Search results: product cards scroll in one horizontal row
+           instead of stacking vertically, so all matches for the query
+           are visible/swipeable at a glance. */
+        #listView.search-row {
+            display: flex; gap: 12px; overflow-x: auto; padding-bottom: 6px;
+            -webkit-overflow-scrolling: touch;
+        }
+        #listView.search-row .product-card {
+            flex: 0 0 260px; margin-bottom: 0;
+        }
 
         .product-card {
             border: 1px solid #eee; border-radius: 12px; padding: 12px; margin-bottom: 10px;
@@ -131,8 +166,11 @@
 
 
         .leaflet-popup-content { font-size: 13px; min-width: 160px; }
+        .popup-shop-photo {
+            display: block; width: 100%; height: 90px; object-fit: cover;
+            border-radius: 6px; margin-bottom: 6px;
+        }
         .popup-shop-name { font-weight: 700; margin-bottom: 4px; }
-        .popup-product { display: flex; justify-content: space-between; margin-top: 2px; }
         .popup-actions { margin-top: 8px; }
         .popup-actions a {
             display: inline-block; background: #2e7d32; color: #fff; text-decoration: none;
@@ -165,13 +203,17 @@
            staying pinned to a narrow phone-sized column. */
         @media (min-width: 768px) {
             body { max-width: 100%; padding: 0 40px 76px; }
-            .topbar, .search-wrap, .radius-row, .view-toggle, #statusMsg, #mapView { padding-left: 0; padding-right: 0; }
+            .topbar, .search-wrap, .radius-row, .filter-row, .view-toggle, #statusMsg, #mapView { padding-left: 0; padding-right: 0; }
             #map { height: 480px; }
             #listView {
                 display: grid;
                 grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
                 gap: 14px;
                 padding: 0;
+            }
+            #listView.search-row {
+                display: flex;
+                overflow-x: auto;
             }
             .shop-card, .product-card { margin-bottom: 0; }
             .bottom-nav { max-width: 100%; padding-left: 40px; padding-right: 40px; }
@@ -200,6 +242,13 @@
     </form>
 </div>
 
+<div class="filter-row" id="categoryFilterRow">
+    <button type="button" class="filter-chip{% if not selected_category %} active{% endif %}" data-category="">{% trans "All" %}</button>
+    {% for value, label in category_choices %}
+    <button type="button" class="filter-chip{% if selected_category == value %} active{% endif %}" data-category="{{ value }}">{{ label }}</button>
+    {% endfor %}
+</div>
+
 <div class="radius-row">
     <span id="shopCountLabel">{% trans "Finding shops near you..." %}</span>
     <select id="radiusSelect">
@@ -224,6 +273,13 @@
         <button type="button" id="retryLocationBtn">{% trans "Update my location" %}</button>
     </div>
     <div id="map"></div>
+    <button type="button" id="locateMeBtn" class="locate-btn"
+            aria-label="{% trans 'Use my current location' %}" title="{% trans 'Use my current location' %}">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/>
+            <path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>
+        </svg>
+    </button>
 </div>
 <div id="listView"></div>
 
@@ -272,6 +328,7 @@
 
     const productInput = document.getElementById('productInput');
     const radiusSelect = document.getElementById('radiusSelect');
+    const categoryFilterRow = document.getElementById('categoryFilterRow');
     const statusMsg = document.getElementById('statusMsg');
     const shopCountLabel = document.getElementById('shopCountLabel');
     const listView = document.getElementById('listView');
@@ -281,12 +338,32 @@
     const locationBanner = document.getElementById('locationBanner');
     const locationBannerText = document.getElementById('locationBannerText');
     const retryLocationBtn = document.getElementById('retryLocationBtn');
+    const locateMeBtn = document.getElementById('locateMeBtn');
 
     let map = null;
     let markers = [];
     let userLat = savedLat;
     let userLng = savedLng;
     let usingSavedLocation = true;
+    let selectedCategory = categoryFilterRow.querySelector('.filter-chip.active')?.dataset.category || '';
+    // The view Leaflet should show once the map is actually visible.
+    // Needed because fitBounds()/setView() give wrong results when run
+    // against a hidden (display:none) container -- see showMap().
+    let pendingMapView = null;
+    // List view is the default on load, before either toggle button has
+    // been clicked -- tracked explicitly rather than read from
+    // mapView.style.display, which stays '' (not 'none') until showList()
+    // sets it, even though the CSS class already hides it.
+    let mapViewVisible = false;
+
+    categoryFilterRow.addEventListener('click', function (e) {
+        const chip = e.target.closest('.filter-chip');
+        if (!chip) return;
+        categoryFilterRow.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+        chip.classList.add('active');
+        selectedCategory = chip.dataset.category || '';
+        search();
+    });
 
     function updateLocationBanner() {
         if (usingSavedLocation) {
@@ -320,6 +397,31 @@
         );
     });
 
+    locateMeBtn.addEventListener('click', function () {
+        if (!navigator.geolocation) {
+            setStatus('{% trans "This browser does not support location access." %}', true);
+            return;
+        }
+        locateMeBtn.classList.add('locating');
+        navigator.geolocation.getCurrentPosition(
+            function (position) {
+                userLat = position.coords.latitude;
+                userLng = position.coords.longitude;
+                usingSavedLocation = false;
+                updateLocationBanner();
+                locateMeBtn.classList.remove('locating');
+                // A fresh fix, not just a re-center -- shops within
+                // range can change, so re-run the full search.
+                search();
+            },
+            function () {
+                locateMeBtn.classList.remove('locating');
+                setStatus('{% trans "Could not get your location. Check that location access is allowed for this site, and that you are on a secure (https) connection." %}', true);
+            },
+            { enableHighAccuracy: true, timeout: 8000 }
+        );
+    });
+
     function setStatus(text, isError) {
         statusMsg.textContent = text || '';
         statusMsg.classList.toggle('error', !!isError);
@@ -330,6 +432,7 @@
         mapBtn.classList.remove('active');
         listView.style.display = 'block';
         mapView.style.display = 'none';
+        mapViewVisible = false;
     }
 
     function showMap() {
@@ -337,9 +440,16 @@
         listBtn.classList.remove('active');
         listView.style.display = 'none';
         mapView.style.display = 'block';
+        mapViewVisible = true;
         if (map) {
-            // Leaflet needs a resize kick after being unhidden.
-            setTimeout(() => map.invalidateSize(), 50);
+            // Leaflet needs a resize kick after being unhidden, and the
+            // view (center/zoom) needs to be reapplied afterward -- any
+            // fitBounds/setView that ran while the map was hidden was
+            // computed against a zero-size container and is wrong.
+            setTimeout(() => {
+                map.invalidateSize();
+                applyPendingMapView();
+            }, 50);
         }
     }
     listBtn.addEventListener('click', showList);
@@ -361,14 +471,14 @@
     }
 
     function popupHtml(shop) {
-        let rows = shop.products.slice(0, 4).map(p => (
-            `<div class="popup-product"><span>${p.name}</span><span>₹${p.price}</span></div>`
-        )).join('');
         const viewUrl = shop.shop_url;
+        const photoHtml = shop.shop_photo
+            ? `<img class="popup-shop-photo" src="${shop.shop_photo}" alt="${shop.shop_name}">`
+            : '';
         return `
+            ${photoHtml}
             <div class="popup-shop-name">${shop.shop_name}</div>
             <div>${shop.distance_km} km away</div>
-            ${rows}
             <div class="popup-actions">
                 <a href="${viewUrl}">{% trans "View Shop" %}</a>
             </div>
@@ -392,6 +502,9 @@
 
         // --- List view ---
         listView.innerHTML = '';
+        // Search results scroll as one horizontal row of product cards;
+        // the plain nearby-shops browse list stays a normal vertical list.
+        listView.classList.toggle('search-row', isSearch);
 
         if (isSearch) {
             // Each item in data.products is already a group from the
@@ -513,38 +626,92 @@
 
         // A shop-shaped pin (not the default teardrop) so shops read as
         // "a place to buy something" at a glance, distinct from the
-        // customer's own dot.
-        const shopIcon = L.divIcon({
-            className: 'shop-marker',
-            html: '<div class="shop-pin"><span>🏪</span></div><div class="shop-pin-point"></div>',
-            iconSize: [36, 44],
-            iconAnchor: [18, 44],
-            popupAnchor: [0, -40],
-        });
+        // customer's own dot. Each product category gets its own emoji
+        // and pin color so shops are visually distinguishable on the map
+        // by what they mainly sell, instead of every shop looking the
+        // same. Keys match Product.CATEGORY_CHOICES values in
+        // apps/products/models.py -- keep the two in sync.
+        const CATEGORY_ICON = {
+            groceries:    { emoji: '🛒', color: '#2e7d32' },
+            tools:        { emoji: '🔧', color: '#6d4c41' },
+            pumps_pipes:  { emoji: '🚰', color: '#0277bd' },
+            plants_seeds: { emoji: '🌱', color: '#558b2f' },
+            medicine:     { emoji: '💊', color: '#c62828' },
+        };
+        const DEFAULT_CATEGORY_ICON = { emoji: '🏪', color: '#2e7d32' };
+
+        const shopIconCache = {};
+        function shopIconFor(category) {
+            const key = category || '';
+            if (shopIconCache[key]) {
+                return shopIconCache[key];
+            }
+            const { emoji, color } = CATEGORY_ICON[key] || DEFAULT_CATEGORY_ICON;
+            const icon = L.divIcon({
+                className: 'shop-marker',
+                html: `<div class="shop-pin" style="background:${color}"><span>${emoji}</span></div><div class="shop-pin-point"></div>`,
+                iconSize: [36, 44],
+                iconAnchor: [18, 44],
+                popupAnchor: [0, -40],
+            });
+            shopIconCache[key] = icon;
+            return icon;
+        }
 
         shops.forEach(shop => {
-            const marker = L.marker([shop.latitude, shop.longitude], { icon: shopIcon }).addTo(map);
+            const marker = L.marker([shop.latitude, shop.longitude], { icon: shopIconFor(shop.category) }).addTo(map);
             marker.bindPopup(popupHtml(shop));
             markers.push(marker);
             bounds.push([shop.latitude, shop.longitude]);
         });
 
         if (bounds.length) {
-            map.fitBounds(bounds, { padding: [30, 30], maxZoom: 15 });
+            pendingMapView = { bounds };
         } else {
-            map.setView([data.user_lat, data.user_lng], 13);
+            pendingMapView = { center: [data.user_lat, data.user_lng], zoom: 13 };
+        }
+        // Only apply it immediately if the map is already visible --
+        // otherwise Leaflet computes it against a hidden container and
+        // gets it wrong (see showMap()), which is why the map used to
+        // open on the wrong location.
+        if (mapViewVisible) {
+            applyPendingMapView();
         }
     }
+
+    function applyPendingMapView() {
+    if (!map || !pendingMapView) return;
+    // Extra bottom padding (vs. top) so the fitted content -- and the
+    // user's own location marker within it -- settles higher up in
+    // the map instead of hugging the bottom edge.
+    if (pendingMapView.bounds) {
+        map.fitBounds(pendingMapView.bounds, {
+            paddingTopLeft: [30, 30],
+            paddingBottomRight: [30, 90],
+            maxZoom: 15,
+        });
+    } else {
+        map.setView(pendingMapView.center, pendingMapView.zoom);
+        // No bounds to pad around here (just the user's point), so
+        // nudge the view up by panning a fixed pixel amount instead.
+        map.panBy([0, 100], { animate: false });
+    }
+}
 
     function syncUrl(q) {
         // Keep the address bar in sync with the current search so that
         // pressing "back" from a product page returns here with the same
-        // query still remembered, instead of a blank search box.
+        // query and category filter still remembered.
         const url = new URL(window.location.href);
         if (q) {
             url.searchParams.set('q', q);
         } else {
             url.searchParams.delete('q');
+        }
+        if (selectedCategory) {
+            url.searchParams.set('category', selectedCategory);
+        } else {
+            url.searchParams.delete('category');
         }
         history.replaceState(null, '', url);
     }
@@ -584,6 +751,9 @@
         });
         if (q) {
             params.set('q', q);
+        }
+        if (selectedCategory) {
+            params.set('category', selectedCategory);
         }
 
         fetch(`${NEARBY_API_URL}?${params.toString()}`)

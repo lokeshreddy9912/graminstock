@@ -34,10 +34,18 @@
         }
         .hours-row { display: flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 12px; color: #6b7280; }
         .hours-row svg { flex-shrink: 0; color: #9ca3af; }
-        .badge-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-        .fulfillment-pill { font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 20px; }
+        .badge-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; }
+        .fulfillment-pill {
+            display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+            font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 20px; line-height: 1.2;
+        }
         .fulfillment-pill.yes { background: #e8f5e9; color: #1b5e20; }
         .fulfillment-pill.no { background: #f3f4f6; color: #9ca3af; }
+        .fulfillment-pill.map-pill {
+            background: #e3f2fd; color: #1565c0; text-decoration: none;
+            font-size: 13px; font-weight: 800; padding: 7px 14px;
+        }
+        .fulfillment-pill.map-pill svg { flex-shrink: 0; }
         .shop-phone {
             display: inline-flex; align-items: center; gap: 5px; margin-top: 10px;
             font-size: 13px; font-weight: 600; color: #2e7d32; text-decoration: none;
@@ -59,11 +67,11 @@
         .stock-pill.low { background: #fff8e1; color: #f9a825; }
         .stock-pill.out { background: #fdecea; color: #c62828; }
         .product-card .photo-box {
-            width: 100%; height: 130px;
+            width: 100%; aspect-ratio: 1 / 1;
             position: relative; border-radius: 8px; background: #f4f7f4; margin-bottom: 8px; overflow: hidden;
         }
         .product-card .photo-box img {
-            width: 100%; height: 100%; object-fit: contain;
+            width: 100%; height: 100%; object-fit: cover;
         }
         .product-card .no-photo {
             width: 100%; height: 100%;
@@ -125,6 +133,13 @@
         {% endif %}
         {% if shop.pickup_available %}
             <span class="fulfillment-pill yes">{% trans "🏬 Pickup" %}</span>
+            {% if shop.latitude and shop.longitude %}
+                <a class="fulfillment-pill map-pill" target="_blank" rel="noopener"
+                   href="https://www.google.com/maps/search/?api=1&query={{ shop.latitude }},{{ shop.longitude }}">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+                    {% trans "Go to Map" %}
+                </a>
+            {% endif %}
         {% else %}
             <span class="fulfillment-pill no">{% trans "🏬 No pickup" %}</span>
         {% endif %}

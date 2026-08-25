@@ -39,6 +39,122 @@
             margin-bottom: 16px;
             margin-right: auto;
         }
+        .photo-options {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+        .photo-btn {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 10px 12px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            background: #f4f7f4;
+            color: #1f2937;
+            font-size: 14px;
+            font-family: inherit;
+            cursor: pointer;
+        }
+        .photo-btn:active {
+            background: #e5e9e5;
+        }
+        .photo-preview-wrap {
+            display: none;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+        .photo-preview-wrap.has-photo {
+            display: flex;
+        }
+        .photo-preview-wrap img {
+            width: 64px;
+            height: 64px;
+            object-fit: cover;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+        }
+        .photo-preview-wrap .remove-photo {
+            font-size: 13px;
+            color: #b91c1c;
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 0;
+            text-decoration: underline;
+        }
+        .camera-modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: #000;
+            z-index: 1000;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        .camera-modal.open {
+            display: flex;
+        }
+        .camera-modal video,
+        .camera-modal .camera-flash {
+            width: 100%;
+            flex: 1;
+            min-height: 0;
+            object-fit: cover;
+            background: #000;
+        }
+        .camera-modal .camera-flash {
+            position: absolute;
+            inset: 0;
+            background: #fff;
+            opacity: 0;
+            pointer-events: none;
+        }
+        .camera-modal .camera-flash.flash {
+            animation: camera-flash-anim .25s ease-out;
+        }
+        @keyframes camera-flash-anim {
+            0% { opacity: .85; }
+            100% { opacity: 0; }
+        }
+        .camera-controls {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 18px 24px calc(18px + env(safe-area-inset-bottom, 0px));
+            background: #000;
+            flex-shrink: 0;
+        }
+        .camera-controls button {
+            background: none;
+            border: none;
+            color: #fff;
+            font-family: inherit;
+            font-size: 14px;
+            cursor: pointer;
+            padding: 8px;
+        }
+        .camera-controls .shutter-btn {
+            width: 62px;
+            height: 62px;
+            padding: 0;
+            border-radius: 50%;
+            border: 4px solid #fff !important;
+            background: #fff !important;
+        }
+        .camera-controls .shutter-btn:active {
+            background: #ddd !important;
+        }
+        .camera-error {
+            color: #fff;
+            text-align: center;
+            padding: 40px 20px;
+            font-size: 14px;
+        }
     </style>
 </head>
 <body>
@@ -98,11 +214,161 @@
             <input type="number" id="low_stock_threshold" name="low_stock_threshold" placeholder="{% trans 'e.g. 5' %}" min="0" step="1">
             <p class="hint">{% trans "You'll be flagged when stock falls to or below this number. Leave blank for default (5)." %}</p>
 
-            <label for="photo">{% trans "Product Photo" %}</label>
-            <input type="file" id="photo" name="photo" accept="image/*">
+            <label>{% trans "Product Photo" %}</label>
+            <p class="hint">{% trans "Place the product on a plain white background for best results, whether you take a new photo or upload one." %}</p>
+
+            <div class="photo-options">
+                <button type="button" class="photo-btn" id="takePhotoBtn">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                    {% trans "Take Photo" %}
+                </button>
+                <button type="button" class="photo-btn" id="chooseGalleryBtn">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+                    {% trans "Choose from Gallery" %}
+                </button>
+            </div>
+
+            <!-- Fallback for browsers without live camera support: opens the OS camera app directly -->
+            <input type="file" id="cameraInput" accept="image/*" capture="environment" style="display:none;">
+            <!-- Gallery input: no capture attribute, so it opens the normal file/photo picker -->
+            <input type="file" id="galleryInput" accept="image/*" style="display:none;">
+            <!-- Actual field submitted with the form -->
+            <input type="file" id="photo" name="photo" accept="image/*" style="display:none;">
+
+            <div class="photo-preview-wrap" id="photoPreviewWrap">
+                <img id="photoPreviewImg" src="" alt="{% trans 'Selected product photo' %}">
+                <button type="button" class="remove-photo" id="removePhotoBtn">{% trans "Remove" %}</button>
+            </div>
 
             <button type="submit">{% trans "Add Product" %}</button>
         </form>
+
+        <!-- Live in-page camera -->
+        <div class="camera-modal" id="cameraModal">
+            <video id="cameraVideo" autoplay playsinline muted></video>
+            <div class="camera-flash" id="cameraFlash"></div>
+            <canvas id="cameraCanvas" style="display:none;"></canvas>
+            <div class="camera-controls">
+                <button type="button" id="cameraCancelBtn">{% trans "Cancel" %}</button>
+                <button type="button" class="shutter-btn" id="cameraShutterBtn" aria-label="{% trans 'Capture photo' %}"></button>
+                <button type="button" id="cameraSwitchBtn">{% trans "Flip" %}</button>
+            </div>
+        </div>
+
+        <script>
+            (function () {
+                var cameraInput = document.getElementById('cameraInput');
+                var galleryInput = document.getElementById('galleryInput');
+                var photoInput = document.getElementById('photo');
+                var previewWrap = document.getElementById('photoPreviewWrap');
+                var previewImg = document.getElementById('photoPreviewImg');
+
+                var cameraModal = document.getElementById('cameraModal');
+                var cameraVideo = document.getElementById('cameraVideo');
+                var cameraCanvas = document.getElementById('cameraCanvas');
+                var cameraFlash = document.getElementById('cameraFlash');
+                var cameraStream = null;
+                var facingMode = 'environment';
+
+                function setPhotoFile(file) {
+                    var dataTransfer = new DataTransfer();
+                    dataTransfer.items.add(file);
+                    photoInput.files = dataTransfer.files;
+
+                    var reader = new FileReader();
+                    reader.onload = function (e) {
+                        previewImg.src = e.target.result;
+                        previewWrap.classList.add('has-photo');
+                    };
+                    reader.readAsDataURL(file);
+                }
+
+                function useFile(sourceInput) {
+                    var file = sourceInput.files && sourceInput.files[0];
+                    if (!file) return;
+                    setPhotoFile(file);
+                }
+
+                document.getElementById('removePhotoBtn').addEventListener('click', function () {
+                    photoInput.value = '';
+                    cameraInput.value = '';
+                    galleryInput.value = '';
+                    previewWrap.classList.remove('has-photo');
+                    previewImg.src = '';
+                });
+
+                document.getElementById('chooseGalleryBtn').addEventListener('click', function () {
+                    galleryInput.click();
+                });
+
+                cameraInput.addEventListener('change', function () { useFile(cameraInput); });
+                galleryInput.addEventListener('change', function () { useFile(galleryInput); });
+
+                function stopCamera() {
+                    if (cameraStream) {
+                        cameraStream.getTracks().forEach(function (track) { track.stop(); });
+                        cameraStream = null;
+                    }
+                    cameraVideo.srcObject = null;
+                    cameraModal.classList.remove('open');
+                }
+
+                function startCamera() {
+                    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                        // No live camera support in this browser: fall back to the OS camera app.
+                        cameraInput.click();
+                        return;
+                    }
+
+                    cameraModal.classList.add('open');
+
+                    if (cameraStream) {
+                        cameraStream.getTracks().forEach(function (track) { track.stop(); });
+                    }
+
+                    navigator.mediaDevices.getUserMedia({
+                        video: { facingMode: { ideal: facingMode } },
+                        audio: false
+                    }).then(function (stream) {
+                        cameraStream = stream;
+                        cameraVideo.srcObject = stream;
+                    }).catch(function () {
+                        // Camera permission denied or unavailable: fall back to the OS camera app.
+                        stopCamera();
+                        cameraInput.click();
+                    });
+                }
+
+                document.getElementById('takePhotoBtn').addEventListener('click', startCamera);
+                document.getElementById('cameraCancelBtn').addEventListener('click', stopCamera);
+
+                document.getElementById('cameraSwitchBtn').addEventListener('click', function () {
+                    facingMode = (facingMode === 'environment') ? 'user' : 'environment';
+                    startCamera();
+                });
+
+                document.getElementById('cameraShutterBtn').addEventListener('click', function () {
+                    if (!cameraStream) return;
+
+                    var width = cameraVideo.videoWidth;
+                    var height = cameraVideo.videoHeight;
+                    cameraCanvas.width = width;
+                    cameraCanvas.height = height;
+                    cameraCanvas.getContext('2d').drawImage(cameraVideo, 0, 0, width, height);
+
+                    cameraFlash.classList.remove('flash');
+                    void cameraFlash.offsetWidth; // restart the flash animation
+                    cameraFlash.classList.add('flash');
+
+                    cameraCanvas.toBlob(function (blob) {
+                        if (!blob) return;
+                        var file = new File([blob], 'product-photo.jpg', { type: 'image/jpeg' });
+                        setPhotoFile(file);
+                        stopCamera();
+                    }, 'image/jpeg', 0.9);
+                });
+            })();
+        </script>
 
         <p><a href="{% url 'product_list' %}">{% trans "View my products" %}</a></p>
     </div>

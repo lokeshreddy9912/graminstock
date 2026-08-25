@@ -6,6 +6,7 @@ class Shopkeeper(models.Model):
     # --- Login identity ---
     owner_name = models.CharField(max_length=100)
     mobile_number = models.CharField(max_length=15, unique=True)
+    alternate_mobile_number = models.CharField(max_length=15, blank=True, default='')
     email = models.EmailField(unique=True)
     password = models.CharField(max_length=128)
     reset_otp = models.CharField(max_length=6, blank=True, default='')

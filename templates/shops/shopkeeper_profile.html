@@ -242,6 +242,7 @@
             <span class="label">{% trans "Sales Report" %}</span>
             <svg class="chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
         </a>
+        {% if matching_customer %}
         <a class="menu-item" href="{% url 'login' %}">
     <span class="icon-wrap">
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3h2l.4 2M7 13h10l3-8H5.4M7 13L5.4 5M7 13l-1.7 3.4A1 1 0 0 0 6.2 18H17"/><circle cx="9" cy="21" r="1.5"/><circle cx="17" cy="21" r="1.5"/></svg>
@@ -249,6 +250,7 @@
     <span class="label">{% trans "Switch to Customer account" %}</span>
     <svg class="chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
 </a>
+{% endif %}
 
 
     </div>

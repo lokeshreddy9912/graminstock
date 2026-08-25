@@ -1,28 +1,55 @@
-{% load i18n %}
+{% load i18n static %}
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ LANGUAGE_CODE|default:'en' }}">
 <head>
     <meta charset="UTF-8">
     <title>{% trans "Dashboard - GraminStock" %}</title>
-    {% load static %}
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; }
-        body { max-width: 480px; margin: 0 auto; padding-bottom: 32px; background: #fff; color: #1f2937; }
+        /* Force complete reset across all window widths */
+        html, body {
+            margin: 0 !important;
+            padding: 0 !important;
+            width: 100% !important;
+            max-width: 100% !important;
+            min-width: 100% !important;
+            overflow-x: hidden !important;
+            background: #fff;
+            color: #1f2937;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
 
-        /* Hero banner */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            padding-bottom: 32px !important;
+        }
+
+        .page-content {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        /* Hero Banner - Forced Edge-to-Edge */
         .hero {
             background: linear-gradient(135deg, #1b5e20, #2e7d32);
-            padding: 18px 18px 16px;
+            padding: 18px 16px 16px;
             color: #fff;
+            width: 100% !important;
+            box-sizing: border-box;
         }
+        .hero-inner { max-width: 1100px; margin: 0 auto; }
         .hero-top { display: flex; justify-content: space-between; align-items: flex-start; }
         .hero-top h1 { font-size: 18px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
         .hero-top p { font-size: 12px; color: #d7ead8; margin-top: 3px; }
         .hero-actions { display: flex; align-items: center; gap: 12px; }
         .icon-btn {
             width: 34px; height: 34px; border-radius: 50%; background: rgba(255,255,255,0.15);
-            display: flex; align-items: center; justify-content: center; position: relative; color: #fff;
+            display: flex; align-items: center; justify-content: center; position: relative; color: #fff; text-decoration: none;
         }
         .icon-btn.avatar { background: #fff; color: #1b5e20; }
         .badge {
@@ -31,13 +58,18 @@
             display: flex; align-items: center; justify-content: center; border: 2px solid #1b5e20;
         }
 
-        /* Shop card - flush at the bottom of the hero */
+        /* Shop Card Wrapper - Forced Edge-to-Edge */
         .shop-card-wrap {
-            margin: 0 16px 0; background: #fff; border-radius: 0 0 16px 16px;
-            box-shadow: 0 6px 20px rgba(0,0,0,0.08); overflow: hidden;
+            background: #fff;
+            border-radius: 0 0 16px 16px;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+            overflow: hidden;
+            width: 100% !important;
+            margin-bottom: 8px;
         }
+        .shop-card-inner { max-width: 1100px; margin: 0 auto; padding: 0 16px; }
         .shop-card {
-            padding: 14px; display: flex; gap: 12px; align-items: center;
+            padding: 14px 0; display: flex; gap: 12px; align-items: center;
             text-decoration: none; color: inherit; width: 100%; font-family: inherit;
         }
         .shop-card img, .shop-card .no-logo {
@@ -54,16 +86,15 @@
         .status-row .state { font-weight: 700; color: #2e7d32; }
         .status-row .state.closed-text { color: #c62828; }
         .addr-row { display: flex; align-items: center; gap: 5px; margin-top: 3px; font-size: 11.5px; color: #9ca3af; }
-        .shop-card .chev { color: #c7ccd1; flex-shrink: 0; }
 
-        /* Sections */
+        /* Dashboard Sections */
         .section { padding: 22px 16px 0; }
         .section-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 14px; }
         .section-head h3 { font-size: 15px; font-weight: 700; }
         .section-head a { font-size: 12.5px; color: #2e7d32; font-weight: 600; text-decoration: none; }
 
-        /* Stats grid */
-        .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+        /* Stats Grid */
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; }
         .stat-card { border: 1px solid #f0f0f0; border-radius: 14px; padding: 16px 8px; text-align: center; }
         .stat-icon {
             width: 38px; height: 38px; border-radius: 50%; margin: 0 auto 8px;
@@ -77,12 +108,10 @@
         .stat-card .label { font-size: 11.5px; color: #6b7280; margin-top: 2px; }
         .stat-card .action { font-size: 11.5px; font-weight: 600; margin-top: 6px; display: inline-block; text-decoration: none; }
         .stat-card .action.green-link { color: #2e7d32; }
-        .stat-card .action.muted { color: #b0b6bd; }
 
-        /* Quick actions */
-        .quick-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+        /* Quick Actions Grid */
+        .quick-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 12px; }
         .quick-item { display: flex; flex-direction: column; align-items: center; gap: 8px; text-decoration: none; color: inherit; }
-        .quick-item.disabled { opacity: 0.45; pointer-events: none; }
         .quick-icon {
             width: 52px; height: 52px; border-radius: 16px; background: #f3fbf3;
             display: flex; align-items: center; justify-content: center; color: #2e7d32;
@@ -92,47 +121,40 @@
         .quick-icon.blue { background: #e8f1fd; color: #1565c0; }
         .quick-item span { font-size: 12px; font-weight: 600; text-align: center; }
 
-        /* Recent products / empty state */
-        .item-row {
-            display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid #f4f4f4;
-        }
+        /* Product List & Empty state */
+        .item-row { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid #f4f4f4; }
         .item-row:last-child { border-bottom: none; }
-        .item-row img, .item-row .no-img {
-            width: 44px; height: 44px; border-radius: 10px; object-fit: cover; background: #f4f7f4; flex-shrink: 0;
-        }
+        .item-row img, .item-row .no-img { width: 44px; height: 44px; border-radius: 10px; object-fit: cover; background: #f4f7f4; flex-shrink: 0; }
         .item-row .no-img { display: flex; align-items: center; justify-content: center; color: #c7ccd1; font-size: 11px; }
         .item-row .details { flex: 1; min-width: 0; }
         .item-row .details h4 { font-size: 13.5px; font-weight: 600; }
         .item-row .details p { font-size: 11.5px; color: #6b7280; margin-top: 2px; }
         .item-row .price { font-size: 13.5px; font-weight: 700; color: #1f2937; }
 
-        .empty-note {
-            border: 1px dashed #e5e7eb; border-radius: 12px; padding: 20px 14px; text-align: center;
-        }
+        .empty-note { border: 1px dashed #e5e7eb; border-radius: 12px; padding: 20px 14px; text-align: center; }
         .empty-note p.title { font-size: 13px; font-weight: 600; color: #6b7280; }
         .empty-note p.sub { font-size: 11.5px; color: #9ca3af; margin-top: 4px; }
     </style>
-     <link rel="stylesheet" href="{% static 'css/responsive.css' %}">
 </head>
 <body>
 
     <div class="hero">
-        <div class="hero-top">
+        <div class="hero-inner hero-top">
             <div>
-                <h1>Hello, {{ shopkeeper.owner_name }} 👋</h1>
+                <h1>{% blocktrans with name=shopkeeper.owner_name %}Hello, {{ name }}{% endblocktrans %} 👋</h1>
                 <p>{% trans "Welcome back to your store" %}</p>
             </div>
             <div class="hero-actions">
-                <a href="{% url 'shop_notifications' %}" class="icon-btn">
+                <a href="{% url 'shop_notifications' %}" class="icon-btn" aria-label="{% trans 'Notifications' %}">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
                     {% if unread_shop_notifications_count > 0 %}
                     <span class="badge">{{ unread_shop_notifications_count }}</span>
                     {% endif %}
                 </a>
-                <a href="{% url 'shopkeeper_dashboard' %}" class="icon-btn avatar">
+                <a href="{% url 'shopkeeper_dashboard' %}" class="icon-btn avatar" aria-label="{% trans 'Dashboard Home' %}">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9.5 12 3l9 6.5V21a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z"/></svg>
                 </a>
-                <a href="{% url 'shopkeeper_profile' %}" class="icon-btn">
+                <a href="{% url 'shopkeeper_profile' %}" class="icon-btn" aria-label="{% trans 'Profile' %}">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M6 21v-1a6 6 0 0 1 12 0v1"/></svg>
                 </a>
             </div>
@@ -140,142 +162,154 @@
     </div>
 
     <div class="shop-card-wrap">
-        <div class="shop-card">
-            {% if shopkeeper.shop_logo %}
-                <img src="{{ shopkeeper.shop_logo.url }}" alt="{{ shopkeeper.shop_name }}">
-            {% else %}
-                <div class="no-logo">{{ shopkeeper.shop_name|slice:":1" }}</div>
-            {% endif %}
-            <div class="info">
-                <h2>{{ shopkeeper.shop_name }}</h2>
-                <div class="status-row">
-                    <span class="dot {% if not is_open %}closed{% endif %}"></span>
-                    <span class="state {% if not is_open %}closed-text{% endif %}">{% if is_open %}Open{% else %}Closed{% endif %}</span>
-                    <span>·
-                        {% if is_open %}Closes at {{ shopkeeper.closing_time|time:"g:i A" }}
-                        {% else %}Opens at {{ shopkeeper.opening_time|time:"g:i A" }}{% endif %}
-                    </span>
-                </div>
-                <div class="addr-row">
-                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
-                    <span>{{ shopkeeper.street }}, {{ shopkeeper.village }}, {{ shopkeeper.pincode }}</span>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <div class="section">
-        <div class="section-head">
-            <h3>{% trans "Today's Overview" %}</h3>
-        </div>
-        <div class="stats-grid">
-            <div class="stat-card">
-                <div class="stat-icon green">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
-                </div>
-                <div class="num">{{ total_products }}</div>
-                <div class="label">{% trans "Total Products" %}</div>
-                <a href="{% url 'product_list' %}" class="action green-link">{% trans "Manage" %}</a>
-            </div>
-            <div class="stat-card">
-                <div class="stat-icon amber">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
-                </div>
-                <div class="num">{{ low_stock }}</div>
-                <div class="label">{% trans "Low Stock" %}</div>
-                <a href="{% url 'product_list' %}?stock=low" class="action green-link">{% trans "View" %}</a>
-            </div>
-            <div class="stat-card">
-                <div class="stat-icon red">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6M9 9l6 6"/></svg>
-                </div>
-                <div class="num">{{ out_of_stock }}</div>
-                <div class="label">{% trans "Out of Stock" %}</div>
-                <a href="{% url 'product_list' %}?stock=out" class="action green-link">{% trans "Restock" %}</a>
-            </div>
-            <div class="stat-card">
-                <div class="stat-icon grey">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 18V6a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h1"/><path d="M15 18H9"/><path d="M19 18h1a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.62L18 8h-4v10"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg>
-                </div>
-                <div class="num">{{ new_orders }}</div>
-                <div class="label">{% trans "New Orders" %}</div>
-                <a href="{% url 'shop_orders' %}" class="action green-link">{% trans "Review" %}</a>
-            </div>
-        </div>
-    </div>
-
-    <div class="section">
-        <div class="section-head">
-            <h3>{% trans "Quick Actions" %}</h3>
-        </div>
-        <div class="quick-grid" style="margin-bottom: 14px;">
-            <a href="{% url 'add_product' %}" class="quick-item">
-                <div class="quick-icon">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
-                </div>
-                <span>{% trans "Add Product" %}</span>
-            </a>
-            <a href="{% url 'product_list' %}" class="quick-item">
-                <div class="quick-icon">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
-                </div>
-                <span>{% trans "Manage Products" %}</span>
-            </a>
-            <a href="{% url 'offer_list' %}" class="quick-item">
-                <div class="quick-icon purple">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m20.59 13.41-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82Z"/><circle cx="7" cy="7" r="1"/></svg>
-                </div>
-                <span>{% trans "Offers" %}</span>
-            </a>
-        </div>
-        <div class="quick-grid">
-            <a href="{% url 'shop_orders' %}" class="quick-item">
-                <div class="quick-icon blue">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 18V6a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h1"/><path d="M15 18H9"/><path d="M19 18h1a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.62L18 8h-4v10"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg>
-                </div>
-                <span>{% trans "Orders" %}</span>
-            </a>
-            <a href="{% url 'sales_report' %}" class="quick-item">
-                <div class="quick-icon amber">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-3"/></svg>
-                </div>
-                <span>{% trans "Sales Report" %}</span>
-            </a>
-            <a href="{% url 'add_offline_sale' %}" class="quick-item">
-                <div class="quick-icon purple">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
-                </div>
-                <span>{% trans "Add Offline Sale" %}</span>
-            </a>
-        </div>
-    </div>
-
-    <div class="section">
-        <div class="section-head">
-            <h3>{% trans "Recently Added Products" %}</h3>
-            <a href="{% url 'product_list' %}">{% trans "View All" %}</a>
-        </div>
-        {% if recent_products %}
-            {% for product in recent_products %}
-            <div class="item-row">
-                {% if product.photo %}
-                    <img src="{{ product.photo.url }}" alt="{{ product.name }}">
+        <div class="shop-card-inner">
+            <div class="shop-card">
+                {% if shopkeeper.shop_logo %}
+                    <img src="{{ shopkeeper.shop_logo.url }}" alt="{{ shopkeeper.shop_name }}">
                 {% else %}
-                    <div class="no-img">{% trans "No img" %}</div>
+                    <div class="no-logo">{{ shopkeeper.shop_name|slice:":1" }}</div>
                 {% endif %}
-                <div class="details">
-                    <h4>{{ product.name }}</h4>
-                    <p>{{ product.get_category_display }} · Stock: {{ product.stock }}</p>
+                <div class="info">
+                    <h2>{{ shopkeeper.shop_name }}</h2>
+                    <div class="status-row">
+                        <span class="dot {% if not is_open %}closed{% endif %}"></span>
+                        <span class="state {% if not is_open %}closed-text{% endif %}">
+                            {% if is_open %}{% trans "Open" %}{% else %}{% trans "Closed" %}{% endif %}
+                        </span>
+                        <span>·
+                            {% if is_open %}
+                                {% blocktrans with time=shopkeeper.closing_time|time:"g:i A" %}Closes at {{ time }}{% endblocktrans %}
+                            {% else %}
+                                {% blocktrans with time=shopkeeper.opening_time|time:"g:i A" %}Opens at {{ time }}{% endblocktrans %}
+                            {% endif %}
+                        </span>
+                    </div>
+                    <div class="addr-row">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+                        <span>{{ shopkeeper.street }}, {{ shopkeeper.village }}, {{ shopkeeper.pincode }}</span>
+                    </div>
                 </div>
-                <div class="price">₹{{ product.price }}</div>
             </div>
-            {% endfor %}
-        {% else %}
-            <div class="empty-note">
-                <p class="title">{% trans "No products yet" %}</p>
-                <p class="sub">{% trans "Add your first product to see it here" %}</p>
+        </div>
+    </div>
+
+    <div class="page-content">
+        <!-- Overview Section -->
+        <div class="section">
+            <div class="section-head">
+                <h3>{% trans "Today's Overview" %}</h3>
             </div>
-        {% endif %}
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon green">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+                    </div>
+                    <div class="num">{{ total_products|default:"0" }}</div>
+                    <div class="label">{% trans "Total Products" %}</div>
+                    <a href="{% url 'product_list' %}" class="action green-link">{% trans "Manage" %}</a>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon amber">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+                    </div>
+                    <div class="num">{{ low_stock|default:"0" }}</div>
+                    <div class="label">{% trans "Low Stock" %}</div>
+                    <a href="{% url 'product_list' %}?stock=low" class="action green-link">{% trans "View" %}</a>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon red">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6M9 9l6 6"/></svg>
+                    </div>
+                    <div class="num">{{ out_of_stock|default:"0" }}</div>
+                    <div class="label">{% trans "Out of Stock" %}</div>
+                    <a href="{% url 'product_list' %}?stock=out" class="action green-link">{% trans "Restock" %}</a>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon grey">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 18V6a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h1"/><path d="M15 18H9"/><path d="M19 18h1a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.62L18 8h-4v10"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg>
+                    </div>
+                    <div class="num">{{ new_orders|default:"0" }}</div>
+                    <div class="label">{% trans "New Orders" %}</div>
+                    <a href="{% url 'shop_orders' %}" class="action green-link">{% trans "Review" %}</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions Section -->
+        <div class="section">
+            <div class="section-head">
+                <h3>{% trans "Quick Actions" %}</h3>
+            </div>
+            <div class="quick-grid" style="margin-bottom: 12px;">
+                <a href="{% url 'add_product' %}" class="quick-item">
+                    <div class="quick-icon">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+                    </div>
+                    <span>{% trans "Add Product" %}</span>
+                </a>
+                <a href="{% url 'product_list' %}" class="quick-item">
+                    <div class="quick-icon">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+                    </div>
+                    <span>{% trans "Manage Products" %}</span>
+                </a>
+                <a href="{% url 'offer_list' %}" class="quick-item">
+                    <div class="quick-icon purple">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m20.59 13.41-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82Z"/><circle cx="7" cy="7" r="1"/></svg>
+                    </div>
+                    <span>{% trans "Offers" %}</span>
+                </a>
+            </div>
+            <div class="quick-grid">
+                <a href="{% url 'shop_orders' %}" class="quick-item">
+                    <div class="quick-icon blue">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 18V6a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h1"/><path d="M15 18H9"/><path d="M19 18h1a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.62L18 8h-4v10"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg>
+                    </div>
+                    <span>{% trans "Orders" %}</span>
+                </a>
+                <a href="{% url 'sales_report' %}" class="quick-item">
+                    <div class="quick-icon amber">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-3"/></svg>
+                    </div>
+                    <span>{% trans "Sales Report" %}</span>
+                </a>
+                <a href="{% url 'add_offline_sale' %}" class="quick-item">
+                    <div class="quick-icon purple">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+                    </div>
+                    <span>{% trans "Add Offline Sale" %}</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- Recent Products Section -->
+        <div class="section">
+            <div class="section-head">
+                <h3>{% trans "Recently Added Products" %}</h3>
+                <a href="{% url 'product_list' %}">{% trans "View All" %}</a>
+            </div>
+            {% if recent_products %}
+                {% for product in recent_products %}
+                <div class="item-row">
+                    {% if product.photo %}
+                        <img src="{{ product.photo.url }}" alt="{{ product.name }}">
+                    {% else %}
+                        <div class="no-img">{% trans "No img" %}</div>
+                    {% endif %}
+                    <div class="details">
+                        <h4>{{ product.name }}</h4>
+                        <p>{{ product.get_category_display }} · {% trans "Stock" %}: {{ product.stock }}</p>
+                    </div>
+                    <div class="price">₹{{ product.price|floatformat:2 }}</div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="empty-note">
+                    <p class="title">{% trans "No products yet" %}</p>
+                    <p class="sub">{% trans "Add your first product to see it here" %}</p>
+                </div>
+            {% endif %}
+        </div>
     </div>
 
 </body>

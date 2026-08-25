@@ -138,6 +138,10 @@
             <input type="tel" id="mobile_number" name="mobile_number" placeholder="{% trans 'Enter your mobile number' %}"
                    pattern="[6-9][0-9]{9}" maxlength="10" title="{% trans 'Enter a valid 10-digit mobile number' %}" required autocomplete="off">
 
+            <label for="alternate_mobile_number">{% trans "Alternate Mobile Number" %} <span style="font-weight:400; color:#9ca3af;">({% trans "optional" %})</span></label>
+            <input type="tel" id="alternate_mobile_number" name="alternate_mobile_number" placeholder="{% trans 'Enter an alternate mobile number' %}"
+                   pattern="[6-9][0-9]{9}" maxlength="10" title="{% trans 'Enter a valid 10-digit mobile number' %}" autocomplete="off">
+
             <label for="email">{% trans "Email" %}</label>
             <input type="email" id="email" name="email" placeholder="{% trans 'Enter your email address' %}" required autocomplete="off">
 

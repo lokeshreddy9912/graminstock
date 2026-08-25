@@ -1284,3 +1284,25 @@ msgstr "दुकान मालिक खाते में बदलें"
 
 msgid "Switch to Customer account"
 msgstr "ग्राहक खाते में बदलें"
+
+msgid "Place the product on a plain white background for best results, whether you take a new photo or upload one."
+msgstr "सर्वोत्तम परिणामों के लिए उत्पाद को सादे सफेद पृष्ठभूमि पर रखें, चाहे आप नई फोटो लें या अपलोड करें।"
+
+msgid "Go to Map"
+msgstr "मानचित्र पर जाएं"
+
+msgid "Go to Shop"
+msgstr "दुकान पर जाएं"
+
+msgid "Map View"
+msgstr "मानचित्र दृश्य"
+
+msgid "List View"
+msgstr "सूची दृश्य"
+
+
+msgid "Alternate Mobile Number"
+msgstr "वैकल्पिक मोबाइल नंबर"
+
+msgid "Address filled. Map data has no house/shop number for this spot -- please type it in manually."
+msgstr "पता भर दिया गया है। इस स्थान के लिए घर/दुकान नंबर मानचित्र डेटा में उपलब्ध नहीं है -- कृपया इसे मैन्युअल रूप से दर्ज करें।"

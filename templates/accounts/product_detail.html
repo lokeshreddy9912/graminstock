@@ -90,6 +90,29 @@
             background: #e8f5e9; color: #1b5e20; border: 1px solid #c8e6c9;
         }
 
+        /* Quantity stepper shown in place of "Add to Cart" once the
+           product is already sitting in the customer's cart -- a small
+           compact pill rather than a full-width box. */
+                .qty-stepper-detail-outer { display: flex; justify-content: center; margin-top: 6px; margin-bottom: 16px; }
+        .qty-stepper-detail {
+            display: inline-flex; align-items: center; gap: 14px;
+            border: 1px solid #2e7d32; border-radius: 999px; background: #f3fbf3;
+            padding: 8px 12px 8px 18px;
+        }
+        .qty-stepper-detail form { display: inline-flex; }
+        .qty-stepper-detail .qty-btn {
+            background: #fff; border: 1px solid #d9e2d9; border-radius: 50%;
+            color: #2e7d32; font-size: 18px; font-weight: 700; cursor: pointer;
+            width: 32px; height: 32px; line-height: 1;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .qty-stepper-detail .qty-label {
+            font-size: 14px; color: #6b7280; font-weight: 600;
+        }
+        .qty-stepper-detail .qty-value {
+            font-size: 17px; font-weight: 700; min-width: 20px; text-align: center;
+        }
+
         .topbar h1 { flex: 1; }
         .cart-link {
             position: relative; display: flex; align-items: center; justify-content: center;
@@ -224,10 +247,22 @@
     </a>
 
     {% if product.in_stock %}
-        <form method="POST" action="{% url 'add_to_cart' product.pk %}" id="addToCartForm">
-            {% csrf_token %}
-            <button class="cart-btn" type="submit" id="addToCartBtn">{% trans "Add to Cart" %}</button>
-        </form>
+        <div id="addToCartWrap" {% if cart_quantity > 0 %}style="display: none;"{% endif %}>
+            <form method="POST" action="{% url 'add_to_cart' product.pk %}" id="addToCartForm">
+                {% csrf_token %}
+                <button class="cart-btn" type="submit" id="addToCartBtn">{% trans "Add to Cart" %}</button>
+            </form>
+        </div>
+
+        <div class="qty-stepper-detail-outer" id="qtyStepperOuter"
+             {% if cart_quantity == 0 %}style="display: none;"{% endif %}>
+            <div class="qty-stepper-detail" id="qtyStepperWrap" data-item-id="{{ cart_item.pk|default:'' }}">
+                <span class="qty-label">{% trans "In cart" %}</span>
+                <button type="button" class="qty-btn" id="qtyDecreaseBtn">−</button>
+                <span class="qty-value" id="qtyValue">{{ cart_quantity }}</span>
+                <button type="button" class="qty-btn" id="qtyIncreaseBtn">+</button>
+            </div>
+        </div>
     {% else %}
         <form method="POST"
               action="{% if is_notify_subscribed %}{% url 'cancel_notify_me' product.pk %}{% else %}{% url 'notify_me' product.pk %}{% endif %}"
@@ -249,13 +284,28 @@
     {% if product.in_stock %}
     <script>
         (function () {
+            var UPDATE_URL_TEMPLATE = "{% url 'update_cart_item' 999999 %}";
+            var addToCartWrap = document.getElementById('addToCartWrap');
             var form = document.getElementById('addToCartForm');
             var btn = document.getElementById('addToCartBtn');
             var cartBadge = document.getElementById('cartBadge');
             var viewCartBar = document.getElementById('viewCartBar');
             var viewCartCount = document.getElementById('viewCartCount');
 
-            function handleSubmit(e) {
+            var qtyStepperOuter = document.getElementById('qtyStepperOuter');
+            var qtyStepperWrap = document.getElementById('qtyStepperWrap');
+            var qtyValue = document.getElementById('qtyValue');
+            var qtyDecreaseBtn = document.getElementById('qtyDecreaseBtn');
+            var qtyIncreaseBtn = document.getElementById('qtyIncreaseBtn');
+
+            function updateCartUi(cartCount) {
+                cartBadge.textContent = cartCount;
+                cartBadge.classList.toggle('show', cartCount > 0);
+                viewCartCount.textContent = cartCount + (cartCount === 1 ? ' item in cart' : ' items in cart');
+                viewCartBar.classList.toggle('show', cartCount > 0);
+            }
+
+            function handleAddSubmit(e) {
                 e.preventDefault();
                 btn.disabled = true;
                 btn.textContent = 'Adding...';
@@ -268,26 +318,57 @@
                     .then(function (res) { return res.json(); })
                     .then(function (data) {
                         btn.disabled = false;
+                        btn.textContent = 'Add to Cart';
                         if (data.status === 'ok') {
-                            btn.textContent = 'Added ✓';
-                            cartBadge.textContent = data.cart_count;
-                            cartBadge.classList.add('show');
-                            viewCartCount.textContent = data.cart_count + (data.cart_count === 1 ? ' item in cart' : ' items in cart');
-                            viewCartBar.classList.add('show');
-                            setTimeout(function () { btn.textContent = 'Add to Cart'; }, 1500);
+                            updateCartUi(data.cart_count);
+                            // Swap the "Add to Cart" button for the
+                            // quantity stepper now that this product
+                            // is in the cart.
+                            qtyStepperWrap.dataset.itemId = data.cart_item_id;
+                            qtyValue.textContent = data.quantity;
+                            addToCartWrap.style.display = 'none';
+                            qtyStepperOuter.style.display = 'flex';
                         } else {
-                            btn.textContent = 'Add to Cart';
                             alert(data.message || 'Could not add to cart');
                         }
                     })
                     .catch(function () {
                         // Network/JS failure: fall back to a normal form submit
-                        form.removeEventListener('submit', handleSubmit);
+                        form.removeEventListener('submit', handleAddSubmit);
                         form.submit();
                     });
             }
 
-            form.addEventListener('submit', handleSubmit);
+            function updateQty(action) {
+                var itemId = qtyStepperWrap.dataset.itemId;
+                if (!itemId) return;
+
+                fetch(UPDATE_URL_TEMPLATE.replace('999999', itemId), {
+                    method: 'POST',
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'X-CSRFToken': form.querySelector('[name=csrfmiddlewaretoken]').value,
+                    },
+                    body: new URLSearchParams({ action: action }),
+                })
+                    .then(function (res) { return res.json(); })
+                    .then(function (data) {
+                        if (data.status !== 'ok') return;
+                        updateCartUi(data.cart_count);
+                        if (data.removed) {
+                            // Quantity hit zero -- go back to showing
+                            // the plain "Add to Cart" button.
+                            qtyStepperOuter.style.display = 'none';
+                            addToCartWrap.style.display = 'block';
+                        } else {
+                            qtyValue.textContent = data.quantity;
+                        }
+                    });
+            }
+
+            form.addEventListener('submit', handleAddSubmit);
+            qtyIncreaseBtn.addEventListener('click', function () { updateQty('increase'); });
+            qtyDecreaseBtn.addEventListener('click', function () { updateQty('decrease'); });
         })();
     </script>
     {% endif %}
