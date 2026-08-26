@@ -6,33 +6,23 @@
     <title>{% trans "My Cart - GraminStock" %}</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     {% load static %}
+    <link rel="stylesheet" href="{% static 'css/components.css' %}">
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; }
         body { max-width: 480px; margin: 0 auto; padding-bottom: 110px; background: #fff; color: #1f2937; }
 
-        .topbar {
-            display: flex; align-items: center; gap: 12px;
-            padding: 16px; border-bottom: 1px solid #f1f1f1;
-        }
-        .back-btn {
-            display: flex; align-items: center; justify-content: center;
-            width: 34px; height: 34px; border-radius: 50%; background: #f4f7f4;
-            color: #1f2937; flex-shrink: 0; text-decoration: none;
-        }
+
+
         .topbar h1 { font-size: 18px; font-weight: 700; }
 
-        .message {
-            font-size: 13px; padding: 10px 12px; border-radius: 8px;
-            margin: 12px 16px 0;
-        }
-        .message.success { background: #e8f5e9; color: #1b5e20; }
-        .message.error { background: #fdecea; color: #c62828; }
+        .message { margin: 12px 16px 0; }
+
 
         .empty-state {
             display: flex; flex-direction: column; align-items: center;
             text-align: center; padding: 60px 24px; color: #6b7280;
         }
-        .empty-state svg { color: #c7ccd1; margin-bottom: 14px; }
+
         .empty-state p { font-size: 14px; margin-bottom: 18px; }
         .browse-link {
             background: #2e7d32; color: #fff; text-decoration: none;
@@ -91,23 +81,14 @@
 
         .line-total { font-size: 12px; color: #6b7280; margin-top: 6px; }
 
-        .summary-bar {
-            position: fixed; bottom: 0; left: 0; right: 0;
-            max-width: 480px; margin: 0 auto;
-            background: #fff; border-top: 1px solid #f1f1f1;
-            padding: 14px 16px; box-shadow: 0 -4px 16px rgba(0,0,0,0.06);
-        }
+        
         .summary-row {
             display: flex; justify-content: space-between; align-items: center;
             font-size: 13px; color: #6b7280; margin-bottom: 4px;
         }
-        .summary-total {
-            display: flex; justify-content: space-between; align-items: baseline;
-            margin-bottom: 12px;
-        }
+        
         .summary-total .label { font-size: 13px; color: #6b7280; }
-        .summary-total .amount { font-size: 20px; font-weight: 700; color: #1f2937; }
-
+        
       .checkout-btn {
     display: block; width: 100%; text-align: center;
     background: #2e7d32; color: #fff; font-weight: 700; font-size: 15px;

@@ -1,0 +1,599 @@
+/* =========================================================
+           RESET
+           ========================================================= */
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Arial, sans-serif;
+        }
+
+
+        /* =========================================================
+           PAGE
+           ========================================================= */
+
+        html {
+            width: 100%;
+            max-width: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            width: 100%;
+            max-width: none !important;
+            min-width: 0;
+            margin: 0 !important;
+            padding: 0 0 30px 0;
+            background: #fff;
+            color: #1f2937;
+            overflow-x: hidden;
+        }
+
+
+        /* =========================================================
+           TOP BAR
+           ========================================================= */
+
+        .topbar {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+
+            width: 100%;
+            max-width: none;
+
+            padding: 16px;
+            border-bottom: 1px solid #f1f1f1;
+        }
+
+
+        .topbar h1 {
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+
+        /* =========================================================
+           ORDER LIST
+           ========================================================= */
+
+        .order-list {
+            width: 100%;
+            max-width: none;
+
+            padding: 16px;
+        }
+
+
+        /* =========================================================
+           ORDER CARD
+           ========================================================= */
+
+        .order-card {
+            display: block;
+
+            width: 100%;
+            max-width: none;
+
+            border: 1px solid #eee;
+            border-radius: 14px;
+
+            margin-bottom: 12px;
+
+            text-decoration: none;
+            color: inherit;
+
+            overflow: hidden;
+
+            height: fit-content;
+        }
+
+
+
+        /* =========================================================
+           SHOP HEADER
+           ========================================================= */
+
+        .shop-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+
+            padding: 10px 14px;
+
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+
+        /* =========================================================
+           ORDER BODY
+           ========================================================= */
+
+        .order-body {
+            padding: 12px 14px 10px;
+        }
+
+
+        /* =========================================================
+           ORDER ITEMS
+           ========================================================= */
+
+        .order-items {
+            margin-bottom: 12px;
+        }
+
+        .order-item-row {
+            display: flex;
+            align-items: center;
+
+            gap: 10px;
+
+            padding: 8px 0;
+
+            border-bottom: 1px solid #f1f1f1;
+        }
+
+        .order-item-row:last-child {
+            border-bottom: none;
+        }
+
+
+        /* =========================================================
+           PRODUCT PHOTO
+           ========================================================= */
+
+        .item-photo {
+            width: 48px;
+            height: 48px;
+
+            border-radius: 10px;
+
+            background: #f4f7f4;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            overflow: hidden;
+
+            flex-shrink: 0;
+        }
+
+        .item-photo img {
+            display: block;
+
+            width: 100%;
+            height: 100%;
+
+            object-fit: cover;
+
+            border-radius: 10px;
+        }
+
+        .item-photo .no-photo {
+            color: #c7ccd1;
+
+            font-size: 9px;
+            text-align: center;
+        }
+
+
+        /* =========================================================
+           PRODUCT INFO
+           ========================================================= */
+
+        .order-item-info {
+            flex: 1;
+            min-width: 0;
+
+            display: flex;
+            flex-direction: column;
+
+            gap: 2px;
+        }
+
+        .order-item-name {
+            font-size: 13.5px;
+            font-weight: 700;
+            line-height: 1.2;
+
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .order-item-qty {
+            font-size: 12px;
+            color: #6b7280;
+        }
+
+
+        /* =========================================================
+           ORDER TOP
+           ========================================================= */
+
+        .order-top {
+            display: flex;
+            align-items: center;
+
+            gap: 12px;
+
+            margin-bottom: 12px;
+        }
+
+        .order-top-info {
+            flex: 1;
+            min-width: 0;
+
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+
+            gap: 4px;
+        }
+
+
+        /* =========================================================
+           SHOP PHONE
+           ========================================================= */
+
+        .shop-phone {
+            font-size: 12px;
+            color: #2e7d32;
+            font-weight: 700;
+
+            text-decoration: none;
+
+            display: inline-flex;
+            align-items: center;
+
+            gap: 4px;
+
+            margin: 0;
+        }
+
+
+        /* =========================================================
+           CHEVRON
+           ========================================================= */
+
+        .chevron {
+            flex-shrink: 0;
+            align-self: center;
+
+            color: #c7ccd1;
+        }
+
+
+        /* =========================================================
+           GO TO SHOP BUTTON
+           ========================================================= */
+
+        .go-to-shop-btn {
+            display: inline-flex;
+            align-items: center;
+
+            gap: 6px;
+
+            font-size: 12px;
+            font-weight: 700;
+
+            color: #2e7d32;
+
+            background: #e8f5e9;
+
+            border: 1px solid #c8e6c9;
+
+            padding: 6px 12px;
+
+            border-radius: 20px;
+
+            text-decoration: none;
+
+            width: fit-content;
+
+            margin: 0;
+        }
+
+
+        /* =========================================================
+           STATUS
+           ========================================================= */
+
+        .status-line {
+            margin-top: 12px;
+            margin-bottom: 8px;
+        }
+
+        .status-track {
+            position: relative;
+
+            display: flex;
+            justify-content: space-between;
+
+            margin-bottom: 6px;
+        }
+
+        .status-track::before {
+            content: "";
+
+            position: absolute;
+
+            top: 6px;
+            left: 12px;
+            right: 12px;
+
+            height: 2px;
+
+            background: #e5e7eb;
+
+            z-index: 0;
+        }
+
+        .status-track .fill {
+            position: absolute;
+
+            top: 6px;
+            left: 12px;
+
+            height: 2px;
+
+            background: #2e7d32;
+
+            z-index: 1;
+
+            transition: width 0.3s ease;
+        }
+
+        .status-dot {
+            position: relative;
+            z-index: 2;
+
+            width: 14px;
+            height: 14px;
+
+            border-radius: 50%;
+
+            background: #e5e7eb;
+
+            border: 2px solid #fff;
+        }
+
+        .status-dot.done {
+            background: #2e7d32;
+        }
+
+        .status-labels {
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .status-labels span {
+            font-size: 9.5px;
+            color: #9ca3af;
+
+            width: 60px;
+
+            text-align: center;
+        }
+
+        .status-labels span.done {
+            color: #2e7d32;
+            font-weight: 700;
+        }
+
+        .status-labels span:first-child {
+            text-align: left;
+        }
+
+        .status-labels span:last-child {
+            text-align: right;
+        }
+
+
+        /* =========================================================
+           CANCELLED
+           ========================================================= */
+
+        .cancelled-pill {
+            display: inline-block;
+
+            font-size: 11px;
+            font-weight: 700;
+
+            padding: 5px 10px;
+
+            border-radius: 20px;
+
+            background: #fdecea;
+            color: #c62828;
+
+            margin: 4px 0 8px;
+        }
+
+
+        /* =========================================================
+           ORDER BOTTOM
+           ========================================================= */
+
+        .order-bottom {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+
+            padding-top: 8px;
+
+            border-top: 1px dashed #e5e7eb;
+
+            margin-top: 8px;
+        }
+
+        .order-amount {
+            font-size: 15px;
+            font-weight: 700;
+        }
+
+        .order-date {
+            font-size: 11.5px;
+            color: #9ca3af;
+        }
+
+
+        /* =========================================================
+           EMPTY STATE
+           ========================================================= */
+
+        .empty-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+
+            text-align: center;
+
+            padding: 60px 24px;
+
+            color: #6b7280;
+        }
+
+
+        .empty-state p {
+            font-size: 14px;
+            margin-bottom: 18px;
+        }
+
+        .browse-link {
+            background: #2e7d32;
+            color: #fff;
+
+            text-decoration: none;
+
+            font-weight: 700;
+            font-size: 14px;
+
+            padding: 12px 22px;
+
+            border-radius: 10px;
+        }
+
+
+        /* =========================================================
+           TABLET
+           ========================================================= */
+
+        @media (min-width: 600px) {
+
+            html,
+            body {
+                width: 100% !important;
+                max-width: none !important;
+
+                margin: 0 !important;
+
+                padding-left: 0 !important;
+                padding-right: 0 !important;
+            }
+
+            .topbar {
+                width: 100% !important;
+                max-width: none !important;
+            }
+
+            .order-list {
+                width: 100% !important;
+                max-width: none !important;
+
+                padding-left: 24px;
+                padding-right: 24px;
+            }
+
+            .order-card {
+                width: 100% !important;
+                max-width: none !important;
+            }
+        }
+
+
+        /* =========================================================
+           DESKTOP
+           ========================================================= */
+
+        @media (min-width: 1024px) {
+
+            html {
+                width: 100% !important;
+                max-width: none !important;
+            }
+
+            body {
+                width: 100% !important;
+                max-width: none !important;
+
+                min-width: 0 !important;
+
+                margin: 0 !important;
+
+                padding-left: 0 !important;
+                padding-right: 0 !important;
+            }
+
+            .topbar {
+                width: 100% !important;
+                max-width: none !important;
+
+                padding-left: 32px;
+                padding-right: 32px;
+            }
+
+            .order-list {
+                width: 100% !important;
+                max-width: none !important;
+
+                padding-left: 32px;
+                padding-right: 32px;
+            }
+
+            .order-card {
+                width: 100% !important;
+                max-width: none !important;
+            }
+        }
+
+
+        /* =========================================================
+           LARGE DESKTOP
+           ========================================================= */
+
+        @media (min-width: 1400px) {
+
+            .topbar {
+                padding-left: 40px;
+                padding-right: 40px;
+            }
+
+            .order-list {
+                padding-left: 40px;
+                padding-right: 40px;
+            }
+        }
+
+
+        /* =========================================================
+           VERY LARGE SCREENS
+           ========================================================= */
+
+        @media (min-width: 1920px) {
+
+            .topbar {
+                padding-left: 48px;
+                padding-right: 48px;
+            }
+
+            .order-list {
+                padding-left: 48px;
+                padding-right: 48px;
+            }
+        }

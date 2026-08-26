@@ -6,6 +6,7 @@
     <title>{% trans "Offers - GraminStock" %}</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     {% load static %}
+    <link rel="stylesheet" href="{% static 'css/components.css' %}">
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; }
         body { max-width: 480px; margin: 0 auto; padding-bottom: 76px; background: #fff; color: #1f2937; }
@@ -17,6 +18,10 @@
         }
         .topbar a { color: #1f2937; display: flex; }
         .topbar h1 { font-size: 18px; font-weight: 700; }
+
+        .bottom-nav { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+            width: 100%; max-width: 480px; background: #fff; border-top: 1px solid #f1f1f1;
+            display: flex; justify-content: space-around; padding: 10px 0 12px; }
 
         .section { padding: 18px 16px 0; }
 
@@ -59,16 +64,8 @@
         .empty { color: #9ca3af; text-align: center; margin-top: 60px; font-size: 14px; }
 
         /* Bottom nav (same as home) */
-        .bottom-nav {
-            position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
-            width: 100%; max-width: 480px; background: #fff; border-top: 1px solid #f1f1f1;
-            display: flex; justify-content: space-around; padding: 10px 0 12px;
-        }
-        .nav-item {
-            display: flex; flex-direction: column; align-items: center; gap: 4px;
-            font-size: 11px; color: #9ca3af; text-decoration: none; background: none; border: none;
-        }
-        .nav-item.active { color: #2e7d32; font-weight: 700; }
+        
+
         .nav-item.disabled { color: #d1d5db; }
     </style>
      <link rel="stylesheet" href="{% static 'css/responsive.css' %}">

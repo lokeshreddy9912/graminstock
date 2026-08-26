@@ -1,8 +1,3 @@
-import re
-import random
-from datetime import timedelta
-from django.core.mail import send_mail
-from django.conf import settings
 from decimal import Decimal, InvalidOperation
 from datetime import datetime
 from django.shortcuts import render, redirect, get_object_or_404
@@ -18,6 +13,26 @@ from apps.accounts.models import Order, OrderItem, Notification, Customer
 from apps.products.models import Product
 from apps.products.views import notify_back_in_stock
 from apps.analytics.models import OfflineSale
+from apps.common.otp_utils import issue_otp, bump_otp_attempts, verify_and_consume_otp, clear_otp
+from apps.common.validators import is_valid_mobile_number, is_valid_email, is_valid_pincode, is_valid_password, parse_coord
+
+
+def _get_session_shopkeeper(request):
+    """Returns the shopkeeper logged in via this session, or None if not
+    logged in or the account no longer exists."""
+    shopkeeper_id = request.session.get('shopkeeper_id')
+    if not shopkeeper_id:
+        return None
+    return Shopkeeper.objects.filter(id=shopkeeper_id).first()
+
+
+def _issue_shopkeeper_reset_otp(shopkeeper):
+    issue_otp(
+        shopkeeper,
+        subject="Your GraminStock shop password reset OTP",
+        message="Your OTP to reset your GraminStock shop password is {otp}. It expires in 10 minutes.",
+    )
+
 
 
 def shopkeeper_signup_view(request):
@@ -54,20 +69,20 @@ def shopkeeper_signup_view(request):
             messages.error(request, "Please enter a valid owner name")
             return redirect('shopkeeper_signup')
 
-        if not re.fullmatch(r'[6-9]\d{9}', mobile_number):
+        if not is_valid_mobile_number(mobile_number):
             messages.error(request, "Enter a valid 10-digit mobile number")
             return redirect('shopkeeper_signup')
 
         # Alternate mobile number is optional -- only validate if the shopkeeper entered one
-        if alternate_mobile_number and not re.fullmatch(r'[6-9]\d{9}', alternate_mobile_number):
+        if alternate_mobile_number and not is_valid_mobile_number(alternate_mobile_number):
             messages.error(request, "Enter a valid 10-digit alternate mobile number")
             return redirect('shopkeeper_signup')
 
-        if not re.fullmatch(r'[^@\s]+@[^@\s]+\.[^@\s]+', email):
+        if not is_valid_email(email):
             messages.error(request, "Enter a valid email address")
             return redirect('shopkeeper_signup')
 
-        if len(password) < 6 or not re.search(r'[A-Za-z]', password) or not re.search(r'\d', password):
+        if not is_valid_password(password):
             messages.error(request, "Password must be at least 6 characters and include a letter and a number")
             return redirect('shopkeeper_signup')
 
@@ -79,7 +94,7 @@ def shopkeeper_signup_view(request):
             messages.error(request, "Mobile number already registered")
             return redirect('shopkeeper_signup')
 
-        if Shopkeeper.objects.filter(email=email).exists():
+        if Shopkeeper.objects.filter(email__iexact=email).exists():
             messages.error(request, "Email already registered")
             return redirect('shopkeeper_signup')
 
@@ -108,22 +123,13 @@ def shopkeeper_signup_view(request):
             messages.error(request, "Please enter your state")
             return redirect('shopkeeper_signup')
 
-        if not re.fullmatch(r'\d{6}', pincode):
+        if not is_valid_pincode(pincode):
             messages.error(request, "Enter a valid 6-digit pincode")
             return redirect('shopkeeper_signup')
 
         # --- Location (optional but recommended -- powers the nearby-shop map) ---
-        def _parse_coord(raw, lo, hi):
-            if not raw:
-                return None
-            try:
-                value = float(raw)
-            except ValueError:
-                return None
-            return value if lo <= value <= hi else None
-
-        shop_latitude = _parse_coord(latitude, -90, 90)
-        shop_longitude = _parse_coord(longitude, -180, 180)
+        shop_latitude = parse_coord(latitude, -90, 90)
+        shop_longitude = parse_coord(longitude, -180, 180)
         # Both or neither -- a lone coordinate is useless and likely a bad submission.
         if (shop_latitude is None) != (shop_longitude is None):
             shop_latitude = None
@@ -205,10 +211,11 @@ def shopkeeper_login_view(request):
             messages.error(request, "Invalid mobile number or password")
             return redirect('shopkeeper_login')
 
-        # Switching to this shopkeeper: just (re)set the key. No need to
-        # flush the whole session -- a customer may be logged in in the
-        # same browser (different tab) and shouldn't get logged out just
-        # because a shopkeeper logs in here.
+        # Rotate the session key on login to prevent session fixation,
+        # without flushing session data -- a customer may be logged in in
+        # the same browser (different tab) and shouldn't get logged out
+        # just because a shopkeeper logs in here.
+        request.session.cycle_key()
         request.session['shopkeeper_id'] = shopkeeper.id
 
         if not shopkeeper.is_approved:
@@ -219,34 +226,42 @@ def shopkeeper_login_view(request):
     return render(request, 'shops/shopkeeper_login.html')
 def shopkeeper_forgot_password_view(request):
     """Step 1: shopkeeper enters their registered email. An OTP is
-    generated and emailed to them automatically."""
+    generated and emailed to them automatically.
+
+    If the shopkeeper is already logged in (e.g. came here from
+    "Change Password" in their profile), only their own registered
+    email is accepted — any other email is rejected as invalid.
+    """
+    logged_in_shopkeeper = _get_session_shopkeeper(request)
+
     if request.method == 'POST':
         email = request.POST.get('email', '').strip()
 
-        try:
-            shopkeeper = Shopkeeper.objects.get(email__iexact=email)
-        except Shopkeeper.DoesNotExist:
+        if logged_in_shopkeeper and email.lower() != logged_in_shopkeeper.email.lower():
+            messages.error(request, "Invalid email address. Please use your registered login email.")
+            return redirect('shopkeeper_forgot_password')
+
+        # .first() rather than .get(): email uniqueness is enforced
+        # case-insensitively at signup/edit now, but this stays tolerant of
+        # any case-variant duplicates that predate that check.
+        shopkeeper = Shopkeeper.objects.filter(email__iexact=email).first()
+        if not shopkeeper:
             messages.error(request, "No shop account found with that email address")
             return redirect('shopkeeper_forgot_password')
 
-        otp = f"{random.randint(0, 999999):06d}"
-        shopkeeper.reset_otp = otp
-        shopkeeper.reset_otp_expires_at = timezone.now() + timedelta(minutes=10)
-        shopkeeper.save(update_fields=['reset_otp', 'reset_otp_expires_at'])
-
-        send_mail(
-            subject="Your GraminStock shop password reset OTP",
-            message=f"Your OTP to reset your GraminStock shop password is {otp}. It expires in 10 minutes.",
-            from_email=settings.DEFAULT_FROM_EMAIL,
-            recipient_list=[shopkeeper.email],
-            fail_silently=False,
-        )
+        _issue_shopkeeper_reset_otp(shopkeeper)
 
         request.session['shop_reset_id'] = shopkeeper.id
+        request.session.pop('shop_reset_otp_attempts', None)
         messages.success(request, "An OTP has been sent to your email address.")
         return redirect('shopkeeper_verify_otp')
 
-    return render(request, 'shops/forgot_password.html')
+    return render(request, 'shops/forgot_password.html', {
+        'logged_in_email': logged_in_shopkeeper.email if logged_in_shopkeeper else '',
+    })
+
+
+MAX_OTP_ATTEMPTS = 5
 
 
 def shopkeeper_verify_otp_view(request):
@@ -265,18 +280,21 @@ def shopkeeper_verify_otp_view(request):
     if request.method == 'POST':
         entered_otp = request.POST.get('otp', '').strip()
 
-        if not shopkeeper.reset_otp or shopkeeper.reset_otp != entered_otp:
+        if bump_otp_attempts(request, 'shop_reset_otp_attempts', MAX_OTP_ATTEMPTS):
+            clear_otp(shopkeeper)
+            request.session.pop('shop_reset_otp_attempts', None)
+            messages.error(request, "Too many incorrect attempts. Please request a new OTP.")
+            return redirect('shopkeeper_forgot_password')
+
+        result = verify_and_consume_otp(shopkeeper, entered_otp)
+        if result == 'invalid':
             messages.error(request, "Invalid OTP")
             return redirect('shopkeeper_verify_otp')
-
-        if not shopkeeper.reset_otp_expires_at or timezone.now() > shopkeeper.reset_otp_expires_at:
+        if result == 'expired':
             messages.error(request, "OTP has expired. Please request a new one.")
             return redirect('shopkeeper_forgot_password')
 
-        shopkeeper.reset_otp = ''
-        shopkeeper.reset_otp_expires_at = None
-        shopkeeper.save(update_fields=['reset_otp', 'reset_otp_expires_at'])
-
+        request.session.pop('shop_reset_otp_attempts', None)
         request.session['shop_reset_otp_verified'] = True
         return redirect('shopkeeper_reset_password')
 
@@ -294,18 +312,8 @@ def shopkeeper_resend_otp_view(request):
         request.session.pop('shop_reset_id', None)
         return redirect('shopkeeper_forgot_password')
 
-    otp = f"{random.randint(0, 999999):06d}"
-    shopkeeper.reset_otp = otp
-    shopkeeper.reset_otp_expires_at = timezone.now() + timedelta(minutes=10)
-    shopkeeper.save(update_fields=['reset_otp', 'reset_otp_expires_at'])
-
-    send_mail(
-        subject="Your GraminStock shop password reset OTP",
-        message=f"Your OTP to reset your GraminStock shop password is {otp}. It expires in 10 minutes.",
-        from_email=settings.DEFAULT_FROM_EMAIL,
-        recipient_list=[shopkeeper.email],
-        fail_silently=False,
-    )
+    _issue_shopkeeper_reset_otp(shopkeeper)
+    request.session.pop('shop_reset_otp_attempts', None)
 
     messages.success(request, "A new OTP has been sent to your email address.")
     return redirect('shopkeeper_verify_otp')
@@ -331,7 +339,7 @@ def shopkeeper_reset_password_view(request):
         new_password = request.POST.get('new_password', '')
         confirm_password = request.POST.get('confirm_password', '')
 
-        if len(new_password) < 6 or not re.search(r'[A-Za-z]', new_password) or not re.search(r'\d', new_password):
+        if not is_valid_password(new_password):
             messages.error(request, "Password must be at least 6 characters and include a letter and a number")
             return redirect('shopkeeper_reset_password')
 
@@ -362,9 +370,9 @@ def shopkeeper_logout_view(request):
 
 @never_cache
 def shopkeeper_pending_view(request):
-    if not request.session.get('shopkeeper_id'):
+    shopkeeper = _get_session_shopkeeper(request)
+    if not shopkeeper:
         return redirect('shopkeeper_login')
-    shopkeeper = Shopkeeper.objects.get(id=request.session['shopkeeper_id'])
     if shopkeeper.is_approved:
         return redirect('shopkeeper_dashboard')
     return render(request, 'shops/shopkeeper_pending.html', {'shopkeeper': shopkeeper})
@@ -372,10 +380,9 @@ def shopkeeper_pending_view(request):
 
 @never_cache
 def shopkeeper_dashboard_view(request):
-    if not request.session.get('shopkeeper_id'):
+    shopkeeper = _get_session_shopkeeper(request)
+    if not shopkeeper:
         return redirect('shopkeeper_login')
-
-    shopkeeper = Shopkeeper.objects.get(id=request.session['shopkeeper_id'])
     if not shopkeeper.is_approved:
         return redirect('shopkeeper_pending')
 
@@ -407,25 +414,11 @@ def shopkeeper_dashboard_view(request):
     return render(request, 'shops/shopkeeper_dashboard.html', context)
 
 
-ORDER_NEXT_STATUS = {
-    'placed': 'confirmed',
-    'confirmed': 'out_for_delivery',
-    'out_for_delivery': 'delivered',
-}
-ORDER_ACTION_LABELS = {
-    'confirmed': 'confirmed',
-    'out_for_delivery': 'marked out for delivery',
-    'delivered': 'marked delivered',
-    'cancelled': 'cancelled',
-}
-
-
 @never_cache
 def shop_orders_view(request):
-    if not request.session.get('shopkeeper_id'):
+    shopkeeper = _get_session_shopkeeper(request)
+    if not shopkeeper:
         return redirect('shopkeeper_login')
-
-    shopkeeper = Shopkeeper.objects.get(id=request.session['shopkeeper_id'])
     if not shopkeeper.is_approved:
         return redirect('shopkeeper_pending')
 
@@ -435,7 +428,7 @@ def shop_orders_view(request):
         'all': all_orders_qs.count(),
         'placed': all_orders_qs.filter(status='placed').count(),
         'confirmed': all_orders_qs.filter(status='confirmed').count(),
-        'placed':all_orders_qs.filter(status='placed').count(),
+        'packed': all_orders_qs.filter(status='packed').count(),
         'out_for_delivery': all_orders_qs.filter(status='out_for_delivery').count(),
         'delivered': all_orders_qs.filter(status='delivered').count(),
         'cancelled': all_orders_qs.filter(status='cancelled').count(),
@@ -471,24 +464,32 @@ def shop_orders_view(request):
 
 @never_cache
 def update_order_status_view(request, pk):
-    if not request.session.get('shopkeeper_id'):
+    shopkeeper = _get_session_shopkeeper(request)
+    if not shopkeeper:
         return redirect('shopkeeper_login')
-
-    shopkeeper = Shopkeeper.objects.get(id=request.session['shopkeeper_id'])
+    if not shopkeeper.is_approved:
+        return redirect('shopkeeper_pending')
     order = get_object_or_404(Order, pk=pk, shopkeeper=shopkeeper)
 
     if request.method == 'POST':
         action = request.POST.get('action')
 
         if action == 'cancel':
-            if order.status in _cancellable_statuses(order):
-                # Stock is deducted the moment the order is placed (see
-                # apps.accounts.views.checkout_view), so any cancellation
-                # -- at any status -- needs to give that stock back.
-                _restock_order_items(order)
+            # Lock the order row and re-check its status under the lock, so
+            # a near-simultaneous cancel from the customer's side can't race
+            # this one into restocking the same order twice.
+            with transaction.atomic():
+                locked_order = Order.objects.select_for_update().get(pk=order.pk)
+                cancelled = locked_order.status in _cancellable_statuses(order)
+                if cancelled:
+                    # Stock is deducted the moment the order is placed (see
+                    # apps.accounts.views.checkout_view), so any cancellation
+                    # -- at any status -- needs to give that stock back.
+                    _restock_order_items(order)
+                    locked_order.status = 'cancelled'
+                    locked_order.save(update_fields=['status'])
 
-                order.status = 'cancelled'
-                order.save(update_fields=['status'])
+            if cancelled:
                 messages.success(request, f"Order #{order.shop_order_number} was cancelled.")
                 Notification.notify_customer(
                     order.customer, 'order_cancelled',
@@ -530,10 +531,9 @@ def update_order_status_view(request, pk):
 
 @never_cache
 def sales_report_view(request):
-    if not request.session.get('shopkeeper_id'):
+    shopkeeper = _get_session_shopkeeper(request)
+    if not shopkeeper:
         return redirect('shopkeeper_login')
-
-    shopkeeper = Shopkeeper.objects.get(id=request.session['shopkeeper_id'])
     if not shopkeeper.is_approved:
         return redirect('shopkeeper_pending')
 
@@ -563,14 +563,13 @@ def sales_report_view(request):
 
 @never_cache
 def add_offline_sale_view(request):
-    if not request.session.get('shopkeeper_id'):
+    shopkeeper = _get_session_shopkeeper(request)
+    if not shopkeeper:
         return redirect('shopkeeper_login')
-
-    shopkeeper = Shopkeeper.objects.get(id=request.session['shopkeeper_id'])
     if not shopkeeper.is_approved:
         return redirect('shopkeeper_pending')
 
-    products = shopkeeper.products.filter(stock__gt=0).order_by('name')
+    products = shopkeeper.products.filter(is_active=True, stock__gt=0).order_by('name')
 
     if request.method == 'POST':
         product_id = request.POST.get('product')
@@ -610,9 +609,6 @@ def add_offline_sale_view(request):
             except (TypeError, InvalidOperation):
                 error = "Enter a valid price."
 
-        if not error and product and product.stock < quantity:
-            error = f"Only {product.stock} in stock for {product.name}."
-
         if not error:
             sold_at = timezone.now()
             if sale_date_raw:
@@ -626,22 +622,32 @@ def add_offline_sale_view(request):
                 except (ValueError, TypeError):
                     sold_at = timezone.now()
 
-            OfflineSale.objects.create(
-                shopkeeper=shopkeeper,
-                product=product,
-                product_name=product_name,
-                quantity=quantity,
-                unit_price=unit_price,
-                sold_at=sold_at,
-                notes=notes,
-            )
+            # Lock the product row (if any) so a concurrent offline sale or
+            # online order against the same product can't race this check.
+            with transaction.atomic():
+                if product:
+                    product = Product.objects.select_for_update().get(pk=product.pk)
+                    if product.stock < quantity:
+                        error = f"Only {product.stock} in stock for {product.name}."
 
-            if product:
-                product.stock = product.stock - quantity
-                product.save(update_fields=['stock'])
+                if not error:
+                    OfflineSale.objects.create(
+                        shopkeeper=shopkeeper,
+                        product=product,
+                        product_name=product_name,
+                        quantity=quantity,
+                        unit_price=unit_price,
+                        sold_at=sold_at,
+                        notes=notes,
+                    )
 
-            messages.success(request, f"Recorded offline sale of {product_name}.")
-            return redirect('sales_report')
+                    if product:
+                        product.stock = F('stock') - quantity
+                        product.save(update_fields=['stock'])
+
+            if not error:
+                messages.success(request, f"Recorded offline sale of {product_name}.")
+                return redirect('sales_report')
 
         messages.error(request, error)
 
@@ -677,10 +683,10 @@ CANCELLABLE_STATUSES_PICKUP = ('placed', 'packed')
 
 def _deduct_order_items(order, shopkeeper, request=None):
     """Reduce product stock for each item in the order. Called once, at the
-    moment the shopkeeper confirms/accepts the order (not when the customer
-    places it). Locks each product row so two concurrent confirmations can't
-    push stock negative, and clamps at 0 (rather than crashing) if a product
-    somehow doesn't have enough left."""
+    moment the customer places the order (see apps.accounts.views.checkout_view)
+    -- not when the shopkeeper later confirms it. Locks each product row so
+    two concurrent checkouts can't push stock negative, and clamps at 0
+    (rather than crashing) if a product somehow doesn't have enough left."""
     with transaction.atomic():
         for item in order.items.select_related('product'):
             product = Product.objects.select_for_update().get(pk=item.product_id)
@@ -718,12 +724,13 @@ def _deduct_order_items(order, shopkeeper, request=None):
 def _restock_order_items(order):
     """Give stock back for each item in the order. Called when a
     confirmed/packed order is cancelled after stock was already deducted."""
-    for item in order.items.select_related('product'):
-        product = item.product
-        product.stock = F('stock') + item.quantity
-        product.save(update_fields=['stock'])
-        product.refresh_from_db(fields=['stock'])
-        notify_back_in_stock(product)
+    with transaction.atomic():
+        for item in order.items.select_related('product'):
+            product = item.product
+            product.stock = F('stock') + item.quantity
+            product.save(update_fields=['stock'])
+            product.refresh_from_db(fields=['stock'])
+            notify_back_in_stock(product)
 
 
 def _next_status_map(order):
@@ -740,10 +747,9 @@ def _cancellable_statuses(order):
 
 @never_cache
 def shopkeeper_profile_view(request):
-    if not request.session.get('shopkeeper_id'):
+    shopkeeper = _get_session_shopkeeper(request)
+    if not shopkeeper:
         return redirect('shopkeeper_login')
-
-    shopkeeper = Shopkeeper.objects.get(id=request.session['shopkeeper_id'])
     if not shopkeeper.is_approved:
         return redirect('shopkeeper_pending')
 
@@ -765,10 +771,9 @@ def shopkeeper_profile_view(request):
 
 @never_cache
 def shopkeeper_edit_profile_view(request):
-    if not request.session.get('shopkeeper_id'):
+    shopkeeper = _get_session_shopkeeper(request)
+    if not shopkeeper:
         return redirect('shopkeeper_login')
-
-    shopkeeper = Shopkeeper.objects.get(id=request.session['shopkeeper_id'])
     if not shopkeeper.is_approved:
         return redirect('shopkeeper_pending')
 
@@ -784,6 +789,8 @@ def shopkeeper_edit_profile_view(request):
         district = request.POST.get('district', '').strip()
         state = request.POST.get('state', '').strip()
         pincode = request.POST.get('pincode', '').strip()
+        latitude = request.POST.get('latitude', '').strip()
+        longitude = request.POST.get('longitude', '').strip()
         opening_time = request.POST.get('opening_time', '')
         closing_time = request.POST.get('closing_time', '')
         delivery_available = request.POST.get('delivery_available') == 'yes'
@@ -792,19 +799,26 @@ def shopkeeper_edit_profile_view(request):
         shop_photo = request.FILES.get('shop_photo')
         shop_logo = request.FILES.get('shop_logo')
 
+        shop_latitude = parse_coord(latitude, -90, 90)
+        shop_longitude = parse_coord(longitude, -180, 180)
+        # Both or neither -- a lone coordinate is useless and likely a bad submission.
+        if (shop_latitude is None) != (shop_longitude is None):
+            shop_latitude = None
+            shop_longitude = None
+
         if len(owner_name) < 3:
             messages.error(request, "Please enter a valid owner name")
             return redirect('shopkeeper_edit_profile')
 
-        if not re.fullmatch(r'[^@\s]+@[^@\s]+\.[^@\s]+', email):
+        if not is_valid_email(email):
             messages.error(request, "Enter a valid email address")
             return redirect('shopkeeper_edit_profile')
 
-        if Shopkeeper.objects.filter(email=email).exclude(pk=shopkeeper.pk).exists():
+        if Shopkeeper.objects.filter(email__iexact=email).exclude(pk=shopkeeper.pk).exists():
             messages.error(request, "That email is already in use")
             return redirect('shopkeeper_edit_profile')
 
-        if not re.fullmatch(r'[6-9]\d{9}', mobile_number):
+        if not is_valid_mobile_number(mobile_number):
             messages.error(request, "Enter a valid 10-digit mobile number")
             return redirect('shopkeeper_edit_profile')
 
@@ -820,7 +834,7 @@ def shopkeeper_edit_profile_view(request):
             messages.error(request, "Please fill in all address fields")
             return redirect('shopkeeper_edit_profile')
 
-        if not re.fullmatch(r'\d{6}', pincode):
+        if not is_valid_pincode(pincode):
             messages.error(request, "Enter a valid 6-digit pincode")
             return redirect('shopkeeper_edit_profile')
 
@@ -853,6 +867,8 @@ def shopkeeper_edit_profile_view(request):
         shopkeeper.district = district
         shopkeeper.state = state
         shopkeeper.pincode = pincode
+        shopkeeper.latitude = shop_latitude
+        shopkeeper.longitude = shop_longitude
         shopkeeper.opening_time = opening_time
         shopkeeper.closing_time = closing_time
         shopkeeper.delivery_available = delivery_available
@@ -872,10 +888,9 @@ def shopkeeper_edit_profile_view(request):
 
 @never_cache
 def shopkeeper_change_password_view(request):
-    if not request.session.get('shopkeeper_id'):
+    shopkeeper = _get_session_shopkeeper(request)
+    if not shopkeeper:
         return redirect('shopkeeper_login')
-
-    shopkeeper = Shopkeeper.objects.get(id=request.session['shopkeeper_id'])
     if not shopkeeper.is_approved:
         return redirect('shopkeeper_pending')
 
@@ -888,7 +903,7 @@ def shopkeeper_change_password_view(request):
             messages.error(request, "Current password is incorrect")
             return redirect('shopkeeper_change_password')
 
-        if len(new_password) < 6 or not re.search(r'[A-Za-z]', new_password) or not re.search(r'\d', new_password):
+        if not is_valid_password(new_password):
             messages.error(request, "New password must be at least 6 characters and include a letter and a number")
             return redirect('shopkeeper_change_password')
 

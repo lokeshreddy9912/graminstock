@@ -6,22 +6,17 @@
     <title>{% trans "Order Details - GraminStock" %}</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     {% load static %}
+    <link rel="stylesheet" href="{% static 'css/components.css' %}">
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; }
         body { max-width: 480px; margin: 0 auto; padding-bottom: 30px; background: #fff; color: #1f2937; }
 
-        .topbar {
-            display: flex; align-items: center; gap: 12px;
-            padding: 16px; border-bottom: 1px solid #f1f1f1;
-        }
-        .back-btn {
-            display: flex; align-items: center; justify-content: center;
-            width: 34px; height: 34px; border-radius: 50%; background: #f4f7f4;
-            color: #1f2937; flex-shrink: 0; text-decoration: none;
-        }
+
+
         .topbar h1 { font-size: 18px; font-weight: 700; }
 
         .section { padding: 16px; border-bottom: 8px solid #f7f8f7; }
+
         .section-title { font-size: 14px; font-weight: 700; color: #1b5e20; margin-bottom: 12px; }
 
         .shop-header {
@@ -86,24 +81,14 @@
         .product-row .item-total { font-size: 14px; font-weight: 700; flex-shrink: 0; }
         .product-row .chevron { color: #c7ccd1; flex-shrink: 0; }
 
-        .address-card {
-            border: 1px solid #eee; border-radius: 14px; padding: 12px 14px;
-            font-size: 13px; color: #374151; line-height: 1.5;
-        }
 
-        .grand-total-row {
-            display: flex; justify-content: space-between; align-items: baseline;
-        }
+        
         .grand-total-row .label { font-size: 13px; color: #6b7280; }
-        .grand-total-row .amount { font-size: 20px; font-weight: 700; color: #1f2937; }
+        
         .order-date { font-size: 12px; color: #9ca3af; margin-top: 4px; }
 
-        .message {
-            font-size: 13px; padding: 10px 12px; border-radius: 8px;
-            margin: 12px 16px 0;
-        }
-        .message.success { background: #e8f5e9; color: #1b5e20; }
-        .message.error { background: #fdecea; color: #c62828; }
+        .message { margin: 12px 16px 0; }
+
 
         .cancel-form { padding: 4px 16px 16px; }
         .cancel-btn {

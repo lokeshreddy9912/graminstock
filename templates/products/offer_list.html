@@ -6,6 +6,7 @@
     <title>{% trans "My Offers - GraminStock" %}</title>
     {% load static %}
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{% static 'css/components.css' %}">
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; }
         body { max-width: 480px; margin: 0 auto; padding: 20px; }
@@ -22,14 +23,8 @@
             border-radius: 10px;
             margin-bottom: 20px;
         }
-        .message {
-            font-size: 13px;
-            padding: 10px 12px;
-            border-radius: 8px;
-            margin-bottom: 12px;
-        }
-        .message.success { background: #e8f5e9; color: #1b5e20; }
-        .message.error { background: #fdecea; color: #c62828; }
+        .message { margin-bottom: 12px; }
+
 
         .back-link {
             display: inline-flex;

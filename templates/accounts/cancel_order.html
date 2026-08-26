@@ -6,19 +6,13 @@
     <title>{% trans "Cancel Order - GraminStock" %}</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     {% load static %}
+    <link rel="stylesheet" href="{% static 'css/components.css' %}">
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; }
         body { max-width: 480px; margin: 0 auto; padding-bottom: 30px; background: #fff; color: #1f2937; }
 
-        .topbar {
-            display: flex; align-items: center; gap: 12px;
-            padding: 16px; border-bottom: 1px solid #f1f1f1;
-        }
-        .back-btn {
-            display: flex; align-items: center; justify-content: center;
-            width: 34px; height: 34px; border-radius: 50%; background: #f4f7f4;
-            color: #1f2937; flex-shrink: 0; text-decoration: none;
-        }
+
+
         .topbar h1 { font-size: 18px; font-weight: 700; }
 
         .warn-banner {
@@ -42,11 +36,7 @@
             font-size: 13px; font-weight: 700; color: #374151; margin-bottom: 10px;
         }
         .shop-header svg { flex-shrink: 0; color: #2e7d32; }
-        .order-item {
-            display: flex; justify-content: space-between; align-items: baseline;
-            font-size: 13px; color: #374151; padding: 5px 0;
-        }
-        .order-item .qty { color: #6b7280; margin-right: 6px; }
+        
         .order-total-row {
             display: flex; justify-content: space-between; font-size: 14px; font-weight: 700;
             margin-top: 8px; padding-top: 8px; border-top: 1px dashed #e5e7eb;
@@ -60,11 +50,7 @@
         }
 
         .actions { padding: 20px 16px; display: flex; flex-direction: column; gap: 10px; }
-        .btn {
-            display: block; width: 100%; text-align: center;
-            font-weight: 700; font-size: 15px; padding: 13px; border-radius: 10px;
-            text-decoration: none; border: none; cursor: pointer;
-        }
+        
         .btn-danger { background: #c62828; color: #fff; }
         .btn-keep { background: #f4f7f4; color: #1f2937; }
     </style>

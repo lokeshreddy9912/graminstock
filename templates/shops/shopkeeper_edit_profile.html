@@ -8,6 +8,7 @@
     <link rel="stylesheet" href="{% static 'css/login.css' %}">
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{% static 'css/components.css' %}">
     <style>
     #shop-map {
         width: 100%;
@@ -42,7 +43,7 @@
         color: #1f2937; display: flex; align-items: center; justify-content: center;
         width: 34px; height: 34px; border-radius: 50%; flex-shrink: 0; text-decoration: none;
     }
-    .topbar a.back:hover { background: #f4f7f4; }
+
     .topbar h1 { font-size: 17px; font-weight: 700; color: #1f2937; }
 
     .auth-container {
@@ -160,6 +161,7 @@
             </button>
             <p class="map-hint">{% trans "Tap or drag the pin on the map to mark your shop's exact location. This helps customers and delivery find you." %}</p>
             <p class="coords-readout" id="coords-readout"></p>
+            <p class="map-hint" id="geocode-status"></p>
             <input type="hidden" id="latitude" name="latitude" value="{{ shopkeeper.latitude|default:'' }}">
             <input type="hidden" id="longitude" name="longitude" value="{{ shopkeeper.longitude|default:'' }}">
 
@@ -282,6 +284,7 @@
             } else {
                 radiusWrap.style.display = 'none';
                 radiusInput.removeAttribute('required');
+                radiusInput.value = '';
             }
         }
 
@@ -305,10 +308,27 @@
     </script>
 
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <script src="{% static 'js/reverse_geocode.js' %}"></script>
     <script>
         const latInput = document.getElementById('latitude');
         const lngInput = document.getElementById('longitude');
         const coordsReadout = document.getElementById('coords-readout');
+        const geocodeStatus = document.getElementById('geocode-status');
+
+        function reverseGeocodeAndFill(lat, lng) {
+            return reverseGeocodeAndFillAddress(lat, lng, {
+                force: true,
+                onUpdate: function (state) {
+                    if (state === 'start') {
+                        geocodeStatus.textContent = "{% trans 'Updating address from pin location...' %}";
+                    } else if (state === 'success') {
+                        geocodeStatus.textContent = "{% trans 'Address fields updated — please double-check them below.' %}";
+                    } else if (state === 'error') {
+                        geocodeStatus.textContent = "{% trans 'Could not auto-fill the address for this pin. Please edit the fields above manually.' %}";
+                    }
+                },
+            });
+        }
 
         // Default center: existing shop location if set, else a general India view
         const existingLat = parseFloat(latInput.value);
@@ -341,6 +361,7 @@
                     latInput.value = pos.lat.toFixed(6);
                     lngInput.value = pos.lng.toFixed(6);
                     updateCoordsReadout(pos.lat, pos.lng);
+                    reverseGeocodeAndFill(pos.lat, pos.lng);
                 });
             }
             latInput.value = lat.toFixed(6);
@@ -354,6 +375,7 @@
 
         map.on('click', function (e) {
             placeMarker(e.latlng.lat, e.latlng.lng);
+            reverseGeocodeAndFill(e.latlng.lat, e.latlng.lng);
         });
 
         document.getElementById('locate-btn').addEventListener('click', function () {
@@ -367,6 +389,7 @@
                     const lng = position.coords.longitude;
                     map.setView([lat, lng], 16);
                     placeMarker(lat, lng);
+                    reverseGeocodeAndFill(lat, lng);
                 },
                 function () {
                     alert("{% trans 'Could not access your location. Please tap the map to pin it manually.' %}");

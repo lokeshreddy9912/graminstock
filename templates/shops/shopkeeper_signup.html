@@ -294,6 +294,7 @@
 
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
             integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <script src="{% static 'js/reverse_geocode.js' %}"></script>
     <script>
         const yesRadio = document.querySelector('input[name="delivery_available"][value="yes"]');
         const noRadio = document.querySelector('input[name="delivery_available"][value="no"]');
@@ -339,28 +340,8 @@ const locStatus = document.getElementById('location-status');
 const latField = document.getElementById('latitude');
 const lngField = document.getElementById('longitude');
 
-function fillField(fieldId, value, force) {
-    const field = document.getElementById(fieldId);
-    if (!field || !value) return;
-    if (force || !field.value) {
-        field.value = value;
-    }
-}
-
 function reverseGeocodeAndFill(lat, lng, force = false) {
-    return fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}&zoom=16&addressdetails=1`)
-        .then(res => res.json())
-        .then(data => {
-            const addr = (data && data.address) || {};
-            fillField('house_number', addr.house_number || addr.building || '', force);
-            fillField('street', addr.road || addr.pedestrian || addr.footway || addr.residential || addr.neighbourhood || addr.quarter || addr.hamlet || '', force);
-            fillField('village', addr.village || addr.town || addr.suburb || addr.hamlet || '', force);
-            fillField('mandal', addr.county || addr.state_district || addr.taluk || '', force);
-            fillField('district', addr.state_district || addr.county || '', force);
-            fillField('state', addr.state || '', force);
-            fillField('pincode', addr.postcode || '', force);
-        })
-        .catch(() => { /* address autofill is best-effort; lat/lng is already saved */ });
+    return reverseGeocodeAndFillAddress(lat, lng, { force: force });
 }
 
 // --- Map: lets the shopkeeper see and fine-tune the exact pin location ---
@@ -442,6 +423,17 @@ function detectLocation(isAutomatic) {
 
     navigator.geolocation.getCurrentPosition(
         function (position) {
+            if (isAutomatic && pinnedManually) {
+                // The shopkeeper already placed a pin manually while this
+                // silent, automatic lookup was still in flight -- don't
+                // clobber their choice. (The button's own click handler
+                // already asks for confirmation before ever calling this
+                // with isAutomatic=false, so this only guards the quiet
+                // page-load call.)
+                detectBtn.disabled = false;
+                detectBtn.textContent = '📍 {% trans "Location captured" %}';
+                return;
+            }
             const lat = position.coords.latitude;
             const lng = position.coords.longitude;
             setPin(lat, lng, { recenter: true, zoom: PINNED_MAP_ZOOM });

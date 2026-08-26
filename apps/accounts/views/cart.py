@@ -1,0 +1,334 @@
+from django.db import models, transaction
+from django.shortcuts import render, redirect, get_object_or_404
+from django.contrib import messages
+from django.http import JsonResponse
+from django.utils import timezone
+
+from apps.products.models import Product
+from apps.shops.models import Shopkeeper
+from apps.shops.views import _deduct_order_items
+from apps.accounts.models import CartItem, Order, OrderItem, Notification
+from ._shared import _get_session_customer, _cart_count, _best_offer_for_product
+
+
+def add_to_cart_view(request, pk):
+    if request.method != 'POST':
+        return redirect('login')
+
+    is_ajax = request.headers.get('X-Requested-With') == 'XMLHttpRequest'
+
+    customer = _get_session_customer(request)
+    if not customer:
+        return redirect('login')
+    product = get_object_or_404(Product, pk=pk, shopkeeper__is_approved=True)
+
+    if not product.in_stock:
+        if is_ajax:
+            return JsonResponse({'status': 'error', 'message': 'This product is out of stock'}, status=400)
+        messages.error(request, "This product is out of stock")
+        return redirect('product_detail', pk=pk)
+
+    cart_item, created = CartItem.objects.get_or_create(
+        customer=customer, product=product, defaults={'quantity': 1}
+    )
+    if not created:
+        if cart_item.quantity + 1 > product.stock:
+            message = f"Only {product.stock} in stock for {product.name}"
+            if is_ajax:
+                return JsonResponse({'status': 'error', 'message': message}, status=400)
+            messages.error(request, message)
+            return redirect('cart')
+
+        with transaction.atomic():
+            cart_item = CartItem.objects.select_for_update().get(pk=cart_item.pk)
+            cart_item.quantity = models.F('quantity') + 1
+            cart_item.save(update_fields=['quantity'])
+        cart_item.refresh_from_db(fields=['quantity'])
+
+    if is_ajax:
+        return JsonResponse({
+            'status': 'ok',
+            'cart_count': _cart_count(customer),
+            'product_name': product.name,
+            'cart_item_id': cart_item.pk,
+            'quantity': cart_item.quantity,
+        })
+
+    messages.success(request, f"{product.name} added to cart")
+    return redirect('cart')
+
+
+def cart_view(request):
+    customer = _get_session_customer(request)
+    if not customer:
+        return redirect('login')
+
+    grouped, subtotal = _cart_groups_for_checkout(customer)
+
+    context = {
+        'customer': customer,
+        'grouped': grouped,
+        'items_count': sum(item.quantity for group in grouped for item in group['items']),
+        'subtotal': subtotal,
+    }
+    return render(request, 'accounts/cart.html', context)
+
+
+def update_cart_item_view(request, pk):
+    if request.method != 'POST':
+        return redirect('login')
+
+    is_ajax = request.headers.get('X-Requested-With') == 'XMLHttpRequest'
+
+    customer = _get_session_customer(request)
+    if not customer:
+        return redirect('login')
+
+    action = request.POST.get('action')
+    removed = False
+    error_message = None
+    with transaction.atomic():
+        cart_item = get_object_or_404(
+            CartItem.objects.select_for_update().select_related('product'), pk=pk, customer=customer
+        )
+        if action == 'increase':
+            if cart_item.quantity + 1 > cart_item.product.stock:
+                error_message = f"Only {cart_item.product.stock} in stock for {cart_item.product.name}"
+            else:
+                cart_item.quantity = models.F('quantity') + 1
+                cart_item.save(update_fields=['quantity'])
+                cart_item.refresh_from_db(fields=['quantity'])
+        elif action == 'decrease':
+            if cart_item.quantity <= 1:
+                cart_item.delete()
+                removed = True
+            else:
+                cart_item.quantity = models.F('quantity') - 1
+                cart_item.save(update_fields=['quantity'])
+                cart_item.refresh_from_db(fields=['quantity'])
+
+    if error_message:
+        if is_ajax:
+            return JsonResponse({'status': 'error', 'message': error_message}, status=400)
+        messages.error(request, error_message)
+        return redirect('cart')
+
+    if is_ajax:
+        return JsonResponse({
+            'status': 'ok',
+            'removed': removed,
+            'quantity': 0 if removed else cart_item.quantity,
+            'cart_count': _cart_count(customer),
+        })
+
+    return redirect('cart')
+
+
+def remove_cart_item_view(request, pk):
+    if request.method != 'POST':
+        return redirect('login')
+
+    customer = _get_session_customer(request)
+    if not customer:
+        return redirect('login')
+    cart_item = get_object_or_404(CartItem, pk=pk, customer=customer)
+    cart_item.delete()
+    messages.success(request, "Removed from cart")
+    return redirect('cart')
+def _cart_groups_for_checkout(customer):
+    items = list(
+        CartItem.objects.filter(customer=customer)
+        .select_related('product', 'product__shopkeeper')
+    )
+
+    today = timezone.localdate()
+    for item in items:
+        offer = _best_offer_for_product(item.product, today)
+        unit_price = (
+            round(item.product.price * (100 - offer.discount_percent) / 100, 2)
+            if offer else item.product.price
+        )
+        item.unit_price = unit_price
+        item.line_total = unit_price * item.quantity
+        item.active_offer = offer
+
+    shops = {}
+    for item in items:
+        shop = item.product.shopkeeper
+        shops.setdefault(shop, []).append(item)
+
+    grouped = [
+        {'shop': shop, 'items': shop_items, 'shop_total': sum(i.line_total for i in shop_items)}
+        for shop, shop_items in shops.items()
+    ]
+    subtotal = sum(g['shop_total'] for g in grouped)
+    return grouped, subtotal
+
+
+def checkout_view(request):
+    customer = _get_session_customer(request)
+    if not customer:
+        return redirect('login')
+
+    grouped, subtotal = _cart_groups_for_checkout(customer)
+
+    if not grouped:
+        messages.error(request, "Your cart is empty")
+        return redirect('cart')
+
+    selected_address = customer.addresses.filter(is_selected=True).first()
+    delivery_address = selected_address.full_address if selected_address else customer.address
+    delivery_latitude = selected_address.latitude if selected_address else customer.latitude
+    delivery_longitude = selected_address.longitude if selected_address else customer.longitude
+
+    # Work out fulfillment options per shop: some shops only deliver, some
+    # only offer pickup, and some let the customer pick either.
+    for group in grouped:
+        shop = group['shop']
+        can_deliver = bool(shop.delivery_available)
+        can_pickup = bool(shop.pickup_available)
+        group['can_deliver'] = can_deliver
+        group['can_pickup'] = can_pickup
+        group['choice_required'] = can_deliver and can_pickup
+        group['default_method'] = 'delivery' if can_deliver else 'pickup'
+
+    unfulfillable_shops = [g['shop'].shop_name for g in grouped if not g['can_deliver'] and not g['can_pickup']]
+    if unfulfillable_shops:
+        messages.error(
+            request,
+            f"{', '.join(unfulfillable_shops)} isn't accepting delivery or pickup orders right now. "
+            f"Please remove those items from your cart."
+        )
+        return redirect('cart')
+
+    delivery_only_groups = any(g['can_deliver'] and not g['can_pickup'] for g in grouped)
+
+    if not delivery_address and delivery_only_groups:
+        messages.error(request, "Please add a delivery address before checking out, or choose pickup for every shop below")
+        return redirect('manage_addresses')
+
+    if request.method == 'POST':
+        out_of_stock = [
+            item for group in grouped for item in group['items']
+            if item.quantity > item.product.stock
+        ]
+        if out_of_stock:
+            names = ", ".join(item.product.name for item in out_of_stock)
+            messages.error(request, f"Not enough stock for: {names}. Please update your cart.")
+            return redirect('cart')
+
+        # Resolve the chosen fulfillment method per shop, falling back to
+        # whatever that shop actually supports.
+        for group in grouped:
+            shop = group['shop']
+            method = request.POST.get(f"fulfillment_{shop.id}", group['default_method'])
+            if method == 'delivery' and not group['can_deliver']:
+                method = 'pickup'
+            elif method == 'pickup' and not group['can_pickup']:
+                method = 'delivery'
+            group['chosen_method'] = method
+
+        needs_address = any(g['chosen_method'] == 'delivery' for g in grouped)
+        if needs_address and not delivery_address:
+            messages.error(request, "Please add a delivery address, or switch every shop to pickup")
+            return redirect('manage_addresses')
+
+        created_orders = []
+        for group in grouped:
+            is_pickup = group['chosen_method'] == 'pickup'
+            product_ids = [item.product.pk for item in group['items']]
+
+            with transaction.atomic():
+                # Lock this shop's row and hand out the next order number in
+                # its own sequence (1, 2, 3...), independent of every other
+                # shop.
+                shop = Shopkeeper.objects.select_for_update().get(pk=group['shop'].pk)
+
+                # Re-check stock under lock, right here at the moment of
+                # order creation -- closes the race where two customers
+                # checking out around the same time could otherwise both
+                # "win" the last unit past the unlocked pre-check above.
+                locked_stock = dict(
+                    Product.objects.select_for_update()
+                    .filter(pk__in=product_ids)
+                    .values_list('pk', 'stock')
+                )
+                shortfalls = [
+                    item for item in group['items']
+                    if item.quantity > locked_stock.get(item.product.pk, 0)
+                ]
+                if shortfalls:
+                    names = ", ".join(item.product.name for item in shortfalls)
+                    messages.error(
+                        request,
+                        f"Sorry, {names} sold out at {group['shop'].shop_name} just now -- "
+                        f"that shop's order wasn't placed. Please review your cart."
+                    )
+                    continue
+
+                shop.last_order_number += 1
+                shop.save(update_fields=['last_order_number'])
+                next_number = shop.last_order_number
+
+                order = Order.objects.create(
+                    customer=customer,
+                    shopkeeper=group['shop'],
+                    shop_order_number=next_number,
+                    fulfillment_method='pickup' if is_pickup else 'delivery',
+                    delivery_address='' if is_pickup else delivery_address,
+                    delivery_latitude=None if is_pickup else delivery_latitude,
+                    delivery_longitude=None if is_pickup else delivery_longitude,
+                    payment_method='cod',
+                    total_amount=group['shop_total'],
+                )
+                for item in group['items']:
+                    # Stock is deducted here, the moment the customer places
+                    # the order -- not when the shopkeeper later confirms it.
+                    OrderItem.objects.create(
+                        order=order,
+                        product=item.product,
+                        product_name=item.product.name,
+                        unit_price=item.unit_price,
+                        quantity=item.quantity,
+                    )
+                _deduct_order_items(order, group['shop'], request)
+
+            created_orders.append(order.pk)
+            # Only clear this shop's items -- a skipped shop (shortfall
+            # above) keeps its items in the cart for the customer to review.
+            CartItem.objects.filter(customer=customer, product_id__in=product_ids).delete()
+
+            Notification.notify_customer(
+                customer, 'order_placed',
+                "Order placed",
+                f"Your order #{order.shop_order_number} from {group['shop'].shop_name} has been placed.",
+                order=order,
+                context={'order_number': order.shop_order_number, 'shop_name': group['shop'].shop_name},
+            )
+            Notification.notify_shopkeeper(
+                group['shop'], 'new_order',
+                "New order received",
+                f"New order #{order.shop_order_number} from {customer.name} — ₹{group['shop_total']}.",
+                order=order,
+                context={
+                    'order_number': order.shop_order_number,
+                    'customer_name': customer.name,
+                    # str(): context is a JSONField and Decimal isn't
+                    # JSON-serializable.
+                    'amount': str(group['shop_total']),
+                },
+            )
+
+        if not created_orders:
+            return redirect('cart')
+
+        request.session['last_order_ids'] = created_orders
+        return redirect('order_success')
+
+    context = {
+        'customer': customer,
+        'grouped': grouped,
+        'subtotal': subtotal,
+        'delivery_address': delivery_address,
+    }
+    return render(request, 'accounts/checkout.html', context)

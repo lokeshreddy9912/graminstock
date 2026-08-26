@@ -6,24 +6,19 @@
     <title>{% trans "Delivery Addresses - GraminStock" %}</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     {% load static %}
+    <link rel="stylesheet" href="{% static 'css/components.css' %}">
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; }
         body { max-width: 480px; margin: 0 auto; padding-bottom: 40px; background: #fff; color: #1f2937; }
 
-        .topbar {
-            display: flex; align-items: center; gap: 12px;
-            padding: 16px; border-bottom: 1px solid #f1f1f1;
-        }
+
         .topbar a.back { color: #1f2937; display: flex; }
         .topbar h1 { font-size: 17px; font-weight: 700; }
 
         .content { padding: 16px; }
 
-        .msg {
-            padding: 10px 14px; border-radius: 10px; font-size: 13px; margin-bottom: 14px;
-        }
-        .msg.success { background: #e8f5e9; color: #1b5e20; }
-        .msg.error { background: #fdecea; color: #c62828; }
+
+
 
         .action-btn {
             display: flex; align-items: center; gap: 10px; width: 100%;
@@ -45,24 +40,6 @@
             font-size: 14px; color: #1f2937; font-family: inherit; resize: vertical;
         }
         .add-form textarea { min-height: 64px; }
-
-        .search-location-wrap { position: relative; }
-        .search-location-wrap input {
-            width: 100%; border: 1px solid #e5e7eb; border-radius: 10px; padding: 10px 12px;
-            font-size: 14px; color: #1f2937; font-family: inherit;
-        }
-        .search-suggestions {
-            display: none; position: absolute; top: calc(100% + 4px); left: 0; right: 0; z-index: 10;
-            background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; overflow: hidden;
-            box-shadow: 0 4px 14px rgba(0,0,0,0.08); max-height: 220px; overflow-y: auto;
-        }
-        .search-suggestions.open { display: block; }
-        .search-suggestions .suggestion {
-            padding: 10px 12px; font-size: 13px; color: #374151; cursor: pointer; border-bottom: 1px solid #f3f4f6;
-        }
-        .search-suggestions .suggestion:last-child { border-bottom: none; }
-        .search-suggestions .suggestion:hover { background: #f3fbf3; }
-        .search-suggestions .no-results { padding: 10px 12px; font-size: 13px; color: #9ca3af; }
 
         .add-form .save-btn {
             margin-top: 12px; width: 100%; background: #2e7d32; color: #fff; border: none;
@@ -187,6 +164,7 @@
 
 </div>
 
+<script src="{% static 'js/location_search.js' %}"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function() {
     const csrftoken = document.querySelector('[name=csrfmiddlewaretoken]').value;
@@ -197,63 +175,7 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 
     // Location search with live suggestions
-    const searchInput = document.getElementById('location-search-input');
-    const suggestionsBox = document.getElementById('location-suggestions');
-    const addressTextarea = document.getElementById('full-address-textarea');
-    const latField = document.getElementById('new-addr-lat');
-    const lngField = document.getElementById('new-addr-lng');
-    let searchTimer = null;
-
-    function closeSuggestions() {
-        suggestionsBox.classList.remove('open');
-        suggestionsBox.innerHTML = '';
-    }
-
-    searchInput.addEventListener('input', function() {
-        const query = searchInput.value.trim();
-        clearTimeout(searchTimer);
-
-        if (query.length < 3) {
-            closeSuggestions();
-            return;
-        }
-
-        searchTimer = setTimeout(function() {
-            fetch(`https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&limit=6&countrycodes=in&q=${encodeURIComponent(query)}`)
-                .then(res => res.json())
-                .then(results => {
-                    suggestionsBox.innerHTML = '';
-
-                    if (!results.length) {
-                        suggestionsBox.innerHTML = '<div class="no-results">No matching places found</div>';
-                        suggestionsBox.classList.add('open');
-                        return;
-                    }
-
-                    results.forEach(function(place) {
-                        const item = document.createElement('div');
-                        item.className = 'suggestion';
-                        item.textContent = place.display_name;
-                        item.addEventListener('click', function() {
-                            searchInput.value = place.display_name;
-                            addressTextarea.value = place.display_name;
-                            latField.value = place.lat;
-                            lngField.value = place.lon;
-                            closeSuggestions();
-                        });
-                        suggestionsBox.appendChild(item);
-                    });
-                    suggestionsBox.classList.add('open');
-                })
-                .catch(() => closeSuggestions());
-        }, 400);
-    });
-
-    document.addEventListener('click', function(e) {
-        if (!suggestionsBox.contains(e.target) && e.target !== searchInput) {
-            closeSuggestions();
-        }
-    });
+    initLocationSearch({ latFieldId: 'new-addr-lat', lngFieldId: 'new-addr-lng' });
 
     // Use current location
     const useBtn = document.getElementById('use-current-btn');

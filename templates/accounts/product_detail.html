@@ -7,19 +7,13 @@
     <title>{{ product.name }} - GraminStock</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     {% load static %}
+    <link rel="stylesheet" href="{% static 'css/components.css' %}">
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; }
         body { max-width: 480px; margin: 0 auto; padding-bottom: 30px; background: #fff; color: #1f2937; }
 
-        .topbar {
-            display: flex; align-items: center; gap: 12px;
-            padding: 16px; border-bottom: 1px solid #f1f1f1;
-        }
-        .back-btn {
-            display: flex; align-items: center; justify-content: center;
-            width: 34px; height: 34px; border-radius: 50%; background: #f4f7f4;
-            color: #1f2937; flex-shrink: 0; text-decoration: none;
-        }
+
+
         .topbar h1 { font-size: 18px; font-weight: 700; }
 
         .photo-wrap {
@@ -36,9 +30,9 @@
             display: inline-block; font-size: 11px; font-weight: 700; padding: 5px 10px;
             border-radius: 20px; margin-bottom: 10px;
         }
-        .stock-pill.in { background: #e8f5e9; color: #1b5e20; }
-        .stock-pill.low { background: #fff8e1; color: #f9a825; }
-        .stock-pill.out { background: #fdecea; color: #c62828; }
+
+
+
         .stock-pill-en {
             display: inline-block; font-size: 10px; font-weight: 500; color: #9ca3af;
             margin-left: 6px; margin-bottom: 10px;
@@ -339,9 +333,19 @@
                     });
             }
 
+            var qtyUpdateInFlight = false;
+
             function updateQty(action) {
                 var itemId = qtyStepperWrap.dataset.itemId;
-                if (!itemId) return;
+                // Also blocks a second tap while one update is still in
+                // flight -- without this, rapid +/- taps race and whichever
+                // response lands last "wins", leaving the displayed
+                // quantity out of sync with what the server actually holds.
+                if (!itemId || qtyUpdateInFlight) return;
+
+                qtyUpdateInFlight = true;
+                qtyIncreaseBtn.disabled = true;
+                qtyDecreaseBtn.disabled = true;
 
                 fetch(UPDATE_URL_TEMPLATE.replace('999999', itemId), {
                     method: 'POST',
@@ -353,7 +357,13 @@
                 })
                     .then(function (res) { return res.json(); })
                     .then(function (data) {
-                        if (data.status !== 'ok') return;
+                        qtyUpdateInFlight = false;
+                        qtyIncreaseBtn.disabled = false;
+                        qtyDecreaseBtn.disabled = false;
+                        if (data.status !== 'ok') {
+                            alert(data.message || 'Could not update quantity');
+                            return;
+                        }
                         updateCartUi(data.cart_count);
                         if (data.removed) {
                             // Quantity hit zero -- go back to showing
@@ -363,6 +373,12 @@
                         } else {
                             qtyValue.textContent = data.quantity;
                         }
+                    })
+                    .catch(function () {
+                        qtyUpdateInFlight = false;
+                        qtyIncreaseBtn.disabled = false;
+                        qtyDecreaseBtn.disabled = false;
+                        alert('Could not update quantity. Please try again.');
                     });
             }
 

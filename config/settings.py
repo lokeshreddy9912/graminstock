@@ -30,7 +30,6 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
 
     'apps.accounts',
-    'apps.geography',
     'apps.shops',
     'apps.products',
     'apps.analytics',
@@ -102,7 +101,14 @@ LANGUAGES = [
 LOCALE_PATHS = [BASE_DIR / 'apps' / 'locale']
 
 STATIC_URL = 'static/'
-STATICFILES_DIRS = [BASE_DIR / 'static']
+# App icons (logo, category images) live in their own folder so where they're
+# stored on disk can be moved via .env without touching any template -- they
+# still resolve to the same {% static 'images/...' %} URLs either way.
+ICONS_DIR = os.getenv('ICONS_DIR', str(BASE_DIR / 'icons'))
+STATICFILES_DIRS = [
+    BASE_DIR / 'static',
+    ('images', ICONS_DIR),
+]
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 
 MEDIA_URL = 'media/'

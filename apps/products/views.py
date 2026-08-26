@@ -4,7 +4,6 @@ from django.views.decorators.http import require_POST
 from django.views.decorators.cache import never_cache
 from django.db.models import Q, ProtectedError
 from django.http import JsonResponse
-from django.utils import timezone
 from django.core.files.uploadedfile import InMemoryUploadedFile
 from datetime import datetime
 from io import BytesIO

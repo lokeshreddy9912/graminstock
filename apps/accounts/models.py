@@ -115,7 +115,7 @@ class OrderItem(models.Model):
 
     @property
     def line_total(self):
-        return round(float(self.unit_price) * self.quantity, 2)
+        return self.unit_price * self.quantity
 
     def __str__(self):
         return f"{self.quantity} x {self.product_name}"

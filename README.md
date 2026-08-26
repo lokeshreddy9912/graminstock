@@ -10,7 +10,6 @@ graminstock/
 ├── config/
 ├── apps/
 │   ├── accounts/
-│   ├── geography/
 │   ├── shops/
 │   ├── products/
 │   └── analytics/
