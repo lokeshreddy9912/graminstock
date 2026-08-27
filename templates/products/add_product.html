@@ -74,7 +74,7 @@
             {% endfor %}
         {% endif %}
 
-        <form method="POST" action="{% url 'add_product' %}" enctype="multipart/form-data" autocomplete="off">
+        <form method="POST" action="{% url 'add_product' %}" enctype="multipart/form-data" autocomplete="off" data-prevent-double-submit>
             {% csrf_token %}
 
             <label for="name">{% trans "Product Name" %}</label>
@@ -157,6 +157,7 @@
         </div>
 
         <script src="{% static 'js/product_photo_camera.js' %}"></script>
+        <script src="{% static 'js/prevent_double_submit.js' %}"></script>
 
         <p><a href="{% url 'product_list' %}">{% trans "View my products" %}</a></p>
     </div>

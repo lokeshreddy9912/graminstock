@@ -1,8 +1,8 @@
 from django.db import models
-from django.contrib.auth.hashers import make_password, check_password
+from apps.common.models import PasswordHashingMixin
 
 
-class Shopkeeper(models.Model):
+class Shopkeeper(PasswordHashingMixin, models.Model):
     # --- Login identity ---
     owner_name = models.CharField(max_length=100)
     mobile_number = models.CharField(max_length=15, unique=True)
@@ -40,12 +40,6 @@ class Shopkeeper(models.Model):
     # Incremented atomically at checkout so each shop's orders are numbered 1, 2, 3...
     # independently of every other shop.
     last_order_number = models.PositiveIntegerField(default=0)
-
-    def set_password(self, raw_password):
-        self.password = make_password(raw_password)
-
-    def check_password(self, raw_password):
-        return check_password(raw_password, self.password)
 
     def __str__(self):
         return f"{self.shop_name} ({self.owner_name})"

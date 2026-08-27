@@ -10,6 +10,11 @@ function initLocationSearch(options) {
     const latField = document.getElementById(options.latFieldId);
     const lngField = document.getElementById(options.lngFieldId);
     let searchTimer = null;
+    // Bumped on every request that actually fires (after the debounce), so
+    // a slower-resolving older query can't overwrite what a newer one
+    // already rendered -- same guard reverse_geocode.js uses for the
+    // equivalent race.
+    let searchToken = 0;
 
     function closeSuggestions() {
         suggestionsBox.classList.remove('open');
@@ -26,9 +31,12 @@ function initLocationSearch(options) {
         }
 
         searchTimer = setTimeout(function () {
+            const myToken = ++searchToken;
             fetch(`https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&limit=6&countrycodes=in&q=${encodeURIComponent(query)}`)
                 .then(res => res.json())
                 .then(results => {
+                    if (myToken !== searchToken) return; // a newer search already won
+
                     suggestionsBox.innerHTML = '';
 
                     if (!results.length) {
@@ -52,7 +60,9 @@ function initLocationSearch(options) {
                     });
                     suggestionsBox.classList.add('open');
                 })
-                .catch(() => closeSuggestions());
+                .catch(() => {
+                    if (myToken === searchToken) closeSuggestions();
+                });
         }, 400);
     });
 

@@ -4,59 +4,25 @@ soft-delete fallback for products with past orders), stock-level
 notifications, and the customer-facing "notify me when back in stock"
 flow.
 """
-from datetime import time
+from datetime import timedelta
 from decimal import Decimal
 
 from django.test import TestCase
+from django.utils import timezone
 
-from apps.accounts.models import Customer, Notification, Order, OrderItem, StockAlert
-from apps.products.models import Product
-from apps.shops.models import Shopkeeper
-from apps.shops.views import _deduct_order_items
-
-
-def make_shopkeeper(**kwargs):
-    defaults = dict(
-        owner_name="Test Owner", mobile_number="9876543210", email="shop@example.com",
-        shop_name="Test Shop", house_number="1", street="Main St", village="Testville",
-        mandal="Test Mandal", district="Test District", state="Test State", pincode="500001",
-        latitude=Decimal("17.000000"), longitude=Decimal("78.000000"),
-        opening_time=time(9, 0), closing_time=time(21, 0),
-        delivery_available=True, pickup_available=True, delivery_radius_km=Decimal("5.0"),
-        is_approved=True,
-    )
-    defaults.update(kwargs)
-    shopkeeper = Shopkeeper(**defaults)
-    shopkeeper.set_password("shoppass1")
-    shopkeeper.save()
-    return shopkeeper
-
-
-def make_customer(**kwargs):
-    defaults = dict(name="Test Customer", mobile_number="9123456780", email="customer@example.com")
-    defaults.update(kwargs)
-    customer = Customer(**defaults)
-    customer.set_password("custpass1")
-    customer.save()
-    return customer
-
-
-def make_product(shopkeeper, **kwargs):
-    defaults = dict(name="Rice 5kg", category="groceries", price=Decimal("250.00"), stock=10)
-    defaults.update(kwargs)
-    return Product.objects.create(shopkeeper=shopkeeper, **defaults)
+from apps.accounts.models import Notification, StockAlert
+from apps.products.models import Product, Offer
+from apps.shops.views import _deduct_order_items, InsufficientStockError
+from apps.common.test_helpers import (
+    make_shopkeeper, make_customer, make_product, make_order,
+    login_as_customer, LoggedInShopkeeperTestCase,
+)
 
 
 # ---------------------------------------------------------------------------
 # Product CRUD
 # ---------------------------------------------------------------------------
-class ProductCrudTests(TestCase):
-    def setUp(self):
-        self.shopkeeper = make_shopkeeper()
-        session = self.client.session
-        session['shopkeeper_id'] = self.shopkeeper.id
-        session.save()
-
+class ProductCrudTests(LoggedInShopkeeperTestCase):
     def test_add_product(self):
         resp = self.client.post('/products/add/', {
             'name': 'New Item', 'category': 'groceries', 'price': '99.50', 'stock': '20',
@@ -93,14 +59,7 @@ class ProductCrudTests(TestCase):
         # archived (is_active=False) instead of raising an error page.
         product = make_product(self.shopkeeper)
         customer = make_customer()
-        order = Order.objects.create(
-            customer=customer, shopkeeper=self.shopkeeper, shop_order_number=1,
-            fulfillment_method='pickup', total_amount=Decimal('10.00'),
-        )
-        OrderItem.objects.create(
-            order=order, product=product, product_name=product.name,
-            unit_price=Decimal('10.00'), quantity=1,
-        )
+        make_order(self.shopkeeper, customer, items=[(product, 1, Decimal('10.00'))])
 
         resp = self.client.post(f'/products/{product.pk}/delete/')
         self.assertRedirects(resp, '/products/')
@@ -132,15 +91,7 @@ class StockDeductionTests(TestCase):
         self.customer = make_customer()
 
     def _order_for(self, product, quantity):
-        order = Order.objects.create(
-            customer=self.customer, shopkeeper=self.shopkeeper, shop_order_number=1,
-            fulfillment_method='pickup', total_amount=product.price * quantity,
-        )
-        OrderItem.objects.create(
-            order=order, product=product, product_name=product.name,
-            unit_price=product.price, quantity=quantity,
-        )
-        return order
+        return make_order(self.shopkeeper, self.customer, items=[(product, quantity)])
 
     def test_low_stock_notification_fires_when_threshold_crossed(self):
         product = make_product(self.shopkeeper, stock=6, low_stock_threshold=5)
@@ -162,12 +113,17 @@ class StockDeductionTests(TestCase):
             Notification.objects.filter(shopkeeper=self.shopkeeper, notif_type='out_of_stock', product=product).exists()
         )
 
-    def test_stock_never_goes_negative_on_shortfall(self):
+    def test_shortfall_raises_instead_of_silently_clamping(self):
+        # Regression test: this used to clamp stock to 0 and let the order
+        # go through even when there wasn't enough stock to cover it. Now
+        # it raises so the caller's transaction rolls back instead of
+        # recording a sale for stock that was never actually deducted.
         product = make_product(self.shopkeeper, stock=1, low_stock_threshold=5)
         order = self._order_for(product, quantity=5)  # more than available
-        _deduct_order_items(order, self.shopkeeper)
+        with self.assertRaises(InsufficientStockError):
+            _deduct_order_items(order, self.shopkeeper)
         product.refresh_from_db()
-        self.assertEqual(product.stock, 0)
+        self.assertEqual(product.stock, 1)  # untouched
 
 
 # ---------------------------------------------------------------------------
@@ -177,9 +133,7 @@ class NotifyMeTests(TestCase):
     def setUp(self):
         self.shopkeeper = make_shopkeeper()
         self.customer = make_customer()
-        session = self.client.session
-        session['customer_id'] = self.customer.id
-        session.save()
+        login_as_customer(self.client, self.customer)
 
     def test_subscribe_to_out_of_stock_product(self):
         product = make_product(self.shopkeeper, stock=0)
@@ -217,3 +171,68 @@ class NotifyMeTests(TestCase):
         product = make_product(self.shopkeeper, stock=0)
         resp = self.client.post(f'/product/{product.pk}/notify-me/')
         self.assertRedirects(resp, '/login/')
+
+
+# ---------------------------------------------------------------------------
+# New-offer notifications
+# ---------------------------------------------------------------------------
+class OfferNotificationTests(LoggedInShopkeeperTestCase):
+    shopkeeper_kwargs = {'latitude': Decimal("17.000000"), 'longitude': Decimal("78.000000")}
+
+    def _post(self, **overrides):
+        today = timezone.localdate()
+        data = dict(
+            title='10% off', discount_percent='10', product='',
+            start_date=today.isoformat(), end_date=(today + timedelta(days=7)).isoformat(),
+        )
+        data.update(overrides)
+        return self.client.post('/offers/add/', data)
+
+    def test_only_notifies_customers_within_radius(self):
+        # Regression test: creating an offer used to notify every customer
+        # in the system regardless of distance from the shop.
+        nearby = make_customer(
+            mobile_number='9000000001', email='nearby@example.com',
+            latitude=Decimal("17.010000"), longitude=Decimal("78.010000"),  # ~1.5km away
+        )
+        far_away = make_customer(
+            mobile_number='9000000002', email='faraway@example.com',
+            latitude=Decimal("28.700000"), longitude=Decimal("77.100000"),  # Delhi, >1000km away
+        )
+        no_location = make_customer(mobile_number='9000000003', email='nolocation@example.com')
+
+        resp = self._post()
+        self.assertRedirects(resp, '/offers/')
+
+        self.assertTrue(
+            Notification.objects.filter(customer=nearby, notif_type='new_offer').exists()
+        )
+        self.assertFalse(
+            Notification.objects.filter(customer=far_away, notif_type='new_offer').exists()
+        )
+        self.assertFalse(
+            Notification.objects.filter(customer=no_location, notif_type='new_offer').exists()
+        )
+
+
+# ---------------------------------------------------------------------------
+# Offer.apply_to() -- shared discount-price calculation
+# ---------------------------------------------------------------------------
+class OfferApplyToTests(TestCase):
+    # Regression tests: this used to be reimplemented at 4 separate call
+    # sites (3 of them via float, 1 via Decimal), risking the same binary
+    # floating-point rounding error fixed for product price itself.
+
+    def test_applies_percentage_discount(self):
+        offer = Offer(discount_percent=10)
+        self.assertEqual(offer.apply_to(Decimal('250.00')), Decimal('225.00'))
+
+    def test_result_is_always_decimal_with_two_places(self):
+        offer = Offer(discount_percent=33)
+        result = offer.apply_to(Decimal('19.99'))
+        self.assertIsInstance(result, Decimal)
+        self.assertEqual(result, Decimal('13.39'))  # 19.99 * 0.67 = 13.3933, rounds to 13.39
+
+    def test_zero_discount_returns_original_price(self):
+        offer = Offer(discount_percent=0)
+        self.assertEqual(offer.apply_to(Decimal('100.00')), Decimal('100.00'))

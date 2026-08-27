@@ -126,7 +126,7 @@
             {% endfor %}
         {% endif %}
 
-        <form method="POST" action="{% url 'shopkeeper_signup' %}" autocomplete="off" enctype="multipart/form-data">
+        <form method="POST" action="{% url 'shopkeeper_signup' %}" autocomplete="off" enctype="multipart/form-data" data-prevent-double-submit>
             {% csrf_token %}
 
             <h2>{% trans "Owner details" %}</h2>
@@ -295,6 +295,7 @@
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
             integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
     <script src="{% static 'js/reverse_geocode.js' %}"></script>
+    <script src="{% static 'js/prevent_double_submit.js' %}"></script>
     <script>
         const yesRadio = document.querySelector('input[name="delivery_available"][value="yes"]');
         const noRadio = document.querySelector('input[name="delivery_available"][value="no"]');

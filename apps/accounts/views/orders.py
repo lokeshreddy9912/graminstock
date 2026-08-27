@@ -1,30 +1,12 @@
-from django.db import transaction
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
 
-from apps.shops.views import _restock_order_items
+from apps.shops.views import cancel_order_if_allowed, _cancellable_statuses
 from apps.accounts.models import Order, Notification
-from ._shared import _get_session_customer
+from ._shared import _require_customer, _shop_color
 
 ORDER_STATUS_STEPS_DELIVERY = ['placed', 'confirmed', 'out_for_delivery', 'delivered']
 ORDER_STATUS_STEPS_PICKUP = ['placed', 'packed', 'delivered']
-
-# A fixed palette so each shop gets a consistent, distinguishable color
-# every time (based on shop id), without needing a DB field for it.
-SHOP_COLOR_PALETTE = [
-    {'bg': '#e8f5e9', 'text': '#1b5e20'},  # green
-    {'bg': '#e3f2fd', 'text': '#0d47a1'},  # blue
-    {'bg': '#fff3e0', 'text': '#e65100'},  # orange
-    {'bg': '#fce4ec', 'text': '#ad1457'},  # pink
-    {'bg': '#f3e5f5', 'text': '#6a1b9a'},  # purple
-    {'bg': '#fff8e1', 'text': '#8a6d00'},  # amber
-    {'bg': '#e0f2f1', 'text': '#00695c'},  # teal
-    {'bg': '#fdecea', 'text': '#c62828'},  # red
-]
-
-
-def _shop_color(shopkeeper_id):
-    return SHOP_COLOR_PALETTE[shopkeeper_id % len(SHOP_COLOR_PALETTE)]
 
 
 def _shop_directions_url(shopkeeper):
@@ -51,12 +33,13 @@ def _annotate_order_progress(order):
 
 
 def order_success_view(request):
-    if not request.session.get('customer_id'):
-        return redirect('login')
+    customer, bounce = _require_customer(request)
+    if bounce:
+        return bounce
 
     order_ids = request.session.get('last_order_ids') or []
     orders = list(
-        Order.objects.filter(pk__in=order_ids, customer_id=request.session['customer_id'])
+        Order.objects.filter(pk__in=order_ids, customer=customer)
         .select_related('shopkeeper')
         .prefetch_related('items', 'items__product')
     )
@@ -75,9 +58,9 @@ def order_success_view(request):
 
 
 def my_orders_view(request):
-    customer = _get_session_customer(request)
-    if not customer:
-        return redirect('login')
+    customer, bounce = _require_customer(request)
+    if bounce:
+        return bounce
 
     orders = list(
         Order.objects.filter(customer=customer)
@@ -97,12 +80,13 @@ def my_orders_view(request):
 
 
 def order_detail_view(request, pk):
-    if not request.session.get('customer_id'):
-        return redirect('login')
+    customer, bounce = _require_customer(request)
+    if bounce:
+        return bounce
 
     order = get_object_or_404(
         Order.objects.select_related('shopkeeper').prefetch_related('items', 'items__product'),
-        pk=pk, customer_id=request.session['customer_id']
+        pk=pk, customer=customer
     )
     _annotate_order_progress(order)
 
@@ -113,32 +97,22 @@ def order_detail_view(request, pk):
 
 
 def cancel_order_view(request, pk):
-    if not request.session.get('customer_id'):
-        return redirect('login')
+    customer, bounce = _require_customer(request)
+    if bounce:
+        return bounce
 
     order = get_object_or_404(
         Order.objects.select_related('shopkeeper').prefetch_related('items', 'items__product'),
-        pk=pk, customer_id=request.session['customer_id']
+        pk=pk, customer=customer
     )
 
-    cancellable_statuses = ('placed', 'packed') if order.fulfillment_method == 'pickup' else ('placed', 'confirmed')
+    cancellable_statuses = _cancellable_statuses(order)
 
     if request.method == 'POST':
-        # Lock the order row and re-check its status under the lock, so a
-        # near-simultaneous cancel from the shopkeeper's side can't race
-        # this one into restocking the same order twice.
-        with transaction.atomic():
-            locked_order = Order.objects.select_for_update().get(pk=order.pk)
-            cancelled = locked_order.status in cancellable_statuses
-            if cancelled:
-                # Stock was deducted the moment this order was placed, so
-                # cancelling it needs to give that stock back.
-                _restock_order_items(order)
-                locked_order.status = 'cancelled'
-                locked_order.save(update_fields=['status'])
+        cancelled = cancel_order_if_allowed(order, cancellable_statuses)
 
         if cancelled:
-            messages.success(request, f"Order #{order.pk} was cancelled.")
+            messages.success(request, f"Order #{order.shop_order_number} was cancelled.")
             Notification.notify_shopkeeper(
                 order.shopkeeper, 'order_cancelled_by_customer',
                 "Order cancelled by customer",

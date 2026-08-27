@@ -97,15 +97,28 @@
            SHOP HEADER
            ========================================================= */
 
+        /* Shared flex layout, font-weight, box-sizing, background/color
+           wiring, and GPU-layer promotion all live in the .shop-header
+           rule in components.css (also loaded by this page). This just
+           adds what's unique to this page's own bleed/shape. */
         .shop-header {
-            display: flex;
-            align-items: center;
             justify-content: space-between;
 
-            padding: 10px 14px;
+            /* .order-card (components.css) has its own 14px padding --
+               cancel it so this bleeds all the way to the card's true
+               outer border instead of just filling the card's already-
+               padded content box. Deliberately left width unset (auto):
+               with an explicit width, negative margins would only shift
+               the box instead of growing it to fill the reclaimed space. */
+            margin: -14px -14px 0 -14px;
 
+            /* Rounded on its own, top corners only, matching .order-card's
+               border-radius -- doesn't rely on the parent's overflow:hidden
+               to clip it into shape. */
+            border-radius: 14px 14px 0 0;
+
+            padding: 10px 14px;
             font-size: 13px;
-            font-weight: 700;
         }
 
 

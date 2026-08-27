@@ -24,7 +24,12 @@ function reverseGeocodeAndFillAddress(lat, lng, options) {
             fillField('house_number', addr.house_number || addr.building || '');
             fillField('street', addr.road || addr.pedestrian || addr.footway || addr.residential || addr.neighbourhood || addr.quarter || addr.hamlet || '');
             fillField('village', addr.village || addr.town || addr.suburb || addr.hamlet || '');
-            fillField('mandal', addr.county || addr.state_district || addr.taluk || '');
+            // state_district is district-level data -- it belongs on
+            // `district`, not as a mandal fallback. Falling back to it here
+            // used to leave mandal and district showing the identical
+            // value whenever Nominatim only returned state_district (no
+            // county/taluk) for a location.
+            fillField('mandal', addr.county || addr.taluk || '');
             fillField('district', addr.state_district || addr.county || '');
             fillField('state', addr.state || '');
             fillField('pincode', addr.postcode || '');

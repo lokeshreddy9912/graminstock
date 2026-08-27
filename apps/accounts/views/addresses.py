@@ -3,9 +3,10 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
 from django.http import JsonResponse
 from django.utils import timezone
+from django.views.decorators.http import require_POST
 
 from apps.accounts.models import Customer, Address
-from ._shared import _get_session_customer
+from ._shared import _require_customer
 
 
 def location_permission_view(request):
@@ -49,9 +50,9 @@ def _set_selected_address(customer, address):
 
 
 def manage_addresses_view(request):
-    customer = _get_session_customer(request)
-    if not customer:
-        return redirect('login')
+    customer, bounce = _require_customer(request)
+    if bounce:
+        return bounce
 
     addresses = customer.addresses.all()
 
@@ -91,13 +92,11 @@ def use_current_location_view(request):
     return JsonResponse({'status': 'ok', 'address': full_address})
 
 
+@require_POST
 def add_address_view(request):
-    if request.method != 'POST':
-        return redirect('login')
-
-    customer = _get_session_customer(request)
-    if not customer:
-        return redirect('login')
+    customer, bounce = _require_customer(request)
+    if bounce:
+        return bounce
 
     full_address = request.POST.get('full_address', '').strip()
     label = request.POST.get('label', 'other')
@@ -122,9 +121,9 @@ def add_address_view(request):
     messages.success(request, "Address added")
     return redirect('manage_addresses')
 def edit_address_view(request, pk):
-    customer = _get_session_customer(request)
-    if not customer:
-        return redirect('login')
+    customer, bounce = _require_customer(request)
+    if bounce:
+        return bounce
 
     address = get_object_or_404(Address, pk=pk, customer=customer)
 
@@ -157,22 +156,20 @@ def edit_address_view(request, pk):
 
 
 def delete_address_confirm_view(request, pk):
-    customer = _get_session_customer(request)
-    if not customer:
-        return redirect('login')
+    customer, bounce = _require_customer(request)
+    if bounce:
+        return bounce
 
     address = get_object_or_404(Address, pk=pk, customer=customer)
 
     return render(request, 'accounts/delete_address_confirm.html', {'customer': customer, 'address': address})
 
 
+@require_POST
 def select_address_view(request, pk):
-    if request.method != 'POST':
-        return redirect('login')
-
-    customer = _get_session_customer(request)
-    if not customer:
-        return redirect('login')
+    customer, bounce = _require_customer(request)
+    if bounce:
+        return bounce
 
     address = get_object_or_404(Address, pk=pk, customer=customer)
 
@@ -180,22 +177,27 @@ def select_address_view(request, pk):
     return redirect('manage_addresses')
 
 
+@require_POST
 def delete_address_view(request, pk):
-    if request.method != 'POST':
-        return redirect('login')
-
-    customer = _get_session_customer(request)
-    if not customer:
-        return redirect('login')
+    customer, bounce = _require_customer(request)
+    if bounce:
+        return bounce
 
     address = get_object_or_404(Address, pk=pk, customer=customer)
     was_selected = address.is_selected
     address.delete()
 
     if was_selected:
-        customer.address = ''
-        customer.latitude = None
-        customer.longitude = None
-        customer.save(update_fields=['address', 'latitude', 'longitude'])
+        # Fall back to another saved address (most recently added, per
+        # Address's default ordering) instead of leaving the customer with
+        # no address at all when they still have others on file.
+        fallback = customer.addresses.first()
+        if fallback:
+            _set_selected_address(customer, fallback)
+        else:
+            customer.address = ''
+            customer.latitude = None
+            customer.longitude = None
+            customer.save(update_fields=['address', 'latitude', 'longitude'])
 
     return redirect('manage_addresses')

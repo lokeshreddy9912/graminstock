@@ -2,12 +2,15 @@ from django.conf import settings
 from django.shortcuts import render, redirect
 from django.contrib import messages
 from django.views.decorators.cache import never_cache
+from django.views.decorators.http import require_POST
 from django.utils import translation
+from django.utils.http import url_has_allowed_host_and_scheme
 
-from apps.common.otp_utils import issue_otp, bump_otp_attempts, verify_and_consume_otp, clear_otp
-from apps.common.validators import is_valid_mobile_number, is_valid_email, is_valid_password
+from apps.common.otp_utils import issue_otp
+from apps.common.auth_flows import validate_new_password
+from apps.common import password_reset_flow
 from apps.accounts.models import Customer, Notification
-from ._shared import _get_session_customer
+from ._shared import _require_customer, _validate_customer_identity_fields
 
 
 def landing_view(request):
@@ -36,6 +39,8 @@ def select_language_view(request):
     if request.method == 'POST':
         language = request.POST.get('language')
         next_url = request.POST.get('next') or 'landing'
+        if not url_has_allowed_host_and_scheme(next_url, allowed_hosts={request.get_host()}, require_https=request.is_secure()):
+            next_url = 'landing'
         response = redirect(next_url)
         if language in LANGUAGE_CHOICES:
             translation.activate(language)
@@ -82,48 +87,25 @@ def select_language_view(request):
 def signup_view(request):
 
     if request.method == 'POST':
-        name = request.POST.get('name', '').strip()
-        mobile_number = request.POST.get('mobile_number', '').strip()
-        email = request.POST.get('email', '').strip()
         password = request.POST.get('password', '')
         confirm_password = request.POST.get('confirm_password', '')
         latitude = request.POST.get('latitude') or None
         longitude = request.POST.get('longitude') or None
         address = request.POST.get('address', '').strip()
 
-        # Name check
-        if len(name) < 3:
-            messages.error(request, "Please enter a valid name")
-            return redirect('signup')
-
-        # Mobile number: exactly 10 digits (Indian format)
-        if not is_valid_mobile_number(mobile_number):
-            messages.error(request, "Enter a valid 10-digit mobile number")
-            return redirect('signup')
-
-        # Email format
-        if not is_valid_email(email):
-            messages.error(request, "Enter a valid email address")
-            return redirect('signup')
-
         # Password strength: min 6 chars, at least 1 letter and 1 number
-        if not is_valid_password(password):
-            messages.error(request, "Password must be at least 6 characters and include a letter and a number")
+        if not validate_new_password(
+            request, password, confirm_password,
+            "Password must be at least 6 characters and include a letter and a number",
+        ):
             return redirect('signup')
 
-        if password != confirm_password:
-            messages.error(request, "Passwords do not match")
+        data, error = _validate_customer_identity_fields(request)
+        if error:
+            messages.error(request, error)
             return redirect('signup')
 
-        if Customer.objects.filter(mobile_number=mobile_number).exists():
-            messages.error(request, "Mobile number already registered")
-            return redirect('signup')
-
-        if Customer.objects.filter(email__iexact=email).exists():
-            messages.error(request, "Email already registered")
-            return redirect('signup')
-
-        customer = Customer(name=name, mobile_number=mobile_number, email=email,latitude=latitude, longitude=longitude, address=address)
+        customer = Customer(latitude=latitude, longitude=longitude, address=address, **data)
         customer.set_password(password)
         customer.save()
 
@@ -178,135 +160,50 @@ def _issue_password_reset_otp(customer):
 
 def forgot_password_view(request):
     """Step 1: customer enters their registered email. An OTP is
-    generated and emailed to them automatically.
-
-    If this is reached while already logged in (e.g. from the
-    profile / change-password page), only that logged-in customer's
-    own email is accepted -- typing in a different (even if valid)
-    registered email is rejected as invalid."""
-    logged_in_customer_id = request.session.get('customer_id')
-
-    if request.method == 'POST':
-        email = request.POST.get('email', '').strip()
-
-        # .first() rather than .get(): email uniqueness is enforced
-        # case-insensitively at signup/edit now, but this stays tolerant of
-        # any case-variant duplicates that predate that check.
-        customer = Customer.objects.filter(email__iexact=email).first()
-        if not customer:
-            messages.error(request, "Invalid email address")
-            return redirect('forgot_password')
-
-        if logged_in_customer_id and customer.id != logged_in_customer_id:
-            messages.error(request, "Invalid email address")
-            return redirect('forgot_password')
-
-        _issue_password_reset_otp(customer)
-
-        request.session['reset_customer_id'] = customer.id
-        request.session.pop('reset_otp_attempts', None)
-        messages.success(request, "An OTP has been sent to your email address.")
-        return redirect('verify_otp')
-
-    return render(request, 'accounts/forgot_password.html')
-
-
-MAX_OTP_ATTEMPTS = 5
+    generated and emailed to them automatically."""
+    return password_reset_flow.forgot_password_view(
+        request, model=Customer, own_session_key='customer_id',
+        id_session_key='reset_customer_id', attempts_session_key='reset_otp_attempts',
+        forgot_password_url='forgot_password', verify_otp_url='verify_otp',
+        template='accounts/forgot_password.html', issue_otp_fn=_issue_password_reset_otp,
+    )
 
 
 def verify_otp_view(request):
     """Step 2: customer enters the OTP that was emailed to them."""
-    customer_id = request.session.get('reset_customer_id')
-    if not customer_id:
-        messages.error(request, "Please enter your email address first")
-        return redirect('forgot_password')
+    return password_reset_flow.verify_otp_view(
+        request, model=Customer, id_session_key='reset_customer_id',
+        attempts_session_key='reset_otp_attempts', verified_session_key='reset_otp_verified',
+        forgot_password_url='forgot_password', verify_otp_url='verify_otp',
+        reset_password_url='reset_password', template='accounts/verify_otp.html',
+        context_key='customer',
+    )
 
-    try:
-        customer = Customer.objects.get(id=customer_id)
-    except Customer.DoesNotExist:
-        request.session.pop('reset_customer_id', None)
-        return redirect('forgot_password')
 
-    if request.method == 'POST':
-        entered_otp = request.POST.get('otp', '').strip()
-
-        if bump_otp_attempts(request, 'reset_otp_attempts', MAX_OTP_ATTEMPTS):
-            clear_otp(customer)
-            request.session.pop('reset_otp_attempts', None)
-            messages.error(request, "Too many incorrect attempts. Please request a new OTP.")
-            return redirect('forgot_password')
-
-        result = verify_and_consume_otp(customer, entered_otp)
-        if result == 'invalid':
-            messages.error(request, "Invalid OTP")
-            return redirect('verify_otp')
-        if result == 'expired':
-            messages.error(request, "OTP has expired. Please request a new one.")
-            return redirect('forgot_password')
-
-        request.session.pop('reset_otp_attempts', None)
-        request.session['reset_otp_verified'] = True
-        return redirect('reset_password')
-
-    return render(request, 'accounts/verify_otp.html', {'customer': customer})
+@require_POST
 def resend_otp_view(request):
-    """Resend a fresh OTP to the customer without going back to the email step."""
-    customer_id = request.session.get('reset_customer_id')
-    if not customer_id:
-        messages.error(request, "Please enter your email address first")
-        return redirect('forgot_password')
+    """Resend a fresh OTP to the customer without going back to the email step.
 
-    try:
-        customer = Customer.objects.get(id=customer_id)
-    except Customer.DoesNotExist:
-        request.session.pop('reset_customer_id', None)
-        return redirect('forgot_password')
-
-    _issue_password_reset_otp(customer)
-    request.session.pop('reset_otp_attempts', None)
-
-    messages.success(request, "A new OTP has been sent to your email address.")
-    return redirect('verify_otp')
+    Shares the same reset_otp_attempts budget as verify_otp_view (and does
+    NOT reset it) -- otherwise an attacker could dodge the wrong-guess
+    lockout indefinitely by just requesting a fresh OTP between guesses.
+    """
+    return password_reset_flow.resend_otp_view(
+        request, model=Customer, id_session_key='reset_customer_id',
+        attempts_session_key='reset_otp_attempts',
+        forgot_password_url='forgot_password', verify_otp_url='verify_otp',
+        issue_otp_fn=_issue_password_reset_otp,
+    )
 
 
 def reset_password_view(request):
     """Step 3: customer sets a new password, only after OTP verification."""
-    customer_id = request.session.get('reset_customer_id')
-    otp_verified = request.session.get('reset_otp_verified')
-
-    if not customer_id or not otp_verified:
-        messages.error(request, "Please verify your OTP first")
-        return redirect('forgot_password')
-
-    try:
-        customer = Customer.objects.get(id=customer_id)
-    except Customer.DoesNotExist:
-        request.session.pop('reset_customer_id', None)
-        request.session.pop('reset_otp_verified', None)
-        return redirect('forgot_password')
-
-    if request.method == 'POST':
-        new_password = request.POST.get('new_password', '')
-        confirm_password = request.POST.get('confirm_password', '')
-
-        if not is_valid_password(new_password):
-            messages.error(request, "Password must be at least 6 characters and include a letter and a number")
-            return redirect('reset_password')
-
-        if new_password != confirm_password:
-            messages.error(request, "Passwords do not match")
-            return redirect('reset_password')
-
-        customer.set_password(new_password)
-        customer.save(update_fields=['password'])
-
-        request.session.pop('reset_customer_id', None)
-        request.session.pop('reset_otp_verified', None)
-
-        messages.success(request, "Password reset successfully. Please log in.")
-        return redirect('login')
-
-    return render(request, 'accounts/reset_password.html', {'customer': customer})
+    return password_reset_flow.reset_password_view(
+        request, model=Customer, id_session_key='reset_customer_id',
+        verified_session_key='reset_otp_verified',
+        forgot_password_url='forgot_password', reset_password_url='reset_password',
+        login_url='login', template='accounts/reset_password.html', context_key='customer',
+    )
 def logout_view(request):
     # Only clear this role's own key -- don't flush the whole session,
     # or a shopkeeper logged in in the same browser (different tab)
@@ -317,9 +214,9 @@ def logout_view(request):
 
 
 def change_password_view(request):
-    customer = _get_session_customer(request)
-    if not customer:
-        return redirect('login')
+    customer, bounce = _require_customer(request)
+    if bounce:
+        return bounce
 
     if request.method == 'POST':
         current_password = request.POST.get('current_password', '')
@@ -330,12 +227,11 @@ def change_password_view(request):
             messages.error(request, "Current password is incorrect")
             return redirect('change_password')
 
-        if not is_valid_password(new_password):
-            messages.error(request, "New password must be at least 6 characters and include a letter and a number")
-            return redirect('change_password')
-
-        if new_password != confirm_password:
-            messages.error(request, "New passwords do not match")
+        if not validate_new_password(
+            request, new_password, confirm_password,
+            "New password must be at least 6 characters and include a letter and a number",
+            mismatch_message="New passwords do not match",
+        ):
             return redirect('change_password')
 
         customer.set_password(new_password)

@@ -1,4 +1,4 @@
-{% load i18n static %}
+{% load i18n static versioned_static %}
 <!DOCTYPE html>
 <html lang="{{ LANGUAGE_CODE|default:'en' }}">
 <head>
@@ -7,10 +7,10 @@
 
     <title>{% trans "My Orders" %} - GraminStock</title>
 
-    <link rel="stylesheet" href="{% static 'css/responsive.css' %}">
+    <link rel="stylesheet" href="{% static_v 'css/responsive.css' %}">
 
-    <link rel="stylesheet" href="{% static 'css/components.css' %}">
-    <link rel="stylesheet" href="{% static 'css/my_orders.css' %}">
+    <link rel="stylesheet" href="{% static_v 'css/components.css' %}">
+    <link rel="stylesheet" href="{% static_v 'css/my_orders.css' %}">
 </head>
 
 <body>
@@ -57,10 +57,7 @@
 
                 <div
                     class="shop-header"
-                    style="
-                        background: {{ order.shop_color.bg|default:'#f8f9fa' }};
-                        color: {{ order.shop_color.text|default:'#1f2937' }};
-                    "
+                    style="--shop-bg: {{ order.shop_color.bg|default:'#f8f9fa' }}; --shop-text: {{ order.shop_color.text|default:'#1f2937' }};"
                 >
                     <span>
                         {{ order.shopkeeper.shop_name }}

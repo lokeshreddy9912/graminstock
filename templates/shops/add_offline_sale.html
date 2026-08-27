@@ -68,7 +68,7 @@
 
 <p class="hint">{% trans "Log a sale made in person at your shop — it'll be added to your sales report and, if you pick a catalog product, its stock will be reduced automatically." %}</p>
 
-<form method="POST">
+<form method="POST" data-prevent-double-submit>
     {% csrf_token %}
 
     <div class="field">
@@ -180,6 +180,7 @@
         }
     });
 </script>
+<script src="{% static 'js/prevent_double_submit.js' %}"></script>
 
 </body>
 </html>

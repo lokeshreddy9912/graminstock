@@ -21,7 +21,7 @@
             {% endfor %}
         {% endif %}
 
-       <form method="POST" action="{% url 'signup' %}" autocomplete="off">
+       <form method="POST" action="{% url 'signup' %}" autocomplete="off" data-prevent-double-submit>
         {% csrf_token %}
 
         {% if request.session.address %}
@@ -133,5 +133,6 @@
         });
     });
     </script>
+    <script src="{% static 'js/prevent_double_submit.js' %}"></script>
 </body>
 </html>

@@ -6,7 +6,7 @@ Each TestCase is self-contained (creates whatever Shopkeeper/Product/
 Customer rows it needs), so these can run in any order and don't depend
 on fixtures or a particular database state.
 """
-from datetime import time, timedelta
+from datetime import timedelta
 from decimal import Decimal
 
 from django.core import mail
@@ -16,40 +16,11 @@ from django.utils import timezone
 from apps.accounts.models import (
     Address, CartItem, Customer, Notification, Order, OrderItem, StockAlert,
 )
-from apps.products.models import Offer, Product
-from apps.shops.models import Shopkeeper
-
-
-def make_shopkeeper(**kwargs):
-    defaults = dict(
-        owner_name="Test Owner", mobile_number="9876543210", email="shop@example.com",
-        shop_name="Test Shop", house_number="1", street="Main St", village="Testville",
-        mandal="Test Mandal", district="Test District", state="Test State", pincode="500001",
-        latitude=Decimal("17.000000"), longitude=Decimal("78.000000"),
-        opening_time=time(9, 0), closing_time=time(21, 0),
-        delivery_available=True, pickup_available=True, delivery_radius_km=Decimal("5.0"),
-        is_approved=True,
-    )
-    defaults.update(kwargs)
-    shopkeeper = Shopkeeper(**defaults)
-    shopkeeper.set_password("shoppass1")
-    shopkeeper.save()
-    return shopkeeper
-
-
-def make_customer(**kwargs):
-    defaults = dict(name="Test Customer", mobile_number="9123456780", email="customer@example.com")
-    defaults.update(kwargs)
-    customer = Customer(**defaults)
-    customer.set_password("custpass1")
-    customer.save()
-    return customer
-
-
-def make_product(shopkeeper, **kwargs):
-    defaults = dict(name="Rice 5kg", category="groceries", price=Decimal("250.00"), stock=10)
-    defaults.update(kwargs)
-    return Product.objects.create(shopkeeper=shopkeeper, **defaults)
+from apps.products.models import Offer
+from apps.common.test_helpers import (
+    make_shopkeeper, make_customer, make_product, make_order,
+    login_as_customer, login_as_shopkeeper,
+)
 
 
 # ---------------------------------------------------------------------------
@@ -147,9 +118,7 @@ class LoginTests(TestCase):
 
     def test_login_preserves_a_coexisting_shopkeeper_session(self):
         shopkeeper = make_shopkeeper(mobile_number='9111111111', email='shop2@example.com')
-        session = self.client.session
-        session['shopkeeper_id'] = shopkeeper.id
-        session.save()
+        login_as_shopkeeper(self.client, shopkeeper)
 
         self.client.post('/login/', {
             'mobile_number': self.customer.mobile_number, 'password': 'custpass1',
@@ -178,6 +147,16 @@ class OtpPasswordResetTests(TestCase):
     def test_unknown_email_does_not_issue_otp(self):
         self.client.post('/forgot-password/', {'email': 'nobody@example.com'})
         self.assertEqual(len(mail.outbox), 0)
+
+    def test_logged_in_customer_can_only_reset_their_own_email(self):
+        # Mirrors ShopkeeperOtpTests' equivalent -- both flows now share
+        # apps.common.password_reset_flow.forgot_password_view.
+        other = make_customer(mobile_number='9000000001', email='other@example.com')
+        login_as_customer(self.client, self.customer)
+
+        self.client.post('/forgot-password/', {'email': other.email})
+        other.refresh_from_db()
+        self.assertEqual(other.reset_otp, '')  # never issued for the other account
 
     def test_correct_otp_allows_password_reset(self):
         self.client.post('/forgot-password/', {'email': self.customer.email})
@@ -240,6 +219,102 @@ class OtpPasswordResetTests(TestCase):
         self.assertNotEqual(first_otp, '')
         self.assertNotEqual(self.customer.reset_otp, '')
 
+    def test_resend_otp_counts_toward_the_same_attempt_budget(self):
+        # Regression test: resend had no rate limit of its own, so an
+        # attacker could dodge the wrong-guess lockout indefinitely by
+        # requesting a fresh OTP between guesses. Resend must count
+        # against the same budget as verify.
+        self.client.post('/forgot-password/', {'email': self.customer.email})
+
+        for _ in range(4):
+            self.client.post('/verify-otp/', {'otp': '000000'})
+        # One more action (whether a guess or a resend) should now lock.
+        self.client.post('/resend-otp/')
+
+        self.customer.refresh_from_db()
+        self.assertEqual(self.customer.reset_otp, '')  # cleared on lockout
+        self.assertNotIn('reset_otp_attempts', self.client.session)
+
+    def test_otp_locks_out_on_the_fifth_attempt_not_the_sixth(self):
+        # Regression test: the lockout check used to be `attempts >
+        # max_attempts`, so with MAX_OTP_ATTEMPTS = 5 a 6th attempt was
+        # needed to trigger it. It should lock on the 5th.
+        self.client.post('/forgot-password/', {'email': self.customer.email})
+
+        for _ in range(4):
+            self.client.post('/verify-otp/', {'otp': '000000'})
+        self.customer.refresh_from_db()
+        self.assertNotEqual(self.customer.reset_otp, '')  # not locked out yet
+
+        self.client.post('/verify-otp/', {'otp': '000000'})  # 5th attempt
+        self.customer.refresh_from_db()
+        self.assertEqual(self.customer.reset_otp, '')  # locked out now
+
+
+# ---------------------------------------------------------------------------
+# Language selection redirect
+# ---------------------------------------------------------------------------
+class SelectLanguageRedirectTests(TestCase):
+    def test_external_next_url_is_rejected(self):
+        # Regression test: `next` was passed straight to redirect() with no
+        # validation, making this an open redirect.
+        resp = self.client.post('/select-language/', {
+            'language': 'en', 'next': 'http://evil.com/phish',
+        })
+        self.assertRedirects(resp, '/landing/')
+
+    def test_protocol_relative_next_url_is_rejected(self):
+        resp = self.client.post('/select-language/', {
+            'language': 'en', 'next': '//evil.com/phish',
+        })
+        self.assertRedirects(resp, '/landing/')
+
+    def test_internal_next_url_is_honored(self):
+        resp = self.client.post('/select-language/', {
+            'language': 'en', 'next': '/signup/',
+        })
+        self.assertRedirects(resp, '/signup/')
+
+
+# ---------------------------------------------------------------------------
+# Edit profile
+# ---------------------------------------------------------------------------
+class CustomerEditProfileTests(TestCase):
+    def setUp(self):
+        self.customer = make_customer()
+        login_as_customer(self.client, self.customer)
+
+    def _post(self, **overrides):
+        data = dict(
+            name=self.customer.name, email=self.customer.email,
+            mobile_number=self.customer.mobile_number,
+        )
+        data.update(overrides)
+        return self.client.post('/profile/edit/', data)
+
+    def test_editing_name_saves(self):
+        resp = self._post(name='New Name')
+        self.assertRedirects(resp, '/profile/')
+        self.customer.refresh_from_db()
+        self.assertEqual(self.customer.name, 'New Name')
+
+    def test_cannot_change_email_to_one_used_by_another_customer(self):
+        # Regression test for the shared _validate_customer_identity_fields
+        # helper: the uniqueness check must exclude *this* customer's own
+        # row but still catch a collision with someone else's.
+        other = make_customer(mobile_number='9000000001', email='taken@example.com')
+        resp = self._post(email=other.email)
+        self.assertRedirects(resp, '/profile/edit/')
+        self.customer.refresh_from_db()
+        self.assertNotEqual(self.customer.email, other.email)
+
+    def test_cannot_change_mobile_number_to_one_used_by_another_customer(self):
+        other = make_customer(mobile_number='9000000001', email='other2@example.com')
+        resp = self._post(mobile_number=other.mobile_number)
+        self.assertRedirects(resp, '/profile/edit/')
+        self.customer.refresh_from_db()
+        self.assertNotEqual(self.customer.mobile_number, other.mobile_number)
+
 
 # ---------------------------------------------------------------------------
 # Cart
@@ -249,9 +324,7 @@ class CartTests(TestCase):
         self.shopkeeper = make_shopkeeper()
         self.customer = make_customer()
         self.product = make_product(self.shopkeeper, stock=10)
-        session = self.client.session
-        session['customer_id'] = self.customer.id
-        session.save()
+        login_as_customer(self.client, self.customer)
 
     def test_add_to_cart_creates_item_with_quantity_one(self):
         resp = self.client.post(f'/cart/add/{self.product.pk}/', HTTP_X_REQUESTED_WITH='XMLHttpRequest')
@@ -259,6 +332,12 @@ class CartTests(TestCase):
         self.assertEqual(resp.json()['status'], 'ok')
         item = CartItem.objects.get(customer=self.customer, product=self.product)
         self.assertEqual(item.quantity, 1)
+
+    def test_add_to_cart_rejects_get(self):
+        # Regression test: this used to redirect GET to /login/ instead of
+        # simply rejecting the wrong HTTP method, now handled by @require_POST.
+        resp = self.client.get(f'/cart/add/{self.product.pk}/')
+        self.assertEqual(resp.status_code, 405)
 
     def test_adding_again_increments_quantity(self):
         self.client.post(f'/cart/add/{self.product.pk}/')
@@ -336,9 +415,7 @@ class CheckoutTests(TestCase):
             customer=self.customer, label='home', full_address='123 Test St',
             latitude=Decimal("17.0"), longitude=Decimal("78.0"), is_selected=True,
         )
-        session = self.client.session
-        session['customer_id'] = self.customer.id
-        session.save()
+        login_as_customer(self.client, self.customer)
         self.client.post(f'/cart/add/{self.product.pk}/')
         CartItem.objects.filter(customer=self.customer, product=self.product).update(quantity=2)
 
@@ -410,6 +487,37 @@ class CheckoutTests(TestCase):
             Notification.objects.filter(recipient_type='shopkeeper', shopkeeper=self.shopkeeper, notif_type='new_order').exists()
         )
 
+    def test_resubmitting_checkout_after_success_does_not_double_order(self):
+        # Regression test: a double-tap or slow-network retry used to be
+        # able to re-run the whole POST body a second time -- since the
+        # first checkout had already cleared the cart, the fix here is
+        # that a second submission just finds nothing left to check out
+        # instead of creating a second order and deducting stock again.
+        data = {f'fulfillment_{self.shopkeeper.pk}': 'delivery'}
+        first = self.client.post('/checkout/', data)
+        self.assertRedirects(first, '/checkout/success/')
+
+        second = self.client.post('/checkout/', data)
+        self.assertRedirects(second, '/cart/')
+
+        self.assertEqual(Order.objects.filter(customer=self.customer).count(), 1)
+        self.product.refresh_from_db()
+        self.assertEqual(self.product.stock, 3)  # 5 - 2, not deducted twice
+
+    def test_order_success_page_shows_shop_order_number_not_pk(self):
+        # Regression test: this page used to render {{ order.pk }} instead
+        # of the friendly per-shop {{ order.shop_order_number }}, so a
+        # customer saw a different (much larger, non-sequential) order
+        # number than the shopkeeper does for the same order.
+        self.client.post('/checkout/', {f'fulfillment_{self.shopkeeper.pk}': 'delivery'})
+        order = Order.objects.get(customer=self.customer, shopkeeper=self.shopkeeper)
+        order.shop_order_number = order.pk + 5000  # force them to differ
+        order.save(update_fields=['shop_order_number'])
+
+        resp = self.client.get('/checkout/success/')
+        self.assertContains(resp, f"Order #{order.shop_order_number}")
+        self.assertNotContains(resp, f"Order #{order.pk}")
+
 
 # ---------------------------------------------------------------------------
 # Orders (cancellation, restocking)
@@ -419,17 +527,11 @@ class OrderTests(TestCase):
         self.shopkeeper = make_shopkeeper()
         self.customer = make_customer()
         self.product = make_product(self.shopkeeper, stock=5, price=Decimal("100.00"))
-        session = self.client.session
-        session['customer_id'] = self.customer.id
-        session.save()
+        login_as_customer(self.client, self.customer)
 
-        self.order = Order.objects.create(
-            customer=self.customer, shopkeeper=self.shopkeeper, shop_order_number=1,
+        self.order = make_order(
+            self.shopkeeper, self.customer, items=[(self.product, 2, Decimal('100.00'))],
             fulfillment_method='delivery', total_amount=Decimal('200.00'), status='placed',
-        )
-        OrderItem.objects.create(
-            order=self.order, product=self.product, product_name=self.product.name,
-            unit_price=Decimal('100.00'), quantity=2,
         )
         self.product.stock = 3  # simulate the 2 units already deducted at checkout
         self.product.save(update_fields=['stock'])
@@ -459,6 +561,19 @@ class OrderTests(TestCase):
         self.assertEqual(self.order.status, 'delivered')
         self.assertEqual(self.product.stock, 3)  # untouched
 
+    def test_cancel_success_message_shows_shop_order_number_not_pk(self):
+        # Regression test: this message used to show order.pk instead of
+        # the friendly per-shop order.shop_order_number, so a customer saw
+        # a different (much larger, non-sequential) order number than the
+        # shopkeeper does for the same order.
+        self.order.shop_order_number = self.order.pk + 5000  # force them to differ
+        self.order.save(update_fields=['shop_order_number'])
+
+        resp = self.client.post(f'/my-orders/{self.order.pk}/cancel/', follow=True)
+        message_texts = [str(m) for m in resp.context['messages']]
+        self.assertTrue(any(f"Order #{self.order.shop_order_number}" in m for m in message_texts))
+        self.assertFalse(any(f"Order #{self.order.pk}" in m for m in message_texts))
+
     def test_cancelling_notifies_shopkeeper(self):
         self.client.post(f'/my-orders/{self.order.pk}/cancel/')
         self.assertTrue(
@@ -469,20 +584,14 @@ class OrderTests(TestCase):
 
     def test_my_orders_list_only_shows_own_orders(self):
         other_customer = make_customer(mobile_number='9000000001', email='other@example.com')
-        Order.objects.create(
-            customer=other_customer, shopkeeper=self.shopkeeper, shop_order_number=2,
-            fulfillment_method='pickup', total_amount=Decimal('50.00'),
-        )
+        make_order(self.shopkeeper, other_customer, shop_order_number=2, total_amount=Decimal('50.00'))
         resp = self.client.get('/my-orders/')
         orders = list(resp.context['orders'])
         self.assertEqual(orders, [self.order])
 
     def test_cannot_view_another_customers_order_detail(self):
         other_customer = make_customer(mobile_number='9000000001', email='other@example.com')
-        other_order = Order.objects.create(
-            customer=other_customer, shopkeeper=self.shopkeeper, shop_order_number=2,
-            fulfillment_method='pickup', total_amount=Decimal('50.00'),
-        )
+        other_order = make_order(self.shopkeeper, other_customer, shop_order_number=2, total_amount=Decimal('50.00'))
         resp = self.client.get(f'/my-orders/{other_order.pk}/')
         self.assertEqual(resp.status_code, 404)
 
@@ -493,9 +602,7 @@ class OrderTests(TestCase):
 class AddressTests(TestCase):
     def setUp(self):
         self.customer = make_customer()
-        session = self.client.session
-        session['customer_id'] = self.customer.id
-        session.save()
+        login_as_customer(self.client, self.customer)
 
     def test_add_address_selects_it_and_syncs_customer(self):
         resp = self.client.post('/addresses/add/', {
@@ -507,6 +614,12 @@ class AddressTests(TestCase):
         self.assertTrue(address.is_selected)
         self.customer.refresh_from_db()
         self.assertEqual(self.customer.address, '42 New Street')
+
+    def test_add_address_rejects_get(self):
+        # Regression test: this used to redirect GET to /login/ instead of
+        # simply rejecting the wrong HTTP method, now handled by @require_POST.
+        resp = self.client.get('/addresses/add/')
+        self.assertEqual(resp.status_code, 405)
 
     def test_selecting_a_different_address_deselects_the_previous_one(self):
         first = Address.objects.create(customer=self.customer, full_address='A', is_selected=True)
@@ -535,6 +648,27 @@ class AddressTests(TestCase):
         self.customer.refresh_from_db()
         self.assertEqual(self.customer.address, '')
 
+    def test_deleting_the_selected_address_falls_back_to_another_saved_one(self):
+        # Regression test: deleting the selected address used to always
+        # clear the customer down to "no address", even when other saved
+        # addresses were still on file.
+        remaining = Address.objects.create(
+            customer=self.customer, full_address='Keep me', is_selected=False,
+            latitude=Decimal("17.0"), longitude=Decimal("78.0"),
+        )
+        to_delete = Address.objects.create(
+            customer=self.customer, full_address='Delete me', is_selected=True,
+            latitude=Decimal("18.0"), longitude=Decimal("79.0"),
+        )
+
+        self.client.post(f'/addresses/{to_delete.pk}/delete/')
+
+        self.assertFalse(Address.objects.filter(pk=to_delete.pk).exists())
+        remaining.refresh_from_db()
+        self.assertTrue(remaining.is_selected)
+        self.customer.refresh_from_db()
+        self.assertEqual(self.customer.address, 'Keep me')
+
     def test_cannot_edit_another_customers_address(self):
         other_customer = make_customer(mobile_number='9000000001', email='other@example.com')
         other_address = Address.objects.create(customer=other_customer, full_address='Not yours')
@@ -548,9 +682,7 @@ class AddressTests(TestCase):
 class NotificationTests(TestCase):
     def setUp(self):
         self.customer = make_customer()
-        session = self.client.session
-        session['customer_id'] = self.customer.id
-        session.save()
+        login_as_customer(self.client, self.customer)
 
     def test_unread_count_shown_via_context_processor(self):
         Notification.notify_customer(self.customer, 'welcome', 'Hi', 'Welcome!', context={})

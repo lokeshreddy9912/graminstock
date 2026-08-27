@@ -56,6 +56,14 @@
     galleryInput.addEventListener('change', function () { useFile(galleryInput); });
 
     function stopCamera() {
+        // Invalidate any getUserMedia() request still in flight -- otherwise
+        // tapping Cancel before the permission prompt resolves closes the
+        // modal here with nothing to stop yet, and the stream that arrives
+        // moments later gets attached anyway (camera keeps running behind
+        // a closed modal). Same guard startCamera() already relies on for
+        // the "Flip camera" race.
+        cameraRequestId++;
+
         if (cameraStream) {
             cameraStream.getTracks().forEach(function (track) { track.stop(); });
             cameraStream = null;

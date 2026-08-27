@@ -1,4 +1,3 @@
-import math
 from collections import Counter
 
 from django.db import models
@@ -12,21 +11,10 @@ from django.views.decorators.cache import never_cache
 from apps.products.models import Product, Offer
 from apps.shops.models import Shopkeeper
 from apps.common.validators import parse_coord
+from apps.common.suggestions import build_product_suggestions
 from apps.accounts.models import CartItem, StockAlert
-from ._shared import _get_session_customer, _cart_count, _best_offer_for_product
-
-DEFAULT_RADIUS_KM = 5
-def _haversine_km(lat1, lon1, lat2, lon2):
-    """Great-circle distance between two lat/lng points, in km. None if any value is missing."""
-    if lat1 is None or lon1 is None or lat2 is None or lon2 is None:
-        return None
-    lat1, lon1, lat2, lon2 = float(lat1), float(lon1), float(lat2), float(lon2)
-    r = 6371  # Earth radius in km
-    phi1, phi2 = math.radians(lat1), math.radians(lat2)
-    dphi = math.radians(lat2 - lat1)
-    dlambda = math.radians(lon2 - lon1)
-    a = math.sin(dphi / 2) ** 2 + math.cos(phi1) * math.cos(phi2) * math.sin(dlambda / 2) ** 2
-    return r * 2 * math.asin(math.sqrt(a))
+from apps.common.geo import DEFAULT_RADIUS_KM, haversine_km
+from ._shared import _get_session_customer, _require_customer, _cart_count, _best_offer_for_product
 
 
 def _annotate_notify_subscriptions(customer, products):
@@ -41,11 +29,18 @@ def _annotate_notify_subscriptions(customer, products):
     for product in products:
         product.is_notify_subscribed = product.pk in subscribed_ids
 
+
+def _valid_category_or_blank(value):
+    """Returns `value` if it's a real Product category, else '' -- used to
+    silently ignore an unknown/stale category filter instead of erroring
+    out on it."""
+    return value if value in dict(Product.CATEGORY_CHOICES) else ''
+
 @never_cache
 def home_view(request):
-    customer = _get_session_customer(request)
-    if not customer:
-        return redirect('login')
+    customer, bounce = _require_customer(request)
+    if bounce:
+        return bounce
 
     available = Product.objects.filter(shopkeeper__is_approved=True, is_active=True).select_related('shopkeeper')
 
@@ -55,15 +50,13 @@ def home_view(request):
     if customer.latitude is not None and customer.longitude is not None:
         in_range_ids = [
             product.pk for product in available
-            if (d := _haversine_km(customer.latitude, customer.longitude,
+            if (d := haversine_km(customer.latitude, customer.longitude,
                                     product.shopkeeper.latitude, product.shopkeeper.longitude)) is not None
             and d <= DEFAULT_RADIUS_KM
         ]
         available = available.filter(pk__in=in_range_ids)
     search_query = request.GET.get('q', '').strip()
-    selected_category = request.GET.get('category', '')
-    if selected_category not in dict(Product.CATEGORY_CHOICES):
-        selected_category = ''
+    selected_category = _valid_category_or_blank(request.GET.get('category', ''))
 
     # "Popular" means most bought by customers in this region: rank by total
     # quantity sold (across completed/in-progress orders, excluding
@@ -123,10 +116,7 @@ def home_view(request):
         for product in popular_products:
             best_offer = offer_by_product.get(product.pk) or offer_by_shop.get(product.shopkeeper_id)
             product.active_offer = best_offer
-            product.discounted_price = (
-                round(float(product.price) * (100 - best_offer.discount_percent) / 100, 2)
-                if best_offer else None
-            )
+            product.discounted_price = best_offer.apply_to(product.price) if best_offer else None
 
         _annotate_notify_subscriptions(customer, popular_products)
 
@@ -158,21 +148,7 @@ def product_search_suggestions_view(request):
         models.Q(name__icontains=query) | models.Q(brand__icontains=query)
     ).select_related('shopkeeper').order_by('name')[:8]
 
-    suggestions = []
-    seen = set()
-    for product in matches:
-        label = f"{product.name} · {product.brand}" if product.brand else product.name
-        if label in seen:
-            continue
-        seen.add(label)
-        suggestions.append({
-            'label': label,
-            'value': product.name,
-            'pk': product.pk,
-            'photo': product.photo.url if product.photo else '',
-        })
-
-    return JsonResponse({'suggestions': suggestions})
+    return JsonResponse({'suggestions': build_product_suggestions(matches, include_extra=True)})
 
 
 @never_cache
@@ -180,14 +156,12 @@ def nearby_shops_view(request):
     """Renders the search + map page. Shop data itself is fetched by the
     page's JS from nearby_shops_api_view, once it has a lat/lng to search
     with (either fresh from the browser, or the customer's saved location)."""
-    customer = _get_session_customer(request)
-    if not customer:
-        return redirect('login')
+    customer, bounce = _require_customer(request)
+    if bounce:
+        return bounce
 
     search_query = request.GET.get('q', '').strip()
-    selected_category = request.GET.get('category', '').strip()
-    if selected_category not in dict(Product.CATEGORY_CHOICES):
-        selected_category = ''
+    selected_category = _valid_category_or_blank(request.GET.get('category', '').strip())
 
     context = {
         'customer': customer,
@@ -223,9 +197,7 @@ def nearby_shops_api_view(request):
     # An optional category filter (e.g. "tools", "groceries"). Silently
     # ignored if it isn't one of the known categories, same as elsewhere
     # in this file, rather than erroring out on a stray/stale value.
-    category = request.GET.get('category', '').strip()
-    if category not in dict(Product.CATEGORY_CHOICES):
-        category = ''
+    category = _valid_category_or_blank(request.GET.get('category', '').strip())
 
     # Prefer coordinates sent for this request (fresh browser geolocation),
     # fall back to the customer's saved location. Both are validated --
@@ -280,7 +252,7 @@ def nearby_shops_api_view(request):
     groups_by_name = {}
     for product in matches:
         shop = product.shopkeeper
-        distance_km = _haversine_km(lat, lng, shop.latitude, shop.longitude)
+        distance_km = haversine_km(lat, lng, shop.latitude, shop.longitude)
         if distance_km is None or distance_km > radius_km:
             continue
 
@@ -387,9 +359,9 @@ def nearby_shops_api_view(request):
 
 @never_cache
 def product_detail_view(request, pk):
-    customer = _get_session_customer(request)
-    if not customer:
-        return redirect('login')
+    customer, bounce = _require_customer(request)
+    if bounce:
+        return bounce
 
     product = get_object_or_404(
         Product.objects.select_related('shopkeeper'),
@@ -401,11 +373,9 @@ def product_detail_view(request, pk):
     today = timezone.localdate()
     offer = _best_offer_for_product(product, today)
 
-    discounted_price = None
-    if offer:
-        discounted_price = round(float(product.price) * (100 - offer.discount_percent) / 100, 2)
+    discounted_price = offer.apply_to(product.price) if offer else None
 
-    distance_km = _haversine_km(
+    distance_km = haversine_km(
         customer.latitude, customer.longitude,
         product.shopkeeper.latitude, product.shopkeeper.longitude,
     )
@@ -437,9 +407,9 @@ def product_detail_view(request, pk):
 
 @never_cache
 def category_view(request, category):
-    customer = _get_session_customer(request)
-    if not customer:
-        return redirect('login')
+    customer, bounce = _require_customer(request)
+    if bounce:
+        return bounce
 
     category_label = dict(Product.CATEGORY_CHOICES).get(category)
     if not category_label:
@@ -468,11 +438,11 @@ def category_view(request, category):
 
 @never_cache
 def category_shops_view(request, category):
-    customer = _get_session_customer(request)
-    if not customer:
-        return redirect('login')
+    customer, bounce = _require_customer(request)
+    if bounce:
+        return bounce
 
-    if category not in dict(Product.CATEGORY_CHOICES):
+    if _valid_category_or_blank(category) != category:
         return redirect('home')
 
     category_label = dict(Product.CATEGORY_CHOICES).get(category)
@@ -491,7 +461,7 @@ def category_shops_view(request, category):
 
     shops = list(shops)
     for shop in shops:
-        shop.distance_km = _haversine_km(customer.latitude, customer.longitude, shop.latitude, shop.longitude)
+        shop.distance_km = haversine_km(customer.latitude, customer.longitude, shop.latitude, shop.longitude)
 
     # Drop shops outside the customer's region -- previously every approved
     # shop with a matching product was shown regardless of distance.
@@ -516,9 +486,9 @@ def category_shops_view(request, category):
 def shop_products_view(request, pk):
     """All active products for a single shop -- reached by tapping a shop
     card in the nearby-shops list."""
-    customer = _get_session_customer(request)
-    if not customer:
-        return redirect('login')
+    customer, bounce = _require_customer(request)
+    if bounce:
+        return bounce
 
     shop = get_object_or_404(Shopkeeper, pk=pk, is_approved=True)
 
@@ -531,15 +501,15 @@ def shop_products_view(request, pk):
     context = {
         'customer': customer,
         'shop': shop,
-        'distance_km': _haversine_km(customer.latitude, customer.longitude, shop.latitude, shop.longitude),
+        'distance_km': haversine_km(customer.latitude, customer.longitude, shop.latitude, shop.longitude),
         'products': products,
     }
     return render(request, 'accounts/shop_products.html', context)
 
 def customer_offers_view(request):
-    customer = _get_session_customer(request)
-    if not customer:
-        return redirect('login')
+    customer, bounce = _require_customer(request)
+    if bounce:
+        return bounce
 
     today = timezone.localdate()
     offers = Offer.objects.filter(
@@ -551,12 +521,7 @@ def customer_offers_view(request):
 
     offers = list(offers)
     for offer in offers:
-        if offer.product:
-            offer.discounted_price = round(
-                float(offer.product.price) * (100 - offer.discount_percent) / 100, 2
-            )
-        else:
-            offer.discounted_price = None
+        offer.discounted_price = offer.apply_to(offer.product.price) if offer.product else None
 
     context = {
         'customer': customer,

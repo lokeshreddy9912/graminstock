@@ -19,11 +19,31 @@
 
         .section-title { font-size: 14px; font-weight: 700; color: #1b5e20; margin-bottom: 12px; }
 
+        /* Shared flex layout, font-weight, box-sizing, background/color
+           wiring, and GPU-layer promotion all live in the .shop-header
+           rule in components.css (also loaded by this page). This just
+           adds what's unique to this page's own bleed. */
         .shop-header {
-            display: flex; align-items: center; gap: 8px;
-            font-size: 13px; font-weight: 700; color: #374151; margin-bottom: 14px;
+            font-size: 13px;
+            /* Bleeds past .section's own 16px padding so the background
+               reaches the section's full edges, matching my_orders.html. */
+            margin: -16px -16px 14px -16px;
+            padding: 10px 16px;
         }
-        .shop-header svg { flex-shrink: 0; color: #2e7d32; }
+        /* .section's own padding grows at these same breakpoints (see
+           responsive.css, which loads after this block but only sets
+           !important padding there -- it doesn't touch this margin) --
+           track it so the bleed keeps reaching .section's true edge at
+           every screen size, not just below 1024px. */
+        @media (min-width: 1024px) {
+            .shop-header { margin-left: -32px; margin-right: -32px; }
+        }
+        @media (min-width: 1400px) {
+            .shop-header { margin-left: -40px; margin-right: -40px; }
+        }
+        @media (min-width: 1920px) {
+            .shop-header { margin-left: -48px; margin-right: -48px; }
+        }
         .shop-phone {
             display: inline-flex; align-items: center; gap: 5px;
             font-size: 12.5px; color: #2e7d32; font-weight: 700; text-decoration: none;
@@ -117,7 +137,10 @@
 
 
 <div class="section">
-    <div class="shop-header">
+    <div
+        class="shop-header"
+        style="--shop-bg: {{ order.shop_color.bg|default:'#f8f9fa' }}; --shop-text: {{ order.shop_color.text|default:'#1f2937' }};"
+    >
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l1-5h16l1 5"/><path d="M3 9a2 2 0 0 0 4 0 2 2 0 0 0 4 0 2 2 0 0 0 4 0 2 2 0 0 0 4 0"/><path d="M4 9v9a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V9"/></svg>
         {{ order.shopkeeper.shop_name }}
     </div>

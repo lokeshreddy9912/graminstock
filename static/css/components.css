@@ -192,6 +192,28 @@ p.sub { font-size: 13px; color: #9ca3af; margin-bottom: 24px; }
 
 .order-card { border: 1px solid #eee; border-radius: 14px; padding: 14px; margin-bottom: 12px; }
 
+/* Shared by every "shop name on a colored band" header (my_orders.html,
+   order_detail.html, order_success.html, cart.html, checkout.html) -- each
+   page's own stylesheet only adds its page-specific bleed (the negative
+   margin needed to cancel that page's own container padding, so the color
+   reaches the container's true edge) and, where relevant, extra corner-
+   rounding. The color itself comes in via --shop-bg/--shop-text custom
+   properties set inline per shop (see e.g. order.shop_color in the views). */
+.shop-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 700;
+    box-sizing: border-box;
+    background: var(--shop-bg, #f8f9fa);
+    color: var(--shop-text, #1f2937);
+    /* Forces its own GPU compositing layer -- some Chromium/Intel-GPU
+       combinations have been known to only partially repaint a colored
+       box's background otherwise. */
+    transform: translateZ(0);
+}
+.shop-header svg { flex-shrink: 0; }
+
 .ok-btn { display: inline-block; width: 100%; background: #2e7d32; color: #fff;
             border: none; border-radius: 10px; padding: 13px; font-size: 14px;
             font-weight: 700; cursor: pointer; text-decoration: none; }

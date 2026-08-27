@@ -12,6 +12,10 @@ from django.conf import settings
 from django.core.mail import send_mail
 from django.utils import timezone
 
+# Shared by both password-reset flows (apps.accounts and apps.shops) so
+# there's one place to change the lockout threshold instead of two.
+MAX_OTP_ATTEMPTS = 5
+
 
 def issue_otp(instance, subject, message):
     """Generate a fresh 6-digit OTP, store it on `instance` with a 10-minute
@@ -30,13 +34,15 @@ def issue_otp(instance, subject, message):
     )
 
 
-def bump_otp_attempts(request, session_key, max_attempts=5):
-    """Increments the wrong-guess counter for this session and returns True
-    once it exceeds max_attempts -- without this an attacker could brute-force
-    all 1,000,000 six-digit OTPs within the 10-minute expiry window."""
+def bump_otp_attempts(request, session_key, max_attempts=MAX_OTP_ATTEMPTS):
+    """Increments the attempt counter for this session and returns True once
+    it reaches max_attempts -- without this an attacker could brute-force
+    all 1,000,000 six-digit OTPs within the 10-minute expiry window. With
+    max_attempts=5, the 5th call is the one that locks (not a 6th call
+    after 5 have already gone through unchecked)."""
     attempts = request.session.get(session_key, 0) + 1
     request.session[session_key] = attempts
-    return attempts > max_attempts
+    return attempts >= max_attempts
 
 
 def verify_and_consume_otp(instance, entered_otp):

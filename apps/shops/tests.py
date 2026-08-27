@@ -3,48 +3,18 @@ Automated tests for the shopkeeper-facing flows: signup, login, password
 reset OTP, approval-gated permissions, order management, and offline
 sales (manual stock deduction).
 """
-from datetime import time
 from decimal import Decimal
 
 from django.core import mail
 from django.test import TestCase
 
-from apps.accounts.models import Customer, Notification, Order, OrderItem
+from apps.accounts.models import Notification
 from apps.analytics.models import OfflineSale
-from apps.products.models import Product
 from apps.shops.models import Shopkeeper
-
-
-def make_shopkeeper(**kwargs):
-    defaults = dict(
-        owner_name="Test Owner", mobile_number="9876543210", email="shop@example.com",
-        shop_name="Test Shop", house_number="1", street="Main St", village="Testville",
-        mandal="Test Mandal", district="Test District", state="Test State", pincode="500001",
-        latitude=Decimal("17.000000"), longitude=Decimal("78.000000"),
-        opening_time=time(9, 0), closing_time=time(21, 0),
-        delivery_available=True, pickup_available=True, delivery_radius_km=Decimal("5.0"),
-        is_approved=True,
-    )
-    defaults.update(kwargs)
-    shopkeeper = Shopkeeper(**defaults)
-    shopkeeper.set_password("shoppass1")
-    shopkeeper.save()
-    return shopkeeper
-
-
-def make_customer(**kwargs):
-    defaults = dict(name="Test Customer", mobile_number="9123456780", email="customer@example.com")
-    defaults.update(kwargs)
-    customer = Customer(**defaults)
-    customer.set_password("custpass1")
-    customer.save()
-    return customer
-
-
-def make_product(shopkeeper, **kwargs):
-    defaults = dict(name="Rice 5kg", category="groceries", price=Decimal("250.00"), stock=10)
-    defaults.update(kwargs)
-    return Product.objects.create(shopkeeper=shopkeeper, **defaults)
+from apps.common.test_helpers import (
+    make_shopkeeper, make_customer, make_product, make_order,
+    login_as_customer, login_as_shopkeeper, LoggedInShopkeeperTestCase,
+)
 
 
 SIGNUP_FORM_DEFAULTS = dict(
@@ -124,9 +94,7 @@ class ShopkeeperLoginTests(TestCase):
     def test_login_preserves_a_coexisting_customer_session(self):
         shopkeeper = make_shopkeeper()
         customer = make_customer()
-        session = self.client.session
-        session['customer_id'] = customer.id
-        session.save()
+        login_as_customer(self.client, customer)
 
         self.client.post('/shop/login/', {
             'mobile_number': shopkeeper.mobile_number, 'password': 'shoppass1',
@@ -169,11 +137,25 @@ class ShopkeeperOtpTests(TestCase):
         self.shopkeeper.refresh_from_db()
         self.assertEqual(self.shopkeeper.reset_otp, '')
 
+    def test_resend_otp_counts_toward_the_same_attempt_budget(self):
+        # Regression test: resend had no rate limit of its own, so an
+        # attacker could dodge the wrong-guess lockout indefinitely by
+        # requesting a fresh OTP between guesses. Resend must count
+        # against the same budget as verify.
+        self.client.post('/shop/forgot-password/', {'email': self.shopkeeper.email})
+
+        for _ in range(4):
+            self.client.post('/shop/verify-otp/', {'otp': '000000'})
+        # One more action (whether a guess or a resend) should now lock.
+        self.client.post('/shop/resend-otp/')
+
+        self.shopkeeper.refresh_from_db()
+        self.assertEqual(self.shopkeeper.reset_otp, '')  # cleared on lockout
+        self.assertNotIn('shop_reset_otp_attempts', self.client.session)
+
     def test_logged_in_shopkeeper_can_only_reset_their_own_email(self):
         other = make_shopkeeper(mobile_number='9111111111', email='other@example.com')
-        session = self.client.session
-        session['shopkeeper_id'] = self.shopkeeper.id
-        session.save()
+        login_as_shopkeeper(self.client, self.shopkeeper)
 
         self.client.post('/shop/forgot-password/', {'email': other.email})
         other.refresh_from_db()
@@ -183,13 +165,7 @@ class ShopkeeperOtpTests(TestCase):
 # ---------------------------------------------------------------------------
 # Edit profile
 # ---------------------------------------------------------------------------
-class ShopkeeperEditProfileTests(TestCase):
-    def setUp(self):
-        self.shopkeeper = make_shopkeeper()
-        session = self.client.session
-        session['shopkeeper_id'] = self.shopkeeper.id
-        session.save()
-
+class ShopkeeperEditProfileTests(LoggedInShopkeeperTestCase):
     def _post(self, **overrides):
         data = dict(
             owner_name=self.shopkeeper.owner_name, email=self.shopkeeper.email,
@@ -229,19 +205,32 @@ class ShopkeeperEditProfileTests(TestCase):
         self.assertIsNone(self.shopkeeper.latitude)
         self.assertIsNone(self.shopkeeper.longitude)
 
+    def test_cannot_change_email_to_one_used_by_another_shopkeeper(self):
+        # Regression test for the shared _validate_shopkeeper_fields
+        # helper: the uniqueness check must exclude *this* shopkeeper's
+        # own row but still catch a collision with someone else's.
+        other = make_shopkeeper(mobile_number='9000000001', email='taken@example.com')
+        resp = self._post(email=other.email)
+        self.assertRedirects(resp, '/shop/profile/edit/')
+        self.shopkeeper.refresh_from_db()
+        self.assertNotEqual(self.shopkeeper.email, other.email)
+
+    def test_cannot_change_mobile_number_to_one_used_by_another_shopkeeper(self):
+        other = make_shopkeeper(mobile_number='9000000001', email='other2@example.com')
+        resp = self._post(mobile_number=other.mobile_number)
+        self.assertRedirects(resp, '/shop/profile/edit/')
+        self.shopkeeper.refresh_from_db()
+        self.assertNotEqual(self.shopkeeper.mobile_number, other.mobile_number)
+
 
 # ---------------------------------------------------------------------------
 # Approval-gated permissions
 # ---------------------------------------------------------------------------
-class ShopkeeperPermissionTests(TestCase):
+class ShopkeeperPermissionTests(LoggedInShopkeeperTestCase):
     """A not-yet-approved shopkeeper must be blocked from every
     shop-management page, not just the ones that happen to check it."""
 
-    def setUp(self):
-        self.shopkeeper = make_shopkeeper(is_approved=False)
-        session = self.client.session
-        session['shopkeeper_id'] = self.shopkeeper.id
-        session.save()
+    shopkeeper_kwargs = {'is_approved': False}
 
     def test_dashboard_blocked_when_unapproved(self):
         resp = self.client.get('/shop/dashboard/')
@@ -264,10 +253,7 @@ class ShopkeeperPermissionTests(TestCase):
         # never checked is_approved, letting an unapproved (or later
         # de-approved) shopkeeper keep managing their existing orders.
         customer = make_customer()
-        order = Order.objects.create(
-            customer=customer, shopkeeper=self.shopkeeper, shop_order_number=1,
-            fulfillment_method='pickup', total_amount=Decimal('10.00'), status='placed',
-        )
+        order = make_order(self.shopkeeper, customer, total_amount=Decimal('10.00'), status='placed')
         resp = self.client.post(f'/shop/orders/{order.pk}/update/', {'action': 'advance'})
         self.assertRedirects(resp, '/shop/pending/')
         order.refresh_from_db()
@@ -299,22 +285,14 @@ class ShopkeeperPermissionTests(TestCase):
 # ---------------------------------------------------------------------------
 # Order management (shopkeeper side)
 # ---------------------------------------------------------------------------
-class ShopOrderManagementTests(TestCase):
+class ShopOrderManagementTests(LoggedInShopkeeperTestCase):
     def setUp(self):
-        self.shopkeeper = make_shopkeeper()
+        super().setUp()
         self.customer = make_customer()
         self.product = make_product(self.shopkeeper, stock=3)
-        session = self.client.session
-        session['shopkeeper_id'] = self.shopkeeper.id
-        session.save()
-
-        self.order = Order.objects.create(
-            customer=self.customer, shopkeeper=self.shopkeeper, shop_order_number=1,
-            fulfillment_method='pickup', total_amount=Decimal('250.00'), status='placed',
-        )
-        OrderItem.objects.create(
-            order=self.order, product=self.product, product_name=self.product.name,
-            unit_price=Decimal('250.00'), quantity=2,
+        self.order = make_order(
+            self.shopkeeper, self.customer, items=[(self.product, 2, Decimal('250.00'))],
+            total_amount=Decimal('250.00'), status='placed',
         )
 
     def test_advance_order_status_notifies_customer(self):
@@ -344,10 +322,7 @@ class ShopOrderManagementTests(TestCase):
 
     def test_cannot_manage_another_shops_order(self):
         other_shop = make_shopkeeper(mobile_number='9000000001', email='other@example.com')
-        other_order = Order.objects.create(
-            customer=self.customer, shopkeeper=other_shop, shop_order_number=1,
-            fulfillment_method='pickup', total_amount=Decimal('10.00'),
-        )
+        other_order = make_order(other_shop, self.customer, total_amount=Decimal('10.00'))
         resp = self.client.post(f'/shop/orders/{other_order.pk}/update/', {'action': 'advance'})
         self.assertEqual(resp.status_code, 404)
 
@@ -366,13 +341,10 @@ class ShopOrderManagementTests(TestCase):
 # ---------------------------------------------------------------------------
 # Offline sales (manual stock deduction)
 # ---------------------------------------------------------------------------
-class OfflineSaleTests(TestCase):
+class OfflineSaleTests(LoggedInShopkeeperTestCase):
     def setUp(self):
-        self.shopkeeper = make_shopkeeper()
+        super().setUp()
         self.product = make_product(self.shopkeeper, stock=10, price=Decimal("50.00"))
-        session = self.client.session
-        session['shopkeeper_id'] = self.shopkeeper.id
-        session.save()
 
     def _post(self, **overrides):
         data = dict(
@@ -419,3 +391,75 @@ class OfflineSaleTests(TestCase):
         # to this shopkeeper and finds nothing
         other_product.refresh_from_db()
         self.assertEqual(other_product.stock, 10)
+
+
+# ---------------------------------------------------------------------------
+# Notifications (shopkeeper side -- shares apps.common.notification_inbox
+# with the customer-side apps.accounts.tests.NotificationTests)
+# ---------------------------------------------------------------------------
+class ShopNotificationTests(LoggedInShopkeeperTestCase):
+    def test_viewing_notifications_marks_them_read(self):
+        Notification.notify_shopkeeper(self.shopkeeper, 'new_order', 'Hi', 'New order!', context={})
+        self.client.get('/shop/notifications/')
+        self.assertFalse(
+            Notification.objects.filter(shopkeeper=self.shopkeeper, is_read=False).exists()
+        )
+
+    def test_delete_single_notification(self):
+        n = Notification.notify_shopkeeper(self.shopkeeper, 'new_order', 'Hi', 'New order!', context={})
+        self.client.post(f'/shop/notifications/{n.pk}/delete/')
+        self.assertFalse(Notification.objects.filter(pk=n.pk).exists())
+
+    def test_clear_all_notifications(self):
+        Notification.notify_shopkeeper(self.shopkeeper, 'new_order', 'Hi', 'New order!', context={})
+        Notification.notify_shopkeeper(self.shopkeeper, 'low_stock', 'Low stock', 'Running low!', context={})
+        self.client.post('/shop/notifications/clear/')
+        self.assertFalse(Notification.objects.filter(shopkeeper=self.shopkeeper).exists())
+
+    def test_cannot_delete_another_shops_notification(self):
+        other_shop = make_shopkeeper(mobile_number='9000000001', email='other@example.com')
+        other_notification = Notification.notify_shopkeeper(other_shop, 'new_order', 'Hi', 'New order!', context={})
+        self.client.post(f'/shop/notifications/{other_notification.pk}/delete/')
+        self.assertTrue(Notification.objects.filter(pk=other_notification.pk).exists())
+
+
+# ---------------------------------------------------------------------------
+# Sales report (online + offline totals)
+# ---------------------------------------------------------------------------
+class SalesReportTests(LoggedInShopkeeperTestCase):
+    def setUp(self):
+        super().setUp()
+        self.customer = make_customer()
+        self.product = make_product(self.shopkeeper, stock=20, price=Decimal("50.00"))
+
+    def test_offline_totals_match_the_individual_sales(self):
+        # Regression test for collapsing three separate OfflineSale
+        # queries (list, sum, count) into a list + one .aggregate() call
+        # -- the reported totals must still match the individual rows.
+        self._post_offline_sale(quantity='2', unit_price='50.00')
+        self._post_offline_sale(quantity='3', unit_price='50.00')
+
+        resp = self.client.get('/shop/sales/')
+        self.assertEqual(resp.context['offline_count'], 2)
+        self.assertEqual(resp.context['offline_total'], Decimal('250.00'))  # 100 + 150
+        self.assertEqual(resp.context['grand_total'], Decimal('250.00'))  # no delivered online orders yet
+
+    def test_grand_total_combines_online_and_offline(self):
+        make_order(
+            self.shopkeeper, self.customer, items=[(self.product, 1, Decimal('50.00'))],
+            total_amount=Decimal('50.00'), status='delivered',
+        )
+        self._post_offline_sale(quantity='1', unit_price='50.00')
+
+        resp = self.client.get('/shop/sales/')
+        self.assertEqual(resp.context['online_total'], Decimal('50.00'))
+        self.assertEqual(resp.context['offline_total'], Decimal('50.00'))
+        self.assertEqual(resp.context['grand_total'], Decimal('100.00'))
+
+    def _post_offline_sale(self, **overrides):
+        data = dict(
+            product=self.product.pk, quantity='1', unit_price='50.00',
+            sale_date='', sale_hour='', sale_minute='', notes='',
+        )
+        data.update(overrides)
+        return self.client.post('/shop/sales/add/', data)

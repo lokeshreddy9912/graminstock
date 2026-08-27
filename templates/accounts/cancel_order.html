@@ -31,11 +31,24 @@
         .order-card {
             border: 1px solid #eee; border-radius: 14px; padding: 14px;
         }
+        /* Shared flex layout, font-weight, box-sizing, background/color
+           wiring, and GPU-layer promotion all live in the .shop-header
+           rule in components.css (also loaded by this page). This just
+           adds what's unique to this page's own bleed/shape. */
         .shop-header {
-            display: flex; align-items: center; gap: 8px;
-            font-size: 13px; font-weight: 700; color: #374151; margin-bottom: 10px;
+            font-size: 13px;
+            /* .order-card's own 14px padding (set locally above) --
+               cancel it so this bleeds all the way to the card's true
+               outer border instead of just filling its already-padded
+               content box. Also the card's first child, so this needs to
+               reach the top too. */
+            margin: -14px -14px 10px -14px;
+            padding: 10px 14px;
+            /* Rounded on its own, top corners only, matching .order-card's
+               border-radius -- .order-card here has no overflow:hidden to
+               clip it into shape otherwise. */
+            border-radius: 14px 14px 0 0;
         }
-        .shop-header svg { flex-shrink: 0; color: #2e7d32; }
         
         .order-total-row {
             display: flex; justify-content: space-between; font-size: 14px; font-weight: 700;
@@ -75,7 +88,10 @@
 
 <div class="section">
     <div class="order-card">
-        <div class="shop-header">
+        <div
+            class="shop-header"
+            style="--shop-bg: {{ order.shop_color.bg|default:'#f8f9fa' }}; --shop-text: {{ order.shop_color.text|default:'#1f2937' }};"
+        >
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l1-5h16l1 5"/><path d="M3 9a2 2 0 0 0 4 0 2 2 0 0 0 4 0 2 2 0 0 0 4 0 2 2 0 0 0 4 0"/><path d="M4 9v9a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V9"/></svg>
             {{ order.shopkeeper.shop_name }}
         </div>

@@ -6,10 +6,14 @@ from django.db.models import Q, ProtectedError
 from django.http import JsonResponse
 from django.core.files.uploadedfile import InMemoryUploadedFile
 from datetime import datetime
+from decimal import Decimal, InvalidOperation
 from io import BytesIO
 from PIL import Image, ImageChops
 from apps.shops.models import Shopkeeper
 from apps.accounts.models import Notification, Customer, StockAlert
+from apps.common.suggestions import build_product_suggestions
+from apps.common.geo import DEFAULT_RADIUS_KM, haversine_km
+from apps.common.http import is_ajax
 from .models import Product, Offer
 
 
@@ -157,10 +161,13 @@ def _validate_product_fields(request):
         return None, "Please select a category"
 
     try:
-        price = float(price)
+        # Decimal, not float -- this ends up straight in a DecimalField, and
+        # float would introduce binary floating-point rounding error into a
+        # money value (e.g. float('19.99') isn't exactly 19.99).
+        price = Decimal(price)
         if price <= 0:
             raise ValueError
-    except ValueError:
+    except (InvalidOperation, ValueError):
         return None, "Enter a valid price"
 
     try:
@@ -264,19 +271,7 @@ def product_search_suggestions_view(request):
         Q(name__icontains=query) | Q(brand__icontains=query)
     ).order_by('name')[:8]
 
-    suggestions = []
-    seen = set()
-    for product in matches:
-        label = f"{product.name} · {product.brand}" if product.brand else product.name
-        if label in seen:
-            continue
-        seen.add(label)
-        suggestions.append({
-            'label': label,
-            'value': product.name,
-        })
-
-    return JsonResponse({'suggestions': suggestions})
+    return JsonResponse({'suggestions': build_product_suggestions(matches)})
 
 
 @never_cache
@@ -313,10 +308,10 @@ def edit_product_view(request, pk):
 def notify_me_view(request, pk):
     """Customer-facing: request a notification for when an out-of-stock
     product becomes available again."""
-    is_ajax = request.headers.get('X-Requested-With') == 'XMLHttpRequest'
+    ajax = is_ajax(request)
 
     if not request.session.get('customer_id'):
-        if is_ajax:
+        if ajax:
             return JsonResponse({'status': 'error', 'message': 'Please log in first'}, status=401)
         return redirect('login')
 
@@ -325,7 +320,7 @@ def notify_me_view(request, pk):
 
     if product.in_stock:
         message = f"{product.name} is already in stock."
-        if is_ajax:
+        if ajax:
             return JsonResponse({'status': 'already_in_stock', 'message': message})
         messages.info(request, message)
     else:
@@ -335,7 +330,7 @@ def notify_me_view(request, pk):
         else:
             message = f"You're already on the list for {product.name}."
 
-        if is_ajax:
+        if ajax:
             return JsonResponse({'status': 'ok', 'message': message, 'already_subscribed': not created})
 
         if created:
@@ -349,10 +344,10 @@ def notify_me_view(request, pk):
 @require_POST
 def cancel_notify_me_view(request, pk):
     """Customer-facing: cancel a pending back-in-stock notification request."""
-    is_ajax = request.headers.get('X-Requested-With') == 'XMLHttpRequest'
+    ajax = is_ajax(request)
 
     if not request.session.get('customer_id'):
-        if is_ajax:
+        if ajax:
             return JsonResponse({'status': 'error', 'message': 'Please log in first'}, status=401)
         return redirect('login')
 
@@ -360,7 +355,7 @@ def cancel_notify_me_view(request, pk):
     StockAlert.objects.filter(customer=customer, product_id=pk).delete()
 
     message = "We won't notify you for this product anymore."
-    if is_ajax:
+    if ajax:
         return JsonResponse({'status': 'ok', 'message': message})
 
     messages.info(request, message)
@@ -462,12 +457,20 @@ def add_offer_view(request):
 
         messages.success(request, f"{data['title']} offer created.")
 
-        customer_ids = Customer.objects.values_list('id', flat=True)
-        for customer_id in customer_ids:
-            Notification.notify_customer(
-                Customer(id=customer_id), 'new_offer',
-                "New offer for you",
-                f"{shopkeeper.shop_name} just added a new offer: {data['title']} ({data['discount_percent']}% off)!",
+        # Only notify customers actually within range of this shop -- same
+        # DEFAULT_RADIUS_KM scoping used to decide who sees the shop at all
+        # on the home/nearby/category pages.
+        nearby_customer_ids = [
+            customer.id
+            for customer in Customer.objects.exclude(latitude__isnull=True).exclude(longitude__isnull=True)
+            if (d := haversine_km(shopkeeper.latitude, shopkeeper.longitude, customer.latitude, customer.longitude)) is not None
+            and d <= DEFAULT_RADIUS_KM
+        ]
+        Notification.objects.bulk_create([
+            Notification(
+                recipient_type='customer', customer_id=customer_id,
+                notif_type='new_offer', title="New offer for you",
+                message=f"{shopkeeper.shop_name} just added a new offer: {data['title']} ({data['discount_percent']}% off)!",
                 offer=offer,
                 context={
                     'shop_name': shopkeeper.shop_name,
@@ -475,6 +478,8 @@ def add_offer_view(request):
                     'discount_percent': data['discount_percent'],
                 },
             )
+            for customer_id in nearby_customer_ids
+        ])
 
         return redirect('offer_list')
 

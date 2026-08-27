@@ -1,3 +1,5 @@
+from decimal import Decimal, ROUND_HALF_UP
+
 from django.db import models
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
@@ -84,3 +86,13 @@ class Offer(models.Model):
 
     def __str__(self):
         return f"{self.title} ({self.discount_percent}% off)"
+
+    def apply_to(self, price):
+        """Returns `price` with this offer's discount applied, rounded to
+        2 decimal places. Always computed in Decimal -- every call site
+        used to roll its own `price * (100 - discount) / 100`, and 3 of
+        the 4 did it in float first, risking the same binary
+        floating-point rounding error fixed for product price itself
+        (see _validate_product_fields)."""
+        discounted = Decimal(price) * (100 - self.discount_percent) / 100
+        return discounted.quantize(Decimal('0.01'), rounding=ROUND_HALF_UP)

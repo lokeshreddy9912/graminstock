@@ -89,10 +89,16 @@
 
 
         /* =========================================================
-           SHOP HEADER
+           SHOP LISTING HEADER
            ========================================================= */
 
-        .shop-header {
+        /* Named distinctly from the unrelated .shop-header used by the
+           order-related pages (my_orders.html, checkout.html, etc.) --
+           that one is a colored per-shop badge sharing rules via
+           components.css; this is a plain shop-listing-card title row,
+           and having both use the same class name previously meant this
+           one silently inherited that badge's background/transform. */
+        .shop-listing-header {
             width: 100%;
 
             display: flex;

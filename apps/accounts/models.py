@@ -1,7 +1,7 @@
 from django.db import models
-from django.contrib.auth.hashers import make_password, check_password
+from apps.common.models import PasswordHashingMixin
 # Create your models here.
-class Customer(models.Model):
+class Customer(PasswordHashingMixin, models.Model):
     name = models.CharField(max_length=100)
     mobile_number = models.CharField(max_length=15, unique=True)
     email = models.EmailField(unique=True)
@@ -14,12 +14,6 @@ class Customer(models.Model):
 
     reset_otp = models.CharField(max_length=6, blank=True, default='')
     reset_otp_expires_at = models.DateTimeField(null=True, blank=True)
-
-    def set_password(self, raw_password):
-        self.password = make_password(raw_password)
-
-    def check_password(self, raw_password):
-        return check_password(raw_password, self.password)
 
     def __str__(self):
         return f"{self.name} ({self.mobile_number})"
