@@ -8,7 +8,7 @@ from django.utils.http import url_has_allowed_host_and_scheme
 
 from apps.common.otp_utils import issue_otp
 from apps.common.auth_flows import validate_new_password
-from apps.common import password_reset_flow
+from apps.common import password_reset_flow, password_change_flow
 from apps.accounts.models import Customer, Notification
 from ._shared import _require_customer, _validate_customer_identity_fields
 
@@ -218,25 +218,8 @@ def change_password_view(request):
     if bounce:
         return bounce
 
-    if request.method == 'POST':
-        current_password = request.POST.get('current_password', '')
-        new_password = request.POST.get('new_password', '')
-        confirm_password = request.POST.get('confirm_password', '')
-
-        if not customer.check_password(current_password):
-            messages.error(request, "Current password is incorrect")
-            return redirect('change_password')
-
-        if not validate_new_password(
-            request, new_password, confirm_password,
-            "New password must be at least 6 characters and include a letter and a number",
-            mismatch_message="New passwords do not match",
-        ):
-            return redirect('change_password')
-
-        customer.set_password(new_password)
-        customer.save(update_fields=['password'])
-
-        return render(request, 'accounts/password_changed.html', {'customer': customer})
-
-    return render(request, 'accounts/change_password.html', {'customer': customer})
+    return password_change_flow.change_password_view(
+        request, instance=customer, redirect_url='change_password',
+        template='accounts/change_password.html', success_template='accounts/password_changed.html',
+        context_key='customer',
+    )

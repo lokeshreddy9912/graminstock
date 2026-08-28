@@ -1,0 +1,6 @@
+# Normalize text files to LF line endings, both in the repository and on
+# checkout, regardless of a contributor's local core.autocrlf setting.
+# Without this, files touched on different OSes/editors silently pick up
+# different line endings, producing noisy line-by-line diffs even when
+# the actual content didn't change.
+* text=auto eol=lf

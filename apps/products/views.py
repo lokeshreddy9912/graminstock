@@ -9,11 +9,11 @@ from datetime import datetime
 from decimal import Decimal, InvalidOperation
 from io import BytesIO
 from PIL import Image, ImageChops
-from apps.shops.models import Shopkeeper
 from apps.accounts.models import Notification, Customer, StockAlert
 from apps.common.suggestions import build_product_suggestions
 from apps.common.geo import DEFAULT_RADIUS_KM, haversine_km
 from apps.common.http import is_ajax
+from apps.common.shop_auth import get_logged_in_approved_shopkeeper as _get_logged_in_shopkeeper
 from .models import Product, Offer
 
 
@@ -106,20 +106,6 @@ def _prepare_product_photo(uploaded_file):
     return InMemoryUploadedFile(
         buffer, None, f"{base_name}.{ext}", content_type, buffer.getbuffer().nbytes, None
     )
-
-
-def _get_logged_in_shopkeeper(request):
-    """Returns the approved, logged-in shopkeeper, or None."""
-    shopkeeper_id = request.session.get('shopkeeper_id')
-    if not shopkeeper_id:
-        return None
-    try:
-        shopkeeper = Shopkeeper.objects.get(id=shopkeeper_id)
-    except Shopkeeper.DoesNotExist:
-        return None
-    if not shopkeeper.is_approved:
-        return None
-    return shopkeeper
 
 
 def notify_back_in_stock(product):

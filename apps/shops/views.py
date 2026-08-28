@@ -14,35 +14,16 @@ from apps.products.models import Product
 from apps.products.views import notify_back_in_stock
 from apps.analytics.models import OfflineSale
 from apps.common.otp_utils import issue_otp
-from apps.common.validators import is_valid_mobile_number, is_valid_email, is_valid_pincode, parse_coord
+from apps.common.validators import is_valid_mobile_number, is_valid_pincode, parse_coord, check_mobile_and_email_uniqueness
 from apps.common.auth_flows import validate_new_password
-from apps.common import password_reset_flow
+from apps.common import password_reset_flow, password_change_flow, shop_auth
 from apps.common.notification_inbox import (
     notification_inbox, delete_notification, clear_notifications_confirm, clear_notifications,
 )
 
 
-def _get_session_shopkeeper(request):
-    """Returns the shopkeeper logged in via this session, or None if not
-    logged in or the account no longer exists."""
-    shopkeeper_id = request.session.get('shopkeeper_id')
-    if not shopkeeper_id:
-        return None
-    return Shopkeeper.objects.filter(id=shopkeeper_id).first()
-
-
-def _require_approved_shopkeeper(request):
-    """Returns (shopkeeper, None) if the session holds a logged-in,
-    approved shopkeeper. Otherwise returns (None, redirect_response) --
-    the caller should `return` that response as-is. Not used by
-    shopkeeper_pending_view itself, which needs the opposite redirect
-    (dashboard, not pending) once approved."""
-    shopkeeper = _get_session_shopkeeper(request)
-    if not shopkeeper:
-        return None, redirect('shopkeeper_login')
-    if not shopkeeper.is_approved:
-        return None, redirect('shopkeeper_pending')
-    return shopkeeper, None
+_get_session_shopkeeper = shop_auth.get_session_shopkeeper
+_require_approved_shopkeeper = shop_auth.require_approved_shopkeeper
 
 
 def _issue_shopkeeper_reset_otp(shopkeeper):
@@ -89,23 +70,9 @@ def _validate_shopkeeper_fields(request, shopkeeper=None):
     if len(owner_name) < 3:
         return None, "Please enter a valid owner name"
 
-    if not is_valid_mobile_number(mobile_number):
-        return None, "Enter a valid 10-digit mobile number"
-
-    mobile_taken = Shopkeeper.objects.filter(mobile_number=mobile_number)
-    if shopkeeper:
-        mobile_taken = mobile_taken.exclude(pk=shopkeeper.pk)
-    if mobile_taken.exists():
-        return None, "That mobile number is already in use" if shopkeeper else "Mobile number already registered"
-
-    if not is_valid_email(email):
-        return None, "Enter a valid email address"
-
-    email_taken = Shopkeeper.objects.filter(email__iexact=email)
-    if shopkeeper:
-        email_taken = email_taken.exclude(pk=shopkeeper.pk)
-    if email_taken.exists():
-        return None, "That email is already in use" if shopkeeper else "Email already registered"
+    error = check_mobile_and_email_uniqueness(Shopkeeper, mobile_number, email, instance=shopkeeper)
+    if error:
+        return None, error
 
     if len(shop_name) < 2:
         return None, "Please enter your shop name"
@@ -740,28 +707,11 @@ def shopkeeper_change_password_view(request):
     if bounce:
         return bounce
 
-    if request.method == 'POST':
-        current_password = request.POST.get('current_password', '')
-        new_password = request.POST.get('new_password', '')
-        confirm_password = request.POST.get('confirm_password', '')
-
-        if not shopkeeper.check_password(current_password):
-            messages.error(request, "Current password is incorrect")
-            return redirect('shopkeeper_change_password')
-
-        if not validate_new_password(
-            request, new_password, confirm_password,
-            "New password must be at least 6 characters and include a letter and a number",
-            mismatch_message="New passwords do not match",
-        ):
-            return redirect('shopkeeper_change_password')
-
-        shopkeeper.set_password(new_password)
-        shopkeeper.save(update_fields=['password'])
-
-        return render(request, 'shops/shopkeeper_password_changed.html', {'shopkeeper': shopkeeper})
-
-    return render(request, 'shops/shopkeeper_change_password.html', {'shopkeeper': shopkeeper})
+    return password_change_flow.change_password_view(
+        request, instance=shopkeeper, redirect_url='shopkeeper_change_password',
+        template='shops/shopkeeper_change_password.html', success_template='shops/shopkeeper_password_changed.html',
+        context_key='shopkeeper',
+    )
 
 
 _NOTIF_INBOX_KWARGS = dict(recipient_type='shopkeeper', session_key='shopkeeper_id', login_url='shopkeeper_login')

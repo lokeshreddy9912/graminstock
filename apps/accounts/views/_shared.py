@@ -2,7 +2,7 @@
 from django.db import models
 from django.shortcuts import redirect
 
-from apps.common.validators import is_valid_mobile_number, is_valid_email
+from apps.common.validators import check_mobile_and_email_uniqueness
 from apps.accounts.models import Customer, CartItem
 from apps.products.models import Offer
 
@@ -44,23 +44,9 @@ def _validate_customer_identity_fields(request, customer=None):
     if len(name) < 3:
         return None, "Please enter a valid name"
 
-    if not is_valid_mobile_number(mobile_number):
-        return None, "Enter a valid 10-digit mobile number"
-
-    mobile_taken = Customer.objects.filter(mobile_number=mobile_number)
-    if customer:
-        mobile_taken = mobile_taken.exclude(pk=customer.pk)
-    if mobile_taken.exists():
-        return None, "That mobile number is already in use" if customer else "Mobile number already registered"
-
-    if not is_valid_email(email):
-        return None, "Enter a valid email address"
-
-    email_taken = Customer.objects.filter(email__iexact=email)
-    if customer:
-        email_taken = email_taken.exclude(pk=customer.pk)
-    if email_taken.exists():
-        return None, "That email is already in use" if customer else "Email already registered"
+    error = check_mobile_and_email_uniqueness(Customer, mobile_number, email, instance=customer)
+    if error:
+        return None, error
 
     return {'name': name, 'email': email, 'mobile_number': mobile_number}, None
 
