@@ -1,4 +1,5 @@
 {% load i18n %}
+{% load product_i18n_tags %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,7 +7,8 @@
     <title>{% trans "Add Offline Sale - GraminStock" %}</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     {% load static %}
-    <link rel="stylesheet" href="{% static 'css/components.css' %}">
+{% load versioned_static %}
+    <link rel="stylesheet" href="{% static_v 'css/components.css' %}">
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; }
         body { max-width: 480px; margin: 0 auto; padding-bottom: 30px; background: #fff; color: #1f2937; }
@@ -49,12 +51,12 @@
             padding: 13px; border-radius: 10px; border: none; cursor: pointer; margin-top: 4px;
         }
     </style>
-     <link rel="stylesheet" href="{% static 'css/responsive.css' %}">
+     <link rel="stylesheet" href="{% static_v 'css/responsive.css' %}">
 </head>
 <body>
 
 <div class="topbar">
-    <a href="{% url 'sales_report' %}" class="back-btn">
+    <a href="{% url 'shops:sales_report' %}" class="back-btn">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg>
     </a>
     <h1>{% trans "Add Offline Sale" %}</h1>
@@ -76,7 +78,7 @@
         <select name="product" id="product">
             <option value="">{% trans "— Not from my catalog —" %}</option>
             {% for product in products %}
-                <option value="{{ product.pk }}" data-price="{{ product.price }}">{{ product.name }} ({{ product.stock }} in stock)</option>
+                <option value="{{ product.pk }}" data-price="{{ product.price }}">{{ product|localized_name }} ({% blocktrans with stock=product.stock %}{{ stock }} in stock{% endblocktrans %})</option>
             {% endfor %}
         </select>
         <div class="sub-hint">{% trans "Pick a product to reduce its stock automatically, or leave blank and type a name below." %}</div>
@@ -159,28 +161,9 @@
     <button type="submit" class="submit-btn">{% trans "Save Sale" %}</button>
 </form>
 
-<script>
-    // Auto-fill name + price when a catalog product is picked, and lock the name field.
-    document.getElementById('product').addEventListener('change', function () {
-        var opt = this.options[this.selectedIndex];
-        var nameField = document.getElementById('product_name');
-        var priceField = document.getElementById('unit_price');
-        if (this.value) {
-            nameField.value = opt.textContent.replace(/\s*\(\d+ in stock\)$/, '');
-            nameField.readOnly = true;
-            if (opt.dataset.price) { priceField.value = opt.dataset.price; }
-        } else {
-            // Switching back to a manual entry -- clear the catalog
-            // product's name/price rather than leaving them behind, or a
-            // shopkeeper typing a new name could submit it at the old
-            // product's price without noticing.
-            nameField.value = '';
-            nameField.readOnly = false;
-            priceField.value = '';
-        }
-    });
-</script>
-<script src="{% static 'js/prevent_double_submit.js' %}"></script>
+<script src="{% static_v 'js/offline_sale_product_autofill.js' %}"></script>
+<script>initOfflineSaleProductAutofill();</script>
+<script src="{% static_v 'js/prevent_double_submit.js' %}"></script>
 
 </body>
 </html>

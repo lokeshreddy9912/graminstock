@@ -1,13 +1,21 @@
 {% load i18n %}
 <!DOCTYPE html>
 {% load static %}
+{% load versioned_static %}
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <title>{% trans "Create Account" %} - GraminStock</title>
-    <link rel="stylesheet" href="{% static 'css/login.css' %}">
+    <link rel="stylesheet" href="{% static_v 'css/login.css' %}">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
+    <style>
+        .hint {
+            font-size: 12px;
+            color: #6b7280;
+            margin-top: -2px;
+            margin-bottom: 14px;
+        }
+    </style>
 </head>
 <body>
     <div class="auth-container">
@@ -21,7 +29,7 @@
             {% endfor %}
         {% endif %}
 
-       <form method="POST" action="{% url 'signup' %}" autocomplete="off" data-prevent-double-submit>
+       <form method="POST" action="{% url 'accounts:signup' %}" autocomplete="off" data-prevent-double-submit>
         {% csrf_token %}
 
         {% if request.session.address %}
@@ -50,8 +58,9 @@
         <input type="tel" id="mobile_number" name="mobile_number" placeholder="{% trans 'Enter your mobile number' %}"
                pattern="[6-9][0-9]{9}" maxlength="10" title="{% trans 'Enter a valid 10-digit mobile number' %}" required autocomplete="off">
 
-        <label for="email">{% trans "Email" %}</label>
-        <input type="email" id="email" name="email" placeholder="{% trans 'Enter your email address' %}" required autocomplete="off">
+        <label for="email">{% trans "Email" %} <span style="font-weight:400;color:#9ca3af;">{% trans "(optional)" %}</span></label>
+        <input type="email" id="email" name="email" placeholder="{% trans 'Enter your email address' %}" autocomplete="off">
+        <p class="hint">{% trans "Only used to email you a code if you ever need to reset your password." %}</p>
 
         <label for="password">{% trans "Password" %}</label>
         <input type="password" id="password" name="password" placeholder="{% trans 'Enter your password' %}"
@@ -66,73 +75,22 @@
             <button type="submit">{% trans "Create Account" %}</button>
         </form>
 
-        <p>{% trans "Already have an account?" %} <a href="{% url 'login' %}">{% trans "Login" %}</a></p>
+        <p>{% trans "Already have an account?" %} <a href="{% url 'accounts:login' %}">{% trans "Login" %}</a></p>
     </div>
 
+    <script src="{% static_v 'js/geolocation_address.js' %}"></script>
+    <script src="{% static_v 'js/signup_location_detect.js' %}"></script>
     <script>
-    document.addEventListener('DOMContentLoaded', function() {
-        const btn = document.getElementById('detect-btn');
-        const statusEl = document.getElementById('location-status');
-        const addressField = document.getElementById('address');
-        const latField = document.querySelector('input[name="latitude"]');
-        const lngField = document.querySelector('input[name="longitude"]');
-        const card = document.getElementById('location-card');
-        const label = document.getElementById('location-card-label');
-
-        function autoGrow() {
-            addressField.style.height = 'auto';
-            addressField.style.height = addressField.scrollHeight + 'px';
-        }
-        addressField.addEventListener('input', autoGrow);
-        autoGrow();
-
-        btn.addEventListener('click', function() {
-            if (!navigator.geolocation) {
-                statusEl.textContent = 'Location not supported on this browser';
-                statusEl.style.color = '#b71c1c';
-                return;
-            }
-
-            const originalText = btn.textContent;
-            btn.disabled = true;
-            btn.textContent = 'Detecting...';
-            statusEl.textContent = '';
-            statusEl.style.color = '#6b7280';
-
-            navigator.geolocation.getCurrentPosition(
-                function(position) {
-                    const lat = position.coords.latitude;
-                    const lng = position.coords.longitude;
-                    latField.value = lat;
-                    lngField.value = lng;
-
-                    fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}`)
-                        .then(res => res.json())
-                        .then(data => {
-                            addressField.value = data.display_name || '';
-                            autoGrow();
-                            card.classList.remove('location-card-empty');
-                            label.textContent = 'Delivery Location';
-                            btn.textContent = 'Detect again';
-                            btn.disabled = false;
-                        })
-                        .catch(() => {
-                            statusEl.textContent = "Got your location, but couldn't look up the address. You can type it in manually.";
-                            statusEl.style.color = '#b71c1c';
-                            btn.textContent = originalText;
-                            btn.disabled = false;
-                        });
-                },
-                function(error) {
-                    statusEl.textContent = 'Location access denied. You can enter your address manually.';
-                    statusEl.style.color = '#b71c1c';
-                    btn.textContent = originalText;
-                    btn.disabled = false;
-                }
-            );
+        initSignupLocationDetect({
+            detecting: "{% trans 'Detecting...' %}",
+            noGeoSupport: "{% trans 'Location not supported on this browser' %}",
+            deliveryLocation: "{% trans 'Delivery Location' %}",
+            detectAgain: "{% trans 'Detect again' %}",
+            gotLocationNoAddress: `{% trans "Got your location, but couldn't look up the address. You can type it in manually." %}`,
+            accessDenied: "{% trans 'Location access denied. You can enter your address manually.' %}",
+            locationImprecise: `{% trans "This location may not be precise -- please check the address below is right." %}`,
         });
-    });
     </script>
-    <script src="{% static 'js/prevent_double_submit.js' %}"></script>
+    <script src="{% static_v 'js/prevent_double_submit.js' %}"></script>
 </body>
 </html>

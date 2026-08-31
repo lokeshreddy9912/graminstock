@@ -1,12 +1,14 @@
 {% load i18n %}
+{% load product_i18n_tags %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <title>{% trans "Add Offer - GraminStock" %}</title>
     {% load static %}
-    <link rel="stylesheet" href="{% static 'css/login.css' %}">
-    <link rel="stylesheet" href="{% static 'css/components.css' %}">
+{% load versioned_static %}
+    <link rel="stylesheet" href="{% static_v 'css/login.css' %}">
+    <link rel="stylesheet" href="{% static_v 'css/components.css' %}">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <style>
         .hint {
@@ -41,7 +43,7 @@
 </head>
 <body>
     <div class="auth-container">
-        <a href="{% url 'offer_list' %}" class="back-link" aria-label="{% trans 'Back' %}">
+        <a href="{% url 'products:offer_list' %}" class="back-link" aria-label="{% trans 'Back' %}">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg>
         </a>
         <img src="{% static 'images/Graminstocklogo.png' %}" alt="{% trans 'GraminStock' %}" class="logo">
@@ -55,7 +57,7 @@
             {% endfor %}
         {% endif %}
 
-        <form method="POST" action="{% url 'add_offer' %}" autocomplete="off">
+        <form method="POST" action="{% url 'products:add_offer' %}" autocomplete="off">
             {% csrf_token %}
 
             <label for="title">{% trans "Offer Title" %}</label>
@@ -65,7 +67,7 @@
             <select id="product" name="product">
                 <option value="">{% trans "Whole shop (all products)" %}</option>
                 {% for product in products %}
-                    <option value="{{ product.pk }}">{{ product.name }}</option>
+                    <option value="{{ product.pk }}">{{ product|localized_name }}</option>
                 {% endfor %}
             </select>
             <p class="hint">{% trans "Choose one product, or leave as \"Whole shop\" to apply the discount everywhere." %}</p>
@@ -87,7 +89,7 @@
             <button type="submit">{% trans "Create Offer" %}</button>
         </form>
 
-        <p><a href="{% url 'offer_list' %}">{% trans "View my offers" %}</a></p>
+        <p><a href="{% url 'products:offer_list' %}">{% trans "View my offers" %}</a></p>
     </div>
 </body>
 </html>

@@ -1,0 +1,24 @@
+{% load i18n %}
+{% comment %}
+Shared by add_product.html and edit_product.html -- the only fields
+genuinely identical between them (add also has a catalogue product
+picker with no edit equivalent; edit also has catalogue-info display
+plus Active/Available toggles with no add equivalent, so this partial
+deliberately covers just these three fields, not the whole form).
+
+value is left empty on add (nothing to prefill) and set on edit -- an
+input shows its placeholder whenever value is empty regardless of
+whether the attribute is present at all, so one markup serves both
+pages without a per-field conditional. threshold_hint is still passed
+in since its wording differs (add mentions the blank-defaults-to-5
+behavior explicitly; edit's copy doesn't).
+{% endcomment %}
+<label for="price">{% trans "Price (₹)" %}</label>
+<input type="number" id="price" name="price" value="{{ price_value|default:'' }}" placeholder="{% trans 'e.g. 250' %}" min="0.01" step="0.01" required>
+
+<label for="stock">{% trans "Stock Quantity" %}</label>
+<input type="number" id="stock" name="stock" value="{{ stock_value|default:'' }}" placeholder="{% trans 'e.g. 20' %}" min="0" step="1" required>
+
+<label for="low_stock_threshold">{% trans "Low Stock Alert" %}</label>
+<input type="number" id="low_stock_threshold" name="low_stock_threshold" value="{{ threshold_value|default:'' }}" placeholder="{% trans 'e.g. 5' %}" min="0" step="1">
+<p class="hint">{{ threshold_hint }}</p>

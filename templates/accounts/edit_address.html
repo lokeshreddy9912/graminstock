@@ -6,7 +6,8 @@
     <title>{% trans "Edit Address - GraminStock" %}</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     {% load static %}
-    <link rel="stylesheet" href="{% static 'css/components.css' %}">
+{% load versioned_static %}
+    <link rel="stylesheet" href="{% static_v 'css/components.css' %}">
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; }
         body { max-width: 480px; margin: 0 auto; padding-bottom: 40px; background: #fff; color: #1f2937; }
@@ -35,12 +36,12 @@
             display: block; text-align: center; margin-top: 12px; font-size: 13px; color: #6b7280; text-decoration: none;
         }
     </style>
-     <link rel="stylesheet" href="{% static 'css/responsive.css' %}">
+     <link rel="stylesheet" href="{% static_v 'css/responsive.css' %}">
 </head>
 <body>
 
 <div class="topbar">
-    <a class="back" href="{% url 'manage_addresses' %}">
+    <a class="back" href="{% url 'accounts:manage_addresses' %}">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg>
     </a>
     <h1>{% trans "Edit Address" %}</h1>
@@ -54,7 +55,7 @@
         {% endfor %}
     {% endif %}
 
-    <form method="POST" action="{% url 'edit_address' address.pk %}">
+    <form method="POST" action="{% url 'accounts:edit_address' address.pk %}">
         {% csrf_token %}
         <label class="field-label">{% trans "Save as" %}</label>
         <select name="label">
@@ -77,11 +78,11 @@
 
         <button type="submit" class="save-btn">{% trans "Save Changes" %}</button>
     </form>
-    <a class="cancel-link" href="{% url 'manage_addresses' %}">{% trans "Cancel" %}</a>
+    <a class="cancel-link" href="{% url 'accounts:manage_addresses' %}">{% trans "Cancel" %}</a>
 
 </div>
 
-<script src="{% static 'js/location_search.js' %}"></script>
+<script src="{% static_v 'js/location_search.js' %}"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function() {
     initLocationSearch({ latFieldId: 'edit-addr-lat', lngFieldId: 'edit-addr-lng' });

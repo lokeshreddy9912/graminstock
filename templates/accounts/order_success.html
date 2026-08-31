@@ -6,7 +6,8 @@
     <title>{% trans "Order Placed - GraminStock" %}</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     {% load static %}
-    <link rel="stylesheet" href="{% static 'css/components.css' %}">
+{% load versioned_static %}
+    <link rel="stylesheet" href="{% static_v 'css/components.css' %}">
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; }
         body { max-width: 480px; margin: 0 auto; padding-bottom: 40px; background: #fff; color: #1f2937; }
@@ -70,7 +71,7 @@
         .btn-primary { background: #2e7d32; color: #fff; }
         .btn-secondary { background: #f4f7f4; color: #1f2937; }
     </style>
-     <link rel="stylesheet" href="{% static 'css/responsive.css' %}">
+     <link rel="stylesheet" href="{% static_v 'css/responsive.css' %}">
 </head>
 <body>
 
@@ -124,8 +125,8 @@
 </div>
 
 <div class="actions">
-    <a href="{% url 'my_orders' %}" class="btn btn-primary">{% trans "View My Orders" %}</a>
-    <a href="{% url 'home' %}" class="btn btn-secondary">{% trans "Continue Shopping" %}</a>
+    <a href="{% url 'accounts:my_orders' %}" class="btn btn-primary">{% trans "View My Orders" %}</a>
+    <a href="{% url 'accounts:home' %}" class="btn btn-secondary">{% trans "Continue Shopping" %}</a>
 </div>
 
 </body>

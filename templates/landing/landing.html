@@ -1,6 +1,7 @@
 {% load i18n %}
 <!DOCTYPE html>
 {% load static %}
+{% load versioned_static %}
 
 <html lang="en">
 
@@ -14,7 +15,7 @@
           content="width=device-width, initial-scale=1.0">
 
     <link rel="stylesheet"
-          href="{% static 'css/landing.css' %}">
+          href="{% static_v 'css/landing.css' %}">
 
 </head>
 
@@ -45,7 +46,7 @@
              CUSTOMER
         ====================================== -->
 
-        <a href="{% url 'login' %}"
+        <a href="{% url 'accounts:login' %}"
            class="role-card role-card--customer">
 
 
@@ -263,7 +264,7 @@
              SHOP OWNER
         ====================================== -->
 
-        <a href="{% url 'shopkeeper_login' %}"
+        <a href="{% url 'shops:shopkeeper_login' %}"
            class="role-card role-card--shop">
 
 

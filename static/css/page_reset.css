@@ -1,0 +1,32 @@
+/* The base full-bleed page reset shared by category.css and my_orders.css
+   -- byte-identical in both files (the CSS duplication scan flagged it).
+   Deliberately its own small file rather than folded into components.css:
+   components.css is loaded by ~35 other templates, several of which have
+   no reset of their own and would silently pick up this exact background/
+   padding/overflow-x behaviour for the first time -- too broad a change
+   to make confidently as a duplication cleanup. Link this only from pages
+   that already used to define this block locally. */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Arial, sans-serif;
+}
+
+html {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    width: 100%;
+    max-width: none !important;
+    min-width: 0;
+    margin: 0 !important;
+    padding: 0 0 30px 0;
+    background: #fff;
+    color: #1f2937;
+    overflow-x: hidden;
+}

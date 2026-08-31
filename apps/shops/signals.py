@@ -6,9 +6,11 @@ from .models import Shopkeeper
 @receiver(pre_save, sender=Shopkeeper)
 def notify_on_approval(sender, instance, **kwargs):
     """Fire a notification the moment an admin flips is_approved on."""
-    if not instance.pk:
-        return  # brand new shopkeeper being created — nothing to compare against
-
+    # Shopkeeper.pk is its linked User's pk (primary_key=True on `user`),
+    # so unlike a normal AutoField it's already set before the very first
+    # save -- `instance.pk` alone can't tell "brand new" apart from
+    # "existing", only this lookup can (DoesNotExist means brand new,
+    # nothing to compare against).
     try:
         previous = Shopkeeper.objects.get(pk=instance.pk)
     except Shopkeeper.DoesNotExist:

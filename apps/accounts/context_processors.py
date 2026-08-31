@@ -5,17 +5,16 @@ def notification_counts(request):
     """Makes unread notification badge counts available in every template
     without each view having to fetch them individually."""
     context = {}
+    user = request.user
 
-    customer_id = request.session.get('customer_id')
-    if customer_id:
+    if user.is_authenticated and hasattr(user, 'customer'):
         context['unread_notifications_count'] = Notification.objects.filter(
-            recipient_type='customer', customer_id=customer_id, is_read=False
+            recipient_type='customer', customer_id=user.pk, is_read=False
         ).count()
 
-    shopkeeper_id = request.session.get('shopkeeper_id')
-    if shopkeeper_id:
+    if user.is_authenticated and hasattr(user, 'shopkeeper'):
         context['unread_shop_notifications_count'] = Notification.objects.filter(
-            recipient_type='shopkeeper', shopkeeper_id=shopkeeper_id, is_read=False
+            recipient_type='shopkeeper', shopkeeper_id=user.pk, is_read=False
         ).count()
 
     return context

@@ -1,5 +1,7 @@
 {% load i18n %}
 {% load static %}
+{% load versioned_static %}
+{% load product_i18n_tags %}
 
 <!DOCTYPE html>
 <html lang="en">
@@ -18,7 +20,7 @@
     </title>
 
 
-    <link rel="stylesheet" href="{% static 'css/product_list.css' %}">
+    <link rel="stylesheet" href="{% static_v 'css/product_list.css' %}">
 
 </head>
 
@@ -34,7 +36,7 @@
          ========================================================= -->
 
     <a
-        href="{% url 'shopkeeper_dashboard' %}"
+        href="{% url 'shops:shopkeeper_dashboard' %}"
         class="back-btn"
     >
 
@@ -85,11 +87,11 @@
          ========================================================= -->
 
     <a
-        href="{% url 'add_product' %}"
+        href="{% url 'products:add_product' %}"
         class="add-product"
     >
 
-        + Add Product
+        {% trans "+ Add Product" %}
 
     </a>
 
@@ -102,7 +104,7 @@
 
         <form
             method="GET"
-            action="{% url 'product_list' %}"
+            action="{% url 'products:product_list' %}"
         >
 
             {% if stock_filter %}
@@ -150,7 +152,7 @@
                     id="searchInput"
                     name="q"
                     value="{{ query }}"
-                    placeholder="Search your products..."
+                    placeholder="{% trans 'Search your products...' %}"
                     autocomplete="off"
                 >
 
@@ -176,16 +178,18 @@
 
         <div class="result-info">
 
-            {{ products|length }}
-            result{{ products|length|pluralize }}
-            for "{{ query }}"
+            {% blocktrans count counter=products|length %}
+            {{ counter }} result for "{{ query }}"
+            {% plural %}
+            {{ counter }} results for "{{ query }}"
+            {% endblocktrans %}
 
             &nbsp;
 
             <a
-                href="{% url 'product_list' %}"
+                href="{% url 'products:product_list' %}"
             >
-                Clear
+                {% trans "Clear" %}
             </a>
 
         </div>
@@ -217,14 +221,14 @@
                         <img
                             class="product-image"
                             src="{{ product.photo.url }}"
-                            alt="{{ product.name }}"
+                            alt="{{ product|localized_name }}"
                         >
 
                     {% else %}
 
                         <div class="no-image">
 
-                            No image
+                            {% trans "No image" %}
 
                         </div>
 
@@ -237,7 +241,7 @@
 
                     <div class="product-name">
 
-                        {{ product.name }}
+                        {{ product|localized_name }}
 
                     </div>
 
@@ -248,7 +252,7 @@
 
                     <div class="product-price">
 
-                        {{ product.get_category_display }}
+                        {{ product.category|localized_name }}
 
                         ·
 
@@ -265,7 +269,7 @@
 
                         <span class="stock out">
 
-                            Out of stock
+                            {% trans "Out of stock" %}
 
                         </span>
 
@@ -274,8 +278,7 @@
 
                         <span class="stock low">
 
-                            {{ product.stock }}
-                            left
+                            {% blocktrans with stock=product.stock %}{{ stock }} left{% endblocktrans %}
 
                         </span>
 
@@ -284,8 +287,7 @@
 
                         <span class="stock in">
 
-                            {{ product.stock }}
-                            in stock
+                            {% blocktrans with stock=product.stock %}{{ stock }} in stock{% endblocktrans %}
 
                         </span>
 
@@ -302,11 +304,11 @@
                         <!-- EDIT -->
 
                         <a
-                            href="{% url 'edit_product' product.pk %}"
+                            href="{% url 'products:edit_product' product.pk %}"
                             class="edit-btn"
                         >
 
-                            Edit
+                            {% trans "Edit" %}
 
                         </a>
 
@@ -317,7 +319,7 @@
                             id="delete-form-{{ product.pk }}"
                             class="delete-form"
                             method="POST"
-                            action="{% url 'delete_product' product.pk %}"
+                            action="{% url 'products:delete_product' product.pk %}"
                         >
 
                             {% csrf_token %}
@@ -327,11 +329,11 @@
                                 class="delete-btn"
                                 onclick="openDeleteModal(
                                     '{{ product.pk }}',
-                                    '{{ product.name|escapejs }}'
+                                    '{{ product|localized_name|escapejs }}'
                                 )"
                             >
 
-                                Delete
+                                {% trans "Delete" %}
 
                             </button>
 
@@ -357,12 +359,11 @@
 
             {% if query %}
 
-                No products found for
-                "{{ query }}".
+                {% blocktrans %}No products found for "{{ query }}".{% endblocktrans %}
 
             {% else %}
 
-                No products added yet.
+                {% trans "No products added yet." %}
 
             {% endif %}
 
@@ -387,14 +388,14 @@
 
         <h3 id="deleteTitle">
 
-            Delete product?
+            {% trans "Delete this product?" %}
 
         </h3>
 
 
         <p>
 
-            This action cannot be undone.
+            {% trans "This cannot be undone." %}
 
         </p>
 
@@ -407,7 +408,7 @@
                 onclick="closeDeleteModal()"
             >
 
-                Cancel
+                {% trans "Cancel" %}
 
             </button>
 
@@ -418,7 +419,7 @@
                 id="confirmDelete"
             >
 
-                Delete
+                {% trans "Delete" %}
 
             </button>
 
@@ -433,266 +434,14 @@
      JAVASCRIPT
      ============================================================= -->
 
+<script src="{% static_v 'js/confirm_delete_modal.js' %}"></script>
+<script src="{% static_v 'js/product_search_suggestions.js' %}"></script>
 <script>
-
-    /* =============================================================
-       DELETE
-       ============================================================= */
-
-    let deleteId = null;
-
-
-    function openDeleteModal(id, name) {
-
-        deleteId = id;
-
-        document.getElementById(
-            "deleteTitle"
-        ).textContent =
-            "Delete " + name + "?";
-
-
-        document.getElementById(
-            "deleteModal"
-        ).classList.add("show");
-    }
-
-
-    function closeDeleteModal() {
-
-        deleteId = null;
-
-        document.getElementById(
-            "deleteModal"
-        ).classList.remove("show");
-    }
-
-
-    document
-        .getElementById("confirmDelete")
-        .addEventListener(
-            "click",
-            function () {
-
-                if (!deleteId) {
-                    return;
-                }
-
-
-                const form =
-                    document.getElementById(
-                        "delete-form-" + deleteId
-                    );
-
-
-                if (form) {
-
-                    form.submit();
-
-                }
-
-            }
-        );
-
-
-    document
-        .getElementById("deleteModal")
-        .addEventListener(
-            "click",
-            function (event) {
-
-                if (
-                    event.target === this
-                ) {
-
-                    closeDeleteModal();
-
-                }
-
-            }
-        );
-
-
-    /* =============================================================
-       SEARCH
-       ============================================================= */
-
-    const searchInput =
-        document.getElementById(
-            "searchInput"
-        );
-
-
-    const suggestions =
-        document.getElementById(
-            "suggestions"
-        );
-
-
-    let searchTimer;
-    // Bumped on every request so a slower, superseded response (from an
-    // earlier, broader query) can tell it arrived late and skip
-    // overwriting the suggestion list with results for the wrong query.
-    let suggestionsRequestId = 0;
-
-
-    if (searchInput) {
-
-        searchInput.addEventListener(
-            "input",
-            function () {
-
-                clearTimeout(
-                    searchTimer
-                );
-
-
-                const value =
-                    this.value.trim();
-
-
-                if (value.length < 2) {
-
-                    suggestions.innerHTML = "";
-
-                    suggestions.classList.remove(
-                        "open"
-                    );
-
-                    return;
-                }
-
-
-                searchTimer =
-                    setTimeout(
-                        function () {
-
-                            const requestId =
-                                ++suggestionsRequestId;
-
-                            fetch(
-                                "{% url 'product_search_suggestions' %}?q=" +
-                                encodeURIComponent(value)
-                            )
-
-                            .then(
-                                response =>
-                                    response.json()
-                            )
-
-                            .then(
-                                data => {
-
-                                    if (requestId !== suggestionsRequestId) {
-                                        return;
-                                    }
-
-                                    suggestions.innerHTML =
-                                        "";
-
-
-                                    const list =
-                                        data.suggestions ||
-                                        [];
-
-
-                                    if (!list.length) {
-
-                                        suggestions.classList.remove(
-                                            "open"
-                                        );
-
-                                        return;
-                                    }
-
-
-                                    list.forEach(
-                                        item => {
-
-                                            const div =
-                                                document.createElement(
-                                                    "div"
-                                                );
-
-
-                                            div.className =
-                                                "suggestion";
-
-
-                                            div.textContent =
-                                                item.label ||
-                                                item.value;
-
-
-                                            div.addEventListener(
-                                                "click",
-                                                function () {
-
-                                                    searchInput.value =
-                                                        item.value ||
-                                                        item.label;
-
-
-                                                    searchInput.form.submit();
-
-                                                }
-                                            );
-
-
-                                            suggestions.appendChild(
-                                                div
-                                            );
-
-                                        }
-                                    );
-
-
-                                    suggestions.classList.add(
-                                        "open"
-                                    );
-
-                                }
-                            )
-
-                            .catch(
-                                () => {
-
-                                    suggestions.classList.remove(
-                                        "open"
-                                    );
-
-                                }
-                            );
-
-                        },
-                        250
-                    );
-
-            }
-        );
-
-
-        document.addEventListener(
-            "click",
-            function (event) {
-
-                if (
-                    !event.target.closest(
-                        ".search-container"
-                    )
-                ) {
-
-                    suggestions.classList.remove(
-                        "open"
-                    );
-
-                }
-
-            }
-        );
-
-    }
-
+    initConfirmDeleteModal({
+        modalId: 'deleteModal', titleId: 'deleteTitle', confirmId: 'confirmDelete', openClass: 'show',
+        titleTemplate: "{% trans 'Delete __NAME__?' %}",
+    });
+    initProductSearchSuggestions("{% url 'products:product_search_suggestions' %}");
 </script>
 
 

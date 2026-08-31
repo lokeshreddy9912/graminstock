@@ -1,19 +1,55 @@
+from django.conf import settings
 from django.db import models
-from apps.common.models import PasswordHashingMixin
-# Create your models here.
-class Customer(PasswordHashingMixin, models.Model):
+from django.utils.translation import gettext_lazy as _
+
+
+class Customer(models.Model):
+    """A customer's profile -- login identity (mobile number), password,
+    and OTP-reset state all live on the linked User now (see
+    apps.users.models.User); this only holds what's actually about being
+    a customer. primary_key=True on `user` means Customer.pk IS the
+    linked User's pk (a person can also hold a Shopkeeper profile under
+    that same pk, if they're also a shop owner)."""
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, primary_key=True, related_name='customer')
     name = models.CharField(max_length=100)
-    mobile_number = models.CharField(max_length=15, unique=True)
-    email = models.EmailField(unique=True)
     latitude = models.DecimalField(max_digits=9, decimal_places=6, null=True, blank=True)
     longitude = models.DecimalField(max_digits=9, decimal_places=6, null=True, blank=True)
-    address = models.TextField(blank=True,default='')
+    address = models.TextField(blank=True, default='')
     location_updated_at = models.DateTimeField(null=True, blank=True)
-    password = models.CharField(max_length=128)
     created_at = models.DateTimeField(auto_now_add=True)
 
-    reset_otp = models.CharField(max_length=6, blank=True, default='')
-    reset_otp_expires_at = models.DateTimeField(null=True, blank=True)
+    class Meta:
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(latitude__isnull=True) | models.Q(latitude__gte=-90, latitude__lte=90),
+                name='customer_latitude_in_range',
+            ),
+            models.CheckConstraint(
+                condition=models.Q(longitude__isnull=True) | models.Q(longitude__gte=-180, longitude__lte=180),
+                name='customer_longitude_in_range',
+            ),
+            models.CheckConstraint(
+                # A lone coordinate is meaningless -- either both are set or neither is.
+                condition=(
+                    models.Q(latitude__isnull=True, longitude__isnull=True) |
+                    models.Q(latitude__isnull=False, longitude__isnull=False)
+                ),
+                name='customer_lat_lng_together',
+            ),
+        ]
+
+    # Read-only convenience access to the linked User's contact info --
+    # every template that used to show {{ customer.mobile_number }} /
+    # {{ customer.email }} back when Customer held those fields directly
+    # keeps working unchanged. Editing them goes through `user`, not these
+    # (see apps.accounts.views._shared._validate_customer_identity_fields).
+    @property
+    def mobile_number(self):
+        return self.user.mobile_number
+
+    @property
+    def email(self):
+        return self.user.email
 
     def __str__(self):
         return f"{self.name} ({self.mobile_number})"
@@ -36,6 +72,23 @@ class Address(models.Model):
 
     class Meta:
         ordering = ['-created_at']
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(latitude__isnull=True) | models.Q(latitude__gte=-90, latitude__lte=90),
+                name='address_latitude_in_range',
+            ),
+            models.CheckConstraint(
+                condition=models.Q(longitude__isnull=True) | models.Q(longitude__gte=-180, longitude__lte=180),
+                name='address_longitude_in_range',
+            ),
+            models.CheckConstraint(
+                condition=(
+                    models.Q(latitude__isnull=True, longitude__isnull=True) |
+                    models.Q(latitude__isnull=False, longitude__isnull=False)
+                ),
+                name='address_lat_lng_together',
+            ),
+        ]
 
     def __str__(self):
         return f"{self.get_label_display()} - {self.full_address[:30]}"
@@ -43,37 +96,53 @@ class Address(models.Model):
 
 class CartItem(models.Model):
     customer = models.ForeignKey(Customer, related_name='cart_items', on_delete=models.CASCADE)
-    product = models.ForeignKey('products.Product', related_name='cart_items', on_delete=models.CASCADE)
+    # A specific shop's listing, not the catalogue item directly -- price/
+    # stock/availability are shop-specific (see apps.products.models.
+    # ShopProduct), and the same catalogue product could otherwise be
+    # sitting in the cart from two different shops at once.
+    shop_product = models.ForeignKey('products.ShopProduct', related_name='cart_items', on_delete=models.CASCADE)
     quantity = models.PositiveIntegerField(default=1)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
-        unique_together = ('customer', 'product')
+        unique_together = ('customer', 'shop_product')
         ordering = ['-created_at']
+        constraints = [
+            models.CheckConstraint(condition=models.Q(quantity__gt=0), name='cart_item_quantity_positive'),
+        ]
 
     def __str__(self):
-        return f"{self.quantity} x {self.product.name} ({self.customer.name})"
+        return f"{self.quantity} x {self.shop_product.name} ({self.customer.name})"
 
 
 class Order(models.Model):
     PAYMENT_METHOD_CHOICES = [
-        ('cod', 'Cash on Delivery'),
+        ('cod', _('Cash on Delivery')),
     ]
     FULFILLMENT_METHOD_CHOICES = [
-        ('delivery', 'Home Delivery'),
-        ('pickup', 'Self Pickup'),
+        ('delivery', _('Home Delivery')),
+        ('pickup', _('Self Pickup')),
     ]
 
     STATUS_CHOICES = [
-        ('placed', 'Placed'),
-        ('confirmed', 'Confirmed'),
-        ('packed', 'Packed'),
-        ('out_for_delivery', 'Out for Delivery'),
-        ('delivered', 'Delivered'),
-        ('cancelled', 'Cancelled'),
+        ('placed', _('Placed')),
+        ('confirmed', _('Confirmed')),
+        ('packed', _('Packed')),
+        ('out_for_delivery', _('Out for Delivery')),
+        ('delivered', _('Delivered')),
+        ('cancelled', _('Cancelled')),
     ]
-    customer = models.ForeignKey(Customer, related_name='orders', on_delete=models.CASCADE)
-    shopkeeper = models.ForeignKey('shops.Shopkeeper', related_name='orders', on_delete=models.CASCADE)
+    # PROTECT, not CASCADE -- an Order is a historical sales record, for
+    # both sides of the sale. Deleting a Customer or Shopkeeper account
+    # must never silently take its past orders down with it; Django
+    # raises ProtectedError instead (the admin already turns that into a
+    # readable "can't delete, these are still referenced" page). There is
+    # currently no account-deletion flow at all in the app -- see
+    # apps.users.models.User.is_active for how an account is retired
+    # instead (deactivation, not deletion; already blocks login via
+    # Django's own auth backend, no cascade risk).
+    customer = models.ForeignKey(Customer, related_name='orders', on_delete=models.PROTECT)
+    shopkeeper = models.ForeignKey('shops.Shopkeeper', related_name='orders', on_delete=models.PROTECT)
 
     # Per-shop order number: 1, 2, 3... independently for each shopkeeper.
     # (The database id/pk stays globally unique and is still what's used in
@@ -94,6 +163,27 @@ class Order(models.Model):
 
     class Meta:
         ordering = ['-created_at']
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(delivery_latitude__isnull=True) | models.Q(delivery_latitude__gte=-90, delivery_latitude__lte=90),
+                name='order_delivery_latitude_in_range',
+            ),
+            models.CheckConstraint(
+                condition=models.Q(delivery_longitude__isnull=True) | models.Q(delivery_longitude__gte=-180, delivery_longitude__lte=180),
+                name='order_delivery_longitude_in_range',
+            ),
+            models.CheckConstraint(
+                condition=(
+                    models.Q(delivery_latitude__isnull=True, delivery_longitude__isnull=True) |
+                    models.Q(delivery_latitude__isnull=False, delivery_longitude__isnull=False)
+                ),
+                name='order_delivery_lat_lng_together',
+            ),
+            models.CheckConstraint(condition=models.Q(total_amount__gte=0), name='order_total_amount_not_negative'),
+            # shop_order_number (1, 2, 3...) is only ever unique *within*
+            # one shop -- see the field's own comment above.
+            models.UniqueConstraint(fields=['shopkeeper', 'shop_order_number'], name='unique_shop_order_number'),
+        ]
 
     def __str__(self):
         return f"Order #{self.shop_order_number} - {self.customer.name} ({self.get_status_display()})"
@@ -106,6 +196,12 @@ class OrderItem(models.Model):
     product_name = models.CharField(max_length=150)
     unit_price = models.DecimalField(max_digits=10, decimal_places=2)
     quantity = models.PositiveIntegerField()
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(condition=models.Q(unit_price__gte=0), name='order_item_unit_price_not_negative'),
+            models.CheckConstraint(condition=models.Q(quantity__gt=0), name='order_item_quantity_positive'),
+        ]
 
     @property
     def line_total(self):
@@ -163,6 +259,20 @@ class Notification(models.Model):
 
     class Meta:
         ordering = ['-created_at']
+        constraints = [
+            models.CheckConstraint(
+                # Exactly one of customer/shopkeeper is set, and it matches
+                # recipient_type -- notify_customer()/notify_shopkeeper()
+                # below are the only two ways a Notification gets created,
+                # and both already keep these in sync; this is the
+                # database-level backstop for that invariant.
+                condition=(
+                    models.Q(recipient_type='customer', customer__isnull=False, shopkeeper__isnull=True) |
+                    models.Q(recipient_type='shopkeeper', shopkeeper__isnull=False, customer__isnull=True)
+                ),
+                name='notification_exactly_one_valid_recipient',
+            ),
+        ]
 
     def __str__(self):
         return f"[{self.get_recipient_type_display()}] {self.title}"
@@ -211,13 +321,15 @@ class Notification(models.Model):
 class StockAlert(models.Model):
     """A customer's request to be notified when an out-of-stock product
     becomes available again. Cleared automatically once the notification
-    is sent."""
+    is sent. Points at a specific shop's listing (ShopProduct) -- stock is
+    shop-specific, so the same catalogue item could be out of stock at one
+    shop and fine at another at the same time."""
     customer = models.ForeignKey(Customer, related_name='stock_alerts', on_delete=models.CASCADE)
-    product = models.ForeignKey('products.Product', related_name='stock_alerts', on_delete=models.CASCADE)
+    shop_product = models.ForeignKey('products.ShopProduct', related_name='stock_alerts', on_delete=models.CASCADE)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
-        unique_together = ('customer', 'product')
+        unique_together = ('customer', 'shop_product')
 
     def __str__(self):
-        return f"{self.customer.name} wants {self.product.name}"
+        return f"{self.customer.name} wants {self.shop_product.name}"

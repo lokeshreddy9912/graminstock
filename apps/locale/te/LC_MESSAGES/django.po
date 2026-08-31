@@ -22,6 +22,24 @@ msgstr ""
 msgid "Login"
 msgstr "లాగిన్"
 
+msgid "Forgot password?"
+msgstr "పాస్‌వర్డ్ మర్చిపోయారా?"
+
+msgid "Forgot Password"
+msgstr "పాస్‌వర్డ్ మర్చిపోయారు"
+
+msgid "Forgot Password?"
+msgstr "పాస్‌వర్డ్ మర్చిపోయారా?"
+
+msgid "Continue"
+msgstr "కొనసాగించండి"
+
+msgid "Email Address"
+msgstr "ఇమెయిల్ చిరునామా"
+
+msgid "Back to Login"
+msgstr "లాగిన్‌కు తిరిగి వెళ్లండి"
+
 msgid "Welcome to GraminStock!"
 msgstr "గ్రామిన్‌స్టాక్‌కు స్వాగతం!"
 
@@ -54,6 +72,15 @@ msgstr "మీ ఖాతాను సృష్టించండి"
 
 msgid "Delivery Location"
 msgstr "డెలివరీ స్థానం"
+
+msgid "Keep my pin"
+msgstr "నా పిన్‌ను ఉంచండి"
+
+msgid "Use GPS instead"
+msgstr "బదులుగా GPS ఉపయోగించండి"
+
+msgid "Shop Location on Map"
+msgstr "మ్యాప్‌లో దుకాణం స్థానం"
 
 msgid "Detect again"
 msgstr "మళ్ళీ గుర్తించండి"
@@ -139,6 +166,18 @@ msgstr "వీధి పేరును నమోదు చేయండి"
 msgid "Village"
 msgstr "గ్రామం"
 
+msgid "Sold by %(shop)s"
+msgstr "%(shop)s ద్వారా విక్రయించబడింది"
+
+msgid "In cart"
+msgstr "కార్ట్‌లో"
+
+msgid "View all products from this shop"
+msgstr "ఈ దుకాణం నుండి అన్ని ఉత్పత్తులను చూడండి"
+
+msgid "Select your village"
+msgstr "మీ గ్రామాన్ని ఎంచుకోండి"
+
 msgid "Enter village name"
 msgstr "గ్రామం పేరును నమోదు చేయండి"
 
@@ -177,6 +216,9 @@ msgstr "దుకాణం ఫోటో"
 
 msgid "Shop Logo"
 msgstr "దుకాణం లోగో"
+
+msgid "(leave blank to keep current)"
+msgstr "(ప్రస్తుతదాన్ని ఉంచడానికి ఖాళీగా వదిలివేయండి)"
 
 msgid "Opening Time"
 msgstr "తెరిచే సమయం"
@@ -415,6 +457,27 @@ msgstr "హోమ్‌కు తిరిగి వెళ్ళండి"
 msgid "Brand"
 msgstr "బ్రాండ్"
 
+msgid "(optional)"
+msgstr "(ఐచ్ఛికం)"
+
+msgid "Photo"
+msgstr "ఫోటో"
+
+msgid "Product Name (Hindi)"
+msgstr "ఉత్పత్తి పేరు (హిందీ)"
+
+msgid "Product Name (Tamil)"
+msgstr "ఉత్పత్తి పేరు (తమిళం)"
+
+msgid "Product Name (Telugu)"
+msgstr "ఉత్పత్తి పేరు (తెలుగు)"
+
+msgid "If this exact product and category already exist in the shared catalogue, your listing joins it -- otherwise it's added as a new catalogue item."
+msgstr "ఈ ఖచ్చితమైన ఉత్పత్తి మరియు వర్గం ఇప్పటికే భాగస్వామ్య జాబితాలో ఉంటే, మీ లిస్టింగ్ దానితో చేరుతుంది -- లేకపోతే ఇది కొత్త జాబితా అంశంగా జోడించబడుతుంది."
+
+msgid "The translated names and brand only apply if this creates a new catalogue item -- they're not used if your listing joins an existing one."
+msgstr "అనువదించిన పేర్లు మరియు బ్రాండ్ ఇది కొత్త జాబితా అంశాన్ని సృష్టిస్తేనే వర్తిస్తాయి -- మీ లిస్టింగ్ ఇప్పటికే ఉన్న దానితో చేరితే అవి ఉపయోగించబడవు."
+
 msgid "Cancel"
 msgstr "రద్దు చేయండి"
 
@@ -527,6 +590,20 @@ msgstr "అమ్మకం తేదీ"
 msgid "Delete"
 msgstr "తొలగించండి"
 
+msgid "Delete __NAME__?"
+msgstr "__NAME__ ని తొలగించాలా?"
+
+msgid "%(stock)s left"
+msgstr "%(stock)s మిగిలి ఉంది"
+
+msgid "%(stock)s in stock"
+msgstr "%(stock)s స్టాక్‌లో ఉంది"
+
+msgid "%(counter)s result for \"%(query)s\""
+msgid_plural "%(counter)s results for \"%(query)s\""
+msgstr[0] "\"%(query)s\" కోసం %(counter)s ఫలితం"
+msgstr[1] "\"%(query)s\" కోసం %(counter)s ఫలితాలు"
+
 msgid "Delete Notification"
 msgstr "నోటిఫికేషన్‌ను తొలగించండి"
 
@@ -586,6 +663,12 @@ msgstr "మీ ప్రాంతానికి సమీపంలోని ద
 
 msgid "Distance N/A"
 msgstr "దూరం అందుబాటులో లేదు"
+
+msgid "%(distance)s km away"
+msgstr "%(distance)s కి.మీ దూరంలో"
+
+msgid "Open %(opens)s – %(closes)s"
+msgstr "తెరిచి ఉంది %(opens)s – %(closes)s"
 
 msgid "Edit"
 msgstr "సవరించండి"
@@ -807,6 +890,9 @@ msgstr "ఫోటో లేదు"
 msgid "No products added yet."
 msgstr "ఇంకా ఉత్పత్తులు జోడించలేదు."
 
+msgid "No products found for \"%(query)s\"."
+msgstr "\"%(query)s\" కోసం ఉత్పత్తులు కనుగొనబడలేదు."
+
 msgid "No products yet"
 msgstr "ఇంకా ఉత్పత్తులు లేవు"
 
@@ -837,6 +923,9 @@ msgstr "సరే"
 msgid "OUT OF STOCK"
 msgstr "స్టాక్ లేదు"
 
+msgid "%(stock)s LEFT"
+msgstr "%(stock)s మిగిలి ఉంది"
+
 msgid "Offer Title"
 msgstr "ఆఫర్ శీర్షిక"
 
@@ -851,6 +940,15 @@ msgstr "మీ సమీపంలోని ఆఫర్‌లు"
 
 msgid "Offline Sales"
 msgstr "ఆఫ్‌లైన్ అమ్మకాలు"
+
+msgid "%(percent)s%% OFF"
+msgstr "%(percent)s%% తగ్గింపు"
+
+msgid "Open"
+msgstr "తెరిచి ఉంది"
+
+msgid "Closed"
+msgstr "మూసివేయబడింది"
 
 msgid "Order Details"
 msgstr "ఆర్డర్ వివరాలు"
@@ -909,6 +1007,12 @@ msgstr "పాస్‌వర్డ్ మార్చబడింది - గ�
 msgid "Paused"
 msgstr "పాజ్ చేయబడింది"
 
+msgid "Pause"
+msgstr "పాజ్ చేయండి"
+
+msgid "Resume"
+msgstr "పునఃప్రారంభించండి"
+
 msgid "Pay in cash when your order arrives at your doorstep."
 msgstr "మీ ఆర్డర్ మీ ఇంటి వద్దకు వచ్చినప్పుడు నగదు చెల్లించండి."
 
@@ -941,11 +1045,17 @@ msgstr "ఆర్డర్ చేయండి"
 msgid "Placed"
 msgstr "ఇవ్వబడింది"
 
+msgid "Placed on %(placed_at)s"
+msgstr "%(placed_at)s న ఉంచబడింది"
+
 msgid "Plants & Seeds"
 msgstr "మొక్కలు & విత్తనాలు"
 
 msgid "Popular Category"
 msgstr "ప్రసిద్ధ వర్గం"
+
+msgid "Popular Products"
+msgstr "ప్రసిద్ధ ఉత్పత్తులు"
 
 msgid "Price (₹)"
 msgstr "ధర (₹)"
@@ -1001,6 +1111,9 @@ msgstr "చిరునామాను తీసివేయండి - గ్�
 msgid "Remove this address?"
 msgstr "ఈ చిరునామాను తీసివేయాలా?"
 
+msgid "Results for \"%(search_query)s\""
+msgstr "\"%(search_query)s\" కోసం ఫలితాలు"
+
 msgid "Restock"
 msgstr "రీస్టాక్ చేయండి"
 
@@ -1037,6 +1150,9 @@ msgstr "స్థానాన్ని శోధించండి"
 msgid "Search your products..."
 msgstr "మీ ఉత్పత్తుల కోసం శోధించండి..."
 
+msgid "Select a category"
+msgstr "ఒక వర్గాన్ని ఎంచుకోండి"
+
 msgid "See product availability in nearby shops"
 msgstr "సమీపంలోని దుకాణాలలో ఉత్పత్తి లభ్యతను చూడండి"
 
@@ -1051,6 +1167,12 @@ msgstr "మీ భాషను ఎంచుకోండి"
 
 msgid "Self Pickup"
 msgstr "సెల్ఫ్ పికప్"
+
+msgid "Cash on Delivery"
+msgstr "డెలివరీ సమయంలో నగదు"
+
+msgid "Home Delivery"
+msgstr "హోమ్ డెలివరీ"
 
 msgid "Self pickup"
 msgstr "సెల్ఫ్ పికప్"
@@ -1125,6 +1247,12 @@ msgstr "మొత్తం ఉత్పత్తులు"
 msgid "Total Sales"
 msgstr "మొత్తం అమ్మకాలు"
 
+msgid "Online (%(count)s delivered)"
+msgstr "ఆన్‌లైన్ (%(count)s డెలివరీ చేయబడింది)"
+
+msgid "Offline (%(count)s sales)"
+msgstr "ఆఫ్‌లైన్ (%(count)s అమ్మకాలు)"
+
 msgid "Total paid on delivery"
 msgstr "డెలివరీలో చెల్లించిన మొత్తం"
 
@@ -1149,6 +1277,15 @@ msgstr "పాస్‌వర్డ్‌ను అప్‌డేట్ చే�
 msgid "Use current location"
 msgstr "ప్రస్తుత స్థానాన్ని ఉపయోగించండి"
 
+msgid "Use my current location"
+msgstr "నా ప్రస్తుత స్థానాన్ని ఉపయోగించండి"
+
+msgid "Tap or drag the pin on the map to mark your shop's exact location. This helps customers and delivery find you."
+msgstr "మీ దుకాణం యొక్క ఖచ్చితమైన స్థానాన్ని గుర్తించడానికి మ్యాప్‌లో పిన్‌ను నొక్కండి లేదా లాగండి. ఇది కస్టమర్‌లు మరియు డెలివరీ మిమ్మల్ని కనుగొనడంలో సహాయపడుతుంది."
+
+msgid "Pinned location:"
+msgstr "పిన్ చేసిన స్థానం:"
+
 msgid "View"
 msgstr "వీక్షించండి"
 
@@ -1172,6 +1309,9 @@ msgstr "మీ దుకాణానికి తిరిగి స్వాగ
 
 msgid "Whole shop"
 msgstr "మొత్తం దుకాణం"
+
+msgid "On %(name)s"
+msgstr "%(name)s పై"
 
 msgid "Whole shop (all products)"
 msgstr "మొత్తం దుకాణం (అన్ని ఉత్పత్తులు)"

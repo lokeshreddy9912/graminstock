@@ -1,8 +1,18 @@
 // Reverse-geocodes a lat/lng via OpenStreetMap Nominatim and fills matching
-// address input fields (house_number, street, village, mandal, district,
-// state, pincode) by id. Shared by the shopkeeper signup and edit-profile
-// pages, which both let a shopkeeper pin their shop on a map and want the
-// address fields to follow.
+// address input fields (house_number, street, pincode) by id. Shared by the
+// shopkeeper signup and edit-profile pages, which both let a shopkeeper pin
+// their shop on a map and want the address fields to follow.
+//
+// Only free-text fields are auto-filled directly. village/mandal/district/
+// state used to be filled from Nominatim's address components too, but
+// village is now picked from a fixed dropdown (apps.geography's seeded
+// hierarchy) rather than typed -- geocoded place-name text doesn't reliably
+// match a seeded Village name (OSM's own place granularity rarely lines up
+// with exactly how a village is seeded here), and mandal/district/state are
+// resolved from that village, not entered separately. shopkeeper_signup_map.js
+// pre-selects a likely village instead by calling apps.geography's own
+// nearest-village-by-coordinate lookup in parallel with this function,
+// rather than through anything here.
 function reverseGeocodeAndFillAddress(lat, lng, options) {
     options = options || {};
     var force = !!options.force;
@@ -23,15 +33,6 @@ function reverseGeocodeAndFillAddress(lat, lng, options) {
             var addr = (data && data.address) || {};
             fillField('house_number', addr.house_number || addr.building || '');
             fillField('street', addr.road || addr.pedestrian || addr.footway || addr.residential || addr.neighbourhood || addr.quarter || addr.hamlet || '');
-            fillField('village', addr.village || addr.town || addr.suburb || addr.hamlet || '');
-            // state_district is district-level data -- it belongs on
-            // `district`, not as a mandal fallback. Falling back to it here
-            // used to leave mandal and district showing the identical
-            // value whenever Nominatim only returned state_district (no
-            // county/taluk) for a location.
-            fillField('mandal', addr.county || addr.taluk || '');
-            fillField('district', addr.state_district || addr.county || '');
-            fillField('state', addr.state || '');
             fillField('pincode', addr.postcode || '');
             onUpdate('success', addr);
         })

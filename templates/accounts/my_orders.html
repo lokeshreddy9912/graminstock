@@ -9,6 +9,7 @@
 
     <link rel="stylesheet" href="{% static_v 'css/responsive.css' %}">
 
+    <link rel="stylesheet" href="{% static_v 'css/page_reset.css' %}">
     <link rel="stylesheet" href="{% static_v 'css/components.css' %}">
     <link rel="stylesheet" href="{% static_v 'css/my_orders.css' %}">
 </head>
@@ -18,7 +19,7 @@
 <header class="topbar">
 
     <a
-        href="{% url 'home' %}"
+        href="{% url 'accounts:home' %}"
         class="back-btn"
         aria-label="{% trans 'Back to Home' %}"
     >
@@ -49,7 +50,7 @@
         {% for order in orders %}
 
             <a
-                href="{% url 'order_detail' order.pk %}"
+                href="{% url 'accounts:order_detail' order.pk %}"
                 class="order-card"
             >
 
@@ -80,10 +81,10 @@
 
                                 <div class="item-photo">
 
-                                    {% if item.product.photo %}
+                                    {% if item.photo %}
 
                                         <img
-                                            src="{{ item.product.photo.url }}"
+                                            src="{{ item.photo.url }}"
                                             alt="{{ item.product_name }}"
                                         >
 
@@ -105,9 +106,13 @@
                                     </div>
 
                                     <div class="order-item-qty">
-                                        {% trans "Qty" %}: {{ item.quantity }}
+                                        {% trans "Qty" %}: {{ item.quantity }} × ₹{{ item.unit_price }}
                                     </div>
 
+                                </div>
+
+                                <div class="order-item-total">
+                                    ₹{{ item.line_total }}
                                 </div>
 
                             </div>
@@ -170,10 +175,10 @@
                                         onclick="
                                             event.preventDefault();
                                             event.stopPropagation();
-                                            window.open(
-                                                '{{ order.shop_directions_url }}',
-                                                '_blank',
-                                                'noopener'
+                                            openDirectionsFromLiveLocation(
+                                                {{ order.shopkeeper.latitude }},
+                                                {{ order.shopkeeper.longitude }},
+                                                '{{ order.shop_directions_url }}'
                                             );
                                         "
                                     >
@@ -423,7 +428,7 @@
 
 
         <a
-            href="{% url 'home' %}"
+            href="{% url 'accounts:home' %}"
             class="browse-link"
         >
             {% trans "Add Products" %}
@@ -434,6 +439,8 @@
 {% endif %}
 
 </main>
+
+<script src="{% static_v 'js/shop_directions_map.js' %}"></script>
 
 </body>
 </html>

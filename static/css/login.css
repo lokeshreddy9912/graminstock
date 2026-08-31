@@ -61,7 +61,8 @@ label {
 }
 
 input,
-textarea {
+textarea,
+select {
     width: 100%;
     padding: 14px 16px;
     border: 1px solid #d9e2d9;
@@ -73,8 +74,20 @@ textarea {
 }
 
 input:focus,
-textarea:focus {
+textarea:focus,
+select:focus {
     border-color: #2e7d32;
+}
+
+select {
+    /* Without an explicit background, a <select> stays unstyled by
+       "background" (unlike input/textarea) in some browsers and can
+       still size itself off its longest <option> text -- e.g. the
+       village picker's "Village, Panchayat, Mandal, District, State"
+       path (see apps.geography.models.Village.full_path) -- overflowing
+       the form instead of respecting width: 100% above. */
+    background-color: #fff;
+    max-width: 100%;
 }
 
 button[type="submit"] {

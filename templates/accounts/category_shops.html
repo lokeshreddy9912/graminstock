@@ -1,6 +1,7 @@
 {% load i18n %}
 {% load product_i18n_tags %}
 {% load static %}
+{% load versioned_static %}
 
 <!DOCTYPE html>
 <html lang="en">
@@ -46,7 +47,7 @@
 
     <a
         class="back"
-        href="{% url 'home' %}"
+        href="{% url 'accounts:home' %}"
         aria-label="{% trans 'Back' %}"
     >
 
@@ -88,7 +89,7 @@
              SHOP HEADER
              ===================================================== -->
 
-        <div class="shop-listing-header">
+        <a href="{% url 'accounts:shop_products' shop.pk %}" class="shop-listing-header" style="text-decoration:none; color:inherit;">
 
             <div>
 
@@ -98,7 +99,7 @@
 
 
                 <div class="shop-meta">
-                    {{ shop.street }}, {{ shop.village }}, {{ shop.mandal }}, {{ shop.district }}
+                    {{ shop.village }}, {{ shop.mandal }}
                 </div>
 
             </div>
@@ -110,8 +111,7 @@
 
                 <span class="distance-pill">
 
-                    {{ shop.distance_km|floatformat:1 }}
-                    km away
+                    {% blocktrans with distance=shop.distance_km|floatformat:1 %}{{ distance }} km away{% endblocktrans %}
 
                 </span>
 
@@ -131,7 +131,7 @@
 
             {% endif %}
 
-        </div>
+        </a>
 
 
         <!-- =====================================================
@@ -159,10 +159,7 @@
 
             </svg>
 
-            Open
-            {{ shop.opening_time|time:"g:i A" }}
-            –
-            {{ shop.closing_time|time:"g:i A" }}
+            {% blocktrans with opens=shop.opening_time|time:"g:i A" closes=shop.closing_time|time:"g:i A" %}Open {{ opens }} – {{ closes }}{% endblocktrans %}
 
         </div>
 
@@ -208,7 +205,8 @@
                         class="fulfillment-pill map-pill"
                         target="_blank"
                         rel="noopener"
-                        href="https://www.google.com/maps/search/?api=1&query={{ shop.latitude }},{{ shop.longitude }}"
+                        href="https://www.google.com/maps/dir/?api=1{% if customer.latitude and customer.longitude %}&origin={{ customer.latitude }},{{ customer.longitude }}{% endif %}&destination={{ shop.latitude }},{{ shop.longitude }}"
+                        onclick="event.preventDefault(); openDirectionsFromLiveLocation({{ shop.latitude }}, {{ shop.longitude }}, this.href);"
                     >
 
                         <svg
@@ -282,11 +280,11 @@
 
         <div class="product-grid">
 
-            {% for product in shop.category_products %}
+            {% for product in shop.category_products|slice:":6" %}
 
             <a
                 class="product-card"
-                href="{% url 'product_detail' product.pk %}"
+                href="{% url 'accounts:product_detail' product.pk %}"
             >
 
 
@@ -304,7 +302,7 @@
 
                     <span class="stock-pill low">
 
-                        {{ product.stock }} LEFT
+                        {% blocktrans with stock=product.stock %}{{ stock }} LEFT{% endblocktrans %}
 
                     </span>
 
@@ -328,7 +326,7 @@
                     <img
                         class="item-photo"
                         src="{{ product.photo.url }}"
-                        alt="{{ product.name }}"
+                        alt="{{ product|localized_name }}"
                         loading="lazy"
                     >
 
@@ -346,7 +344,7 @@
                 <!-- PRODUCT NAME -->
 
                 <h3>
-                    {{ product.name }}
+                    {{ product|localized_name }}
                 </h3>
 
 
@@ -393,6 +391,16 @@
 
         </div>
 
+        {% if shop.category_products|length > 6 %}
+            <a
+                href="{% url 'accounts:shop_products' shop.pk %}"
+                class="view-all-link"
+                style="display:block; text-align:center; margin-top:10px; font-size:12px; font-weight:700; color:#2e7d32; text-decoration:none;"
+            >
+                {% trans "View all products from this shop" %}
+            </a>
+        {% endif %}
+
     </div>
 
     {% endfor %}
@@ -410,202 +418,18 @@
 {% endif %}
 
 
+<script src="{% static_v 'js/shop_directions_map.js' %}"></script>
+
 <!-- =========================================================
      NOTIFY ME JAVASCRIPT
      ========================================================= -->
 
+<script src="{% static_v 'js/notify_me.js' %}"></script>
 <script>
-
-(function () {
-
-    var csrfElement =
-        document.querySelector(
-            '#csrfForm [name=csrfmiddlewaretoken]'
-        );
-
-
-    if (!csrfElement) {
-        return;
-    }
-
-
-    var csrfToken =
-        csrfElement.value;
-
-
-    var NOTIFY_URL_TEMPLATE =
-        "{% url 'notify_me' 0 %}";
-
-
-    var CANCEL_URL_TEMPLATE =
-        "{% url 'cancel_notify_me' 0 %}";
-
-
-    document.body.addEventListener(
-        'click',
-        function (e) {
-
-            var btn =
-                e.target.closest('.notify-btn');
-
-
-            if (!btn) {
-                return;
-            }
-
-
-            var mode =
-                btn.dataset.mode;
-
-
-            var pk =
-                btn.dataset.productId;
-
-
-            var url =
-                (
-                    mode === 'cancel'
-                        ? CANCEL_URL_TEMPLATE
-                        : NOTIFY_URL_TEMPLATE
-                )
-                .replace(
-                    '/0/',
-                    '/' + pk + '/'
-                );
-
-
-            btn.disabled = true;
-
-
-            var originalText =
-                btn.textContent;
-
-
-            btn.textContent =
-                mode === 'cancel'
-                    ? 'Cancelling...'
-                    : 'Submitting...';
-
-
-            var formData =
-                new FormData();
-
-
-            formData.append(
-                'csrfmiddlewaretoken',
-                csrfToken
-            );
-
-
-            fetch(
-                url,
-                {
-                    method: 'POST',
-
-                    headers: {
-                        'X-Requested-With':
-                            'XMLHttpRequest'
-                    },
-
-                    body: formData
-                }
-            )
-
-            .then(
-                function (res) {
-
-                    return res.json();
-
-                }
-            )
-
-            .then(
-                function (data) {
-
-                    btn.disabled = false;
-
-
-                    if (data.status === 'ok') {
-
-
-                        if (mode === 'cancel') {
-
-                            btn.dataset.mode =
-                                'notify';
-
-                            btn.classList.remove(
-                                'subscribed'
-                            );
-
-                            btn.textContent =
-                                'Notify Me';
-
-                        }
-
-                        else {
-
-                            btn.dataset.mode =
-                                'cancel';
-
-                            btn.classList.add(
-                                'subscribed'
-                            );
-
-                            btn.textContent =
-                                'Notifying ✓';
-
-                        }
-
-                    }
-
-
-                    else if (
-                        data.status ===
-                        'already_in_stock'
-                    ) {
-
-                        btn.textContent =
-                            'Back in stock!';
-
-                    }
-
-
-                    else {
-
-                        btn.textContent =
-                            originalText;
-
-                        alert(
-                            data.message ||
-                            'Something went wrong'
-                        );
-
-                    }
-
-                }
-            )
-
-
-            .catch(
-                function () {
-
-                    btn.disabled = false;
-
-                    btn.textContent =
-                        originalText;
-
-                    alert(
-                        'Network error - please try again'
-                    );
-
-                }
-            );
-
-        }
+    initNotifyMe(
+        "{% url 'products:notify_me' 0 %}",
+        "{% url 'products:cancel_notify_me' 0 %}"
     );
-
-})();
-
 </script>
 
 

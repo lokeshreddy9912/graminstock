@@ -3,29 +3,73 @@ Automated tests for the shopkeeper-facing flows: signup, login, password
 reset OTP, approval-gated permissions, order management, and offline
 sales (manual stock deduction).
 """
+from datetime import time, timedelta
 from decimal import Decimal
+from io import BytesIO
 
 from django.core import mail
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.db import IntegrityError, transaction
 from django.test import TestCase
+from django.utils import timezone
+from PIL import Image
 
+from apps.common import otp_utils
 from apps.accounts.models import Notification
 from apps.analytics.models import OfflineSale
+from apps.geography.models import Village
 from apps.shops.models import Shopkeeper
 from apps.common.test_helpers import (
-    make_shopkeeper, make_customer, make_product, make_order,
-    login_as_customer, login_as_shopkeeper, LoggedInShopkeeperTestCase,
+    make_shopkeeper, make_customer, make_product, make_order, any_village,
+    login_as_shopkeeper, LoggedInShopkeeperTestCase, extract_otp_from_email,
 )
 
 
-SIGNUP_FORM_DEFAULTS = dict(
-    owner_name="New Owner", mobile_number="9876500001", alternate_mobile_number="",
-    email="newshop@example.com", password="shoppass1", confirm_password="shoppass1",
-    shop_name="New Shop", house_number="1", street="Main St", village="Testville",
-    mandal="Test Mandal", district="Test District", state="Test State", pincode="500001",
-    latitude="17.0", longitude="78.0",
-    opening_time="09:00", closing_time="21:00",
-    delivery_available="yes", delivery_radius_km="5", pickup_available="yes",
-)
+def _fake_photo(name='photo.jpg'):
+    """A real, tiny, valid JPEG -- for tests that need an upload to pass
+    validate_image_upload (see apps.common.tests for that function's own
+    tests)."""
+    buffer = BytesIO()
+    Image.new('RGB', (10, 10), (255, 0, 0)).save(buffer, format='JPEG')
+    buffer.seek(0)
+    return SimpleUploadedFile(name, buffer.read(), content_type='image/jpeg')
+
+
+def _fake_bad_upload(name='photo.jpg'):
+    """Not a real image, despite the filename/content-type -- for tests
+    that need validate_image_upload to reject an upload."""
+    return SimpleUploadedFile(name, b'not actually an image', content_type='image/jpeg')
+
+
+def _oversized_upload(name='photo.jpg'):
+    """Genuinely large content (not just an overridden .size attribute --
+    that doesn't survive the test client's multipart encode/decode round
+    trip, since the server reconstructs the uploaded file from the real
+    bytes it received). The content itself doesn't need to be a real
+    image: validate_image_upload's size check runs, and rejects, before
+    it ever tries to decode the file as one."""
+    return SimpleUploadedFile(name, b'x' * (6 * 1024 * 1024), content_type='image/jpeg')
+
+
+def signup_form(**overrides):
+    """A valid shopkeeper-signup POST body. village is resolved via
+    any_village() (rather than baked into a module-level constant) since
+    the pilot geography seed data doesn't exist yet at module-import
+    time -- the test database isn't built until after test modules are
+    discovered -- and, separately, isn't guaranteed to still exist by
+    the time any one test runs either (see any_village's own docstring)."""
+    data = dict(
+        owner_name="New Owner", mobile_number="9876500001", alternate_mobile_number="",
+        email="newshop@example.com", password="shoppass1", confirm_password="shoppass1",
+        shop_name="New Shop", house_number="1", street="Main St",
+        village=str(any_village().pk),
+        pincode="500001",
+        latitude="17.0", longitude="78.0",
+        opening_time="09:00", closing_time="21:00",
+        delivery_available="yes", delivery_radius_km="5", pickup_available="yes",
+    )
+    data.update(overrides)
+    return data
 
 
 # ---------------------------------------------------------------------------
@@ -33,26 +77,169 @@ SIGNUP_FORM_DEFAULTS = dict(
 # ---------------------------------------------------------------------------
 class ShopkeeperSignupTests(TestCase):
     def test_valid_signup_creates_shopkeeper_pending_approval(self):
-        resp = self.client.post('/shop/signup/', SIGNUP_FORM_DEFAULTS)
+        resp = self.client.post('/shop/signup/', signup_form())
         self.assertRedirects(resp, '/shop/pending/')
-        shopkeeper = Shopkeeper.objects.get(mobile_number='9876500001')
+        shopkeeper = Shopkeeper.objects.get(user__mobile_number='9876500001')
         self.assertFalse(shopkeeper.is_approved)
-        self.assertTrue(shopkeeper.check_password('shoppass1'))
+        self.assertTrue(shopkeeper.user.check_password('shoppass1'))
 
     def test_duplicate_mobile_number_rejected(self):
         make_shopkeeper(mobile_number='9876500001', email='first@example.com')
-        self.client.post('/shop/signup/', SIGNUP_FORM_DEFAULTS)
-        self.assertEqual(Shopkeeper.objects.filter(mobile_number='9876500001').count(), 1)
+        self.client.post('/shop/signup/', signup_form())
+        self.assertEqual(Shopkeeper.objects.filter(user__mobile_number='9876500001').count(), 1)
 
     def test_duplicate_email_rejected_case_insensitively(self):
         make_shopkeeper(mobile_number='9111111111', email='NewShop@Example.com')
-        self.client.post('/shop/signup/', SIGNUP_FORM_DEFAULTS)
-        self.assertFalse(Shopkeeper.objects.filter(mobile_number='9876500001').exists())
+        self.client.post('/shop/signup/', signup_form())
+        self.assertFalse(Shopkeeper.objects.filter(user__mobile_number='9876500001').exists())
 
     def test_missing_required_address_field_rejected(self):
-        form = dict(SIGNUP_FORM_DEFAULTS, street='')
-        self.client.post('/shop/signup/', form)
-        self.assertFalse(Shopkeeper.objects.filter(mobile_number='9876500001').exists())
+        self.client.post('/shop/signup/', signup_form(street=''))
+        self.assertFalse(Shopkeeper.objects.filter(user__mobile_number='9876500001').exists())
+
+    def test_invalid_village_rejected(self):
+        self.client.post('/shop/signup/', signup_form(village='999999'))
+        self.assertFalse(Shopkeeper.objects.filter(user__mobile_number='9876500001').exists())
+
+    def test_signup_without_email_succeeds(self):
+        # Email is optional (the original MVP requirement).
+        form = signup_form()
+        del form['email']
+        resp = self.client.post('/shop/signup/', form)
+        self.assertRedirects(resp, '/shop/pending/')
+        shopkeeper = Shopkeeper.objects.get(user__mobile_number='9876500001')
+        self.assertIsNone(shopkeeper.user.email)
+
+    def test_two_shops_can_both_have_no_email(self):
+        make_shopkeeper(mobile_number='9000000001', email=None)
+        resp = self.client.post('/shop/signup/', signup_form(email=''))
+        self.assertRedirects(resp, '/shop/pending/')
+        self.assertTrue(Shopkeeper.objects.filter(user__mobile_number='9876500001').exists())
+
+    def test_identical_opening_and_closing_time_rejected(self):
+        resp = self.client.post('/shop/signup/', signup_form(opening_time='09:00', closing_time='09:00'))
+        self.assertRedirects(resp, '/shop/signup/')
+        self.assertFalse(Shopkeeper.objects.filter(user__mobile_number='9876500001').exists())
+
+    def test_lone_latitude_without_longitude_is_dropped_not_rejected(self):
+        # A single coordinate is useless -- rather than fail the whole
+        # signup over it, both are silently dropped to NULL (matching the
+        # database's own lat/lng-together CheckConstraint).
+        resp = self.client.post('/shop/signup/', signup_form(latitude='17.0', longitude=''))
+        self.assertRedirects(resp, '/shop/pending/')
+        shopkeeper = Shopkeeper.objects.get(user__mobile_number='9876500001')
+        self.assertIsNone(shopkeeper.latitude)
+        self.assertIsNone(shopkeeper.longitude)
+
+    def test_out_of_range_latitude_is_dropped_not_rejected(self):
+        resp = self.client.post('/shop/signup/', signup_form(latitude='200', longitude='78.0'))
+        self.assertRedirects(resp, '/shop/pending/')
+        shopkeeper = Shopkeeper.objects.get(user__mobile_number='9876500001')
+        self.assertIsNone(shopkeeper.latitude)
+        self.assertIsNone(shopkeeper.longitude)
+
+    def test_valid_shop_photo_and_logo_are_saved(self):
+        resp = self.client.post('/shop/signup/', signup_form(
+            shop_photo=_fake_photo('shop.jpg'), shop_logo=_fake_photo('logo.jpg'),
+        ))
+        self.assertRedirects(resp, '/shop/pending/')
+        shopkeeper = Shopkeeper.objects.get(user__mobile_number='9876500001')
+        self.assertTrue(shopkeeper.shop_photo)
+        self.assertTrue(shopkeeper.shop_logo)
+
+    def test_invalid_shop_photo_rejected(self):
+        resp = self.client.post('/shop/signup/', signup_form(shop_photo=_fake_bad_upload()))
+        self.assertRedirects(resp, '/shop/signup/')
+        self.assertFalse(Shopkeeper.objects.filter(user__mobile_number='9876500001').exists())
+
+    def test_invalid_shop_logo_rejected(self):
+        resp = self.client.post('/shop/signup/', signup_form(shop_logo=_fake_bad_upload()))
+        self.assertRedirects(resp, '/shop/signup/')
+        self.assertFalse(Shopkeeper.objects.filter(user__mobile_number='9876500001').exists())
+
+    def test_oversized_shop_photo_rejected(self):
+        resp = self.client.post('/shop/signup/', signup_form(shop_photo=_oversized_upload()))
+        self.assertRedirects(resp, '/shop/signup/')
+        self.assertFalse(Shopkeeper.objects.filter(user__mobile_number='9876500001').exists())
+
+
+# ---------------------------------------------------------------------------
+# Dual-role signup -- a customer account adding a shop-owner profile under
+# the same mobile number, instead of being blocked as "already
+# registered". See apps.accounts.tests.DualRoleCustomerSignupTests for the
+# mirror image (shop owner adding a customer profile), and
+# apps.common.auth_flows.find_other_role_account for the shared logic.
+# ---------------------------------------------------------------------------
+class DualRoleShopSignupTests(TestCase):
+    def test_customer_can_add_a_shop_owner_profile_with_the_same_number(self):
+        customer = make_customer(mobile_number='9876500001', email='cust@example.com')
+        resp = self.client.post('/shop/signup/', signup_form(
+            mobile_number='9876500001', password='custpass1', confirm_password='custpass1',
+        ))
+        self.assertRedirects(resp, '/shop/pending/')
+        shopkeeper = Shopkeeper.objects.get(user_id=customer.user_id)
+        self.assertTrue(shopkeeper.user.is_customer)
+        self.assertTrue(shopkeeper.user.is_shop_owner)
+
+    def test_adding_a_shop_owner_profile_with_the_wrong_password_is_rejected(self):
+        make_customer(mobile_number='9876500001', email='cust@example.com')
+        resp = self.client.post('/shop/signup/', signup_form(
+            mobile_number='9876500001', password='wrongpass1', confirm_password='wrongpass1',
+        ))
+        self.assertRedirects(resp, '/shop/signup/')
+        self.assertFalse(Shopkeeper.objects.filter(user__mobile_number='9876500001').exists())
+
+    def test_joining_keeps_the_existing_account_email_not_the_resubmitted_one(self):
+        customer = make_customer(mobile_number='9876500001', email='original@example.com')
+        self.client.post('/shop/signup/', signup_form(
+            mobile_number='9876500001', email='different@example.com',
+            password='custpass1', confirm_password='custpass1',
+        ))
+        customer.user.refresh_from_db()
+        self.assertEqual(customer.user.email, 'original@example.com')
+
+    def test_signing_up_twice_as_shopkeeper_is_still_rejected_as_already_registered(self):
+        make_shopkeeper(mobile_number='9876500001', email='shop@example.com')
+        resp = self.client.post('/shop/signup/', signup_form(mobile_number='9876500001'))
+        self.assertRedirects(resp, '/shop/signup/')
+        self.assertEqual(Shopkeeper.objects.filter(user__mobile_number='9876500001').count(), 1)
+
+    def test_new_shop_still_starts_unapproved_even_when_joining(self):
+        # Already having a customer profile doesn't fast-track shop
+        # approval -- the shop itself is still brand new and pending.
+        make_customer(mobile_number='9876500001', email='cust@example.com')
+        resp = self.client.post('/shop/signup/', signup_form(
+            mobile_number='9876500001', password='custpass1', confirm_password='custpass1',
+        ))
+        self.assertRedirects(resp, '/shop/pending/')
+        shopkeeper = Shopkeeper.objects.get(user__mobile_number='9876500001')
+        self.assertFalse(shopkeeper.is_approved)
+
+
+# ---------------------------------------------------------------------------
+# Model-level constraints (Shopkeeper lat/lng, opening/closing time) --
+# the database-level backstop behind the view-layer checks above.
+# ---------------------------------------------------------------------------
+class ShopkeeperConstraintTests(TestCase):
+    def test_latitude_out_of_range_rejected_at_the_database_level(self):
+        with self.assertRaises(IntegrityError):
+            with transaction.atomic():
+                make_shopkeeper(latitude=Decimal('200.0'), longitude=Decimal('78.0'))
+
+    def test_longitude_out_of_range_rejected_at_the_database_level(self):
+        with self.assertRaises(IntegrityError):
+            with transaction.atomic():
+                make_shopkeeper(latitude=Decimal('17.0'), longitude=Decimal('200.0'))
+
+    def test_lone_latitude_without_longitude_rejected_at_the_database_level(self):
+        with self.assertRaises(IntegrityError):
+            with transaction.atomic():
+                make_shopkeeper(latitude=Decimal('17.0'), longitude=None)
+
+    def test_identical_opening_and_closing_time_rejected_at_the_database_level(self):
+        with self.assertRaises(IntegrityError):
+            with transaction.atomic():
+                make_shopkeeper(opening_time=time(9, 0), closing_time=time(9, 0))
 
 
 # ---------------------------------------------------------------------------
@@ -78,7 +265,17 @@ class ShopkeeperLoginTests(TestCase):
         self.client.post('/shop/login/', {
             'mobile_number': shopkeeper.mobile_number, 'password': 'wrongpass',
         })
-        self.assertNotIn('shopkeeper_id', self.client.session)
+        self.assertNotIn('_auth_user_id', self.client.session)
+
+    def test_customer_only_account_cannot_log_in_as_shop_owner(self):
+        # Regression case for the unified-auth login gate: a correct
+        # mobile number + password isn't enough on its own -- this door
+        # only opens for accounts that actually hold a shop-owner profile.
+        customer = make_customer()
+        self.client.post('/shop/login/', {
+            'mobile_number': customer.mobile_number, 'password': 'custpass1',
+        })
+        self.assertNotIn('_auth_user_id', self.client.session)
 
     def test_login_rotates_session_key(self):
         shopkeeper = make_shopkeeper()
@@ -91,17 +288,18 @@ class ShopkeeperLoginTests(TestCase):
         self.assertIsNotNone(pre_key)
         self.assertNotEqual(pre_key, post_key)
 
-    def test_login_preserves_a_coexisting_customer_session(self):
-        shopkeeper = make_shopkeeper()
+    def test_dual_role_account_gets_both_customer_and_shop_owner_access(self):
+        # Mirrors accounts.tests's equivalent, from the shop-login side --
+        # one login now covers every role on the account.
         customer = make_customer()
-        login_as_customer(self.client, customer)
+        make_shopkeeper(user=customer.user, is_approved=True)
 
         self.client.post('/shop/login/', {
-            'mobile_number': shopkeeper.mobile_number, 'password': 'shoppass1',
+            'mobile_number': customer.mobile_number, 'password': 'custpass1',
         })
 
-        self.assertEqual(self.client.session.get('customer_id'), customer.id)
-        self.assertEqual(self.client.session.get('shopkeeper_id'), shopkeeper.id)
+        self.assertEqual(self.client.get('/shop/dashboard/').status_code, 200)
+        self.assertEqual(self.client.get('/home/').status_code, 200)
 
 
 # ---------------------------------------------------------------------------
@@ -111,55 +309,77 @@ class ShopkeeperOtpTests(TestCase):
     def setUp(self):
         self.shopkeeper = make_shopkeeper()
 
+    def _forgot_password(self):
+        return self.client.post('/shop/forgot-password/', {'email': self.shopkeeper.email})
+
+    def _real_otp(self):
+        """The actual OTP for the most recently sent email -- only its
+        hash is stored (apps.common.otp_utils), so this is the only way
+        to get the real code, same as a real user reading their email."""
+        return extract_otp_from_email(mail.outbox[-1])
+
     def test_forgot_password_issues_otp_by_email(self):
-        resp = self.client.post('/shop/forgot-password/', {'email': self.shopkeeper.email})
+        resp = self._forgot_password()
         self.assertRedirects(resp, '/shop/verify-otp/')
-        self.shopkeeper.refresh_from_db()
-        self.assertEqual(len(self.shopkeeper.reset_otp), 6)
+        self.shopkeeper.user.refresh_from_db()
         self.assertEqual(len(mail.outbox), 1)
+        real_otp = self._real_otp()
+        self.assertIsNotNone(real_otp)
+        # Only a hash is stored -- never the OTP that was actually emailed.
+        self.assertNotEqual(self.shopkeeper.user.reset_otp_hash, real_otp)
 
     def test_correct_otp_allows_password_reset(self):
-        self.client.post('/shop/forgot-password/', {'email': self.shopkeeper.email})
-        self.shopkeeper.refresh_from_db()
+        self._forgot_password()
+        otp = self._real_otp()
 
-        self.client.post('/shop/verify-otp/', {'otp': self.shopkeeper.reset_otp})
+        self.client.post('/shop/verify-otp/', {'otp': otp})
         resp = self.client.post('/shop/reset-password/', {
             'new_password': 'newpass1', 'confirm_password': 'newpass1',
         })
         self.assertRedirects(resp, '/shop/login/')
-        self.shopkeeper.refresh_from_db()
-        self.assertTrue(self.shopkeeper.check_password('newpass1'))
+        self.shopkeeper.user.refresh_from_db()
+        self.assertTrue(self.shopkeeper.user.check_password('newpass1'))
 
     def test_otp_locks_out_after_too_many_wrong_attempts(self):
-        self.client.post('/shop/forgot-password/', {'email': self.shopkeeper.email})
-        for _ in range(6):
+        self._forgot_password()
+        for _ in range(5):
             self.client.post('/shop/verify-otp/', {'otp': '000000'})
-        self.shopkeeper.refresh_from_db()
-        self.assertEqual(self.shopkeeper.reset_otp, '')
+        self.shopkeeper.user.refresh_from_db()
+        self.assertEqual(self.shopkeeper.user.reset_otp_hash, '')
 
-    def test_resend_otp_counts_toward_the_same_attempt_budget(self):
-        # Regression test: resend had no rate limit of its own, so an
-        # attacker could dodge the wrong-guess lockout indefinitely by
-        # requesting a fresh OTP between guesses. Resend must count
-        # against the same budget as verify.
-        self.client.post('/shop/forgot-password/', {'email': self.shopkeeper.email})
-
-        for _ in range(4):
-            self.client.post('/shop/verify-otp/', {'otp': '000000'})
-        # One more action (whether a guess or a resend) should now lock.
+    def test_resend_is_blocked_by_cooldown(self):
+        # New: resending immediately (within otp_utils.RESEND_COOLDOWN)
+        # is refused rather than emailing another code right away.
+        self._forgot_password()
         self.client.post('/shop/resend-otp/')
+        self.assertEqual(len(mail.outbox), 1)  # second send was blocked, not sent
 
-        self.shopkeeper.refresh_from_db()
-        self.assertEqual(self.shopkeeper.reset_otp, '')  # cleared on lockout
-        self.assertNotIn('shop_reset_otp_attempts', self.client.session)
+    def test_issuing_too_many_otps_is_rate_limited(self):
+        # New: replaces the old "resend shares the verify attempt budget"
+        # design -- the account/IP issue-rate-limit (server-side, in the
+        # database; see apps.users.models.OtpAttempt) is what actually
+        # stops indefinite reissue+guess cycling now.
+        for _ in range(otp_utils.MAX_ISSUES_PER_ACCOUNT):
+            self.shopkeeper.user.refresh_from_db()
+            self.shopkeeper.user.reset_otp_sent_at = timezone.now() - timedelta(minutes=1)
+            self.shopkeeper.user.save(update_fields=['reset_otp_sent_at'])
+            self._forgot_password()
+
+        sent_before = len(mail.outbox)
+        self.shopkeeper.user.refresh_from_db()
+        self.shopkeeper.user.reset_otp_sent_at = timezone.now() - timedelta(minutes=1)
+        self.shopkeeper.user.save(update_fields=['reset_otp_sent_at'])
+        self._forgot_password()
+
+        self.assertEqual(len(mail.outbox), sent_before)  # blocked, nothing new sent
 
     def test_logged_in_shopkeeper_can_only_reset_their_own_email(self):
         other = make_shopkeeper(mobile_number='9111111111', email='other@example.com')
         login_as_shopkeeper(self.client, self.shopkeeper)
 
         self.client.post('/shop/forgot-password/', {'email': other.email})
-        other.refresh_from_db()
-        self.assertEqual(other.reset_otp, '')  # never issued for the other account
+        other.user.refresh_from_db()
+        self.assertEqual(other.user.reset_otp_hash, '')  # never issued for the other account
 
 
 # ---------------------------------------------------------------------------
@@ -171,8 +391,7 @@ class ShopkeeperEditProfileTests(LoggedInShopkeeperTestCase):
             owner_name=self.shopkeeper.owner_name, email=self.shopkeeper.email,
             mobile_number=self.shopkeeper.mobile_number, shop_name=self.shopkeeper.shop_name,
             house_number=self.shopkeeper.house_number, street=self.shopkeeper.street,
-            village=self.shopkeeper.village, mandal=self.shopkeeper.mandal,
-            district=self.shopkeeper.district, state=self.shopkeeper.state,
+            village=str(self.shopkeeper.village_id),
             pincode=self.shopkeeper.pincode,
             latitude=str(self.shopkeeper.latitude), longitude=str(self.shopkeeper.longitude),
             opening_time='09:00', closing_time='21:00',
@@ -181,12 +400,36 @@ class ShopkeeperEditProfileTests(LoggedInShopkeeperTestCase):
         data.update(overrides)
         return self.client.post('/shop/profile/edit/', data)
 
-    def test_editing_address_text_fields_saves(self):
-        resp = self._post(street='New Street', village='New Village')
+    def test_editing_street_saves(self):
+        resp = self._post(street='New Street')
         self.assertRedirects(resp, '/shop/profile/')
         self.shopkeeper.refresh_from_db()
         self.assertEqual(self.shopkeeper.street, 'New Street')
-        self.assertEqual(self.shopkeeper.village, 'New Village')
+
+    def test_editing_village_updates_the_whole_address_chain(self):
+        # Picking a different village should cascade -- mandal/district/
+        # state/country all get resolved through the new village, not
+        # left over from whatever they were before.
+        new_village = Village.objects.exclude(pk=self.shopkeeper.village_id).first()
+        if new_village is None:
+            # Only one village exists (e.g. any_village()'s own
+            # throwaway fallback, right after a flush -- see that
+            # function's docstring) -- this test specifically needs a
+            # second, distinct one, so make one.
+            new_village = Village.objects.create(panchayat=self.shopkeeper.village.panchayat, name='Second Test Village')
+        resp = self._post(village=str(new_village.pk))
+        self.assertRedirects(resp, '/shop/profile/')
+        self.shopkeeper.refresh_from_db()
+        self.assertEqual(self.shopkeeper.village_id, new_village.pk)
+        self.assertEqual(self.shopkeeper.mandal, new_village.mandal.name)
+        self.assertEqual(self.shopkeeper.district, new_village.district.name)
+        self.assertEqual(self.shopkeeper.state, new_village.state.name)
+
+    def test_invalid_village_rejected(self):
+        resp = self._post(village='999999')
+        self.assertRedirects(resp, '/shop/profile/edit/')
+        self.shopkeeper.refresh_from_db()
+        self.assertNotEqual(self.shopkeeper.village_id, 999999)
 
     def test_moving_the_map_pin_saves_new_coordinates(self):
         # Regression test: the hidden latitude/longitude fields the map
@@ -221,6 +464,33 @@ class ShopkeeperEditProfileTests(LoggedInShopkeeperTestCase):
         self.assertRedirects(resp, '/shop/profile/edit/')
         self.shopkeeper.refresh_from_db()
         self.assertNotEqual(self.shopkeeper.mobile_number, other.mobile_number)
+
+    def test_clearing_email_saves_as_null(self):
+        resp = self._post(email='')
+        self.assertRedirects(resp, '/shop/profile/')
+        self.shopkeeper.user.refresh_from_db()
+        self.assertIsNone(self.shopkeeper.user.email)
+
+    def test_valid_shop_photo_is_saved(self):
+        resp = self._post(shop_photo=_fake_photo())
+        self.assertRedirects(resp, '/shop/profile/')
+        self.shopkeeper.refresh_from_db()
+        self.assertTrue(self.shopkeeper.shop_photo)
+
+    def test_invalid_shop_photo_rejected_and_nothing_else_saved_either(self):
+        # A bad photo should block the whole update, not save the other
+        # fields and silently drop just the photo.
+        resp = self._post(street='Should Not Save', shop_photo=_fake_bad_upload())
+        self.assertRedirects(resp, '/shop/profile/edit/')
+        self.shopkeeper.refresh_from_db()
+        self.assertNotEqual(self.shopkeeper.street, 'Should Not Save')
+        self.assertFalse(self.shopkeeper.shop_photo)
+
+    def test_oversized_shop_logo_rejected(self):
+        resp = self._post(shop_logo=_oversized_upload())
+        self.assertRedirects(resp, '/shop/profile/edit/')
+        self.shopkeeper.refresh_from_db()
+        self.assertFalse(self.shopkeeper.shop_logo)
 
 
 # ---------------------------------------------------------------------------
@@ -263,10 +533,10 @@ class ShopkeeperPermissionTests(LoggedInShopkeeperTestCase):
         resp = self.client.get('/products/add/')
         # products/views.py's own permission helper redirects an
         # unapproved shopkeeper to 'shopkeeper_login' -- but since this
-        # session still has a shopkeeper_id, shopkeeper_login_view's own
-        # "already logged in" check immediately bounces it again to the
-        # pending page, so this ends up as a 2-hop redirect rather than a
-        # plain 200 on the login page.
+        # session is still authenticated (as a shop owner), shopkeeper_
+        # login_view's own "already logged in" check immediately bounces
+        # it again to the pending page, so this ends up as a 2-hop
+        # redirect rather than a plain 200 on the login page.
         self.assertEqual(resp.status_code, 302)
         self.assertEqual(resp.url, '/shop/login/')
 

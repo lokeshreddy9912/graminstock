@@ -6,7 +6,8 @@
     <title>{% trans "Order Details - GraminStock" %}</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     {% load static %}
-    <link rel="stylesheet" href="{% static 'css/components.css' %}">
+{% load versioned_static %}
+    <link rel="stylesheet" href="{% static_v 'css/components.css' %}">
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; }
         body { max-width: 480px; margin: 0 auto; padding-bottom: 30px; background: #fff; color: #1f2937; }
@@ -118,12 +119,12 @@
             text-decoration: none;
         }
     </style>
-     <link rel="stylesheet" href="{% static 'css/responsive.css' %}">
+     <link rel="stylesheet" href="{% static_v 'css/responsive.css' %}">
 </head>
 <body>
 
 <div class="topbar">
-    <a href="{% url 'my_orders' %}" class="back-btn">
+    <a href="{% url 'accounts:my_orders' %}" class="back-btn">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg>
     </a>
     <h1>{% trans "Order Details" %}</h1>
@@ -183,16 +184,22 @@
             </div>
         {% endif %}
     {% endif %}
-    <div class="order-date">Placed on {{ order.created_at|date:"d M Y, h:i A" }}</div>
+    <div class="order-date">{% blocktrans with placed_at=order.created_at|date:"d M Y, h:i A" %}Placed on {{ placed_at }}{% endblocktrans %}</div>
 </div>
 
 <div class="section">
     <div class="section-title">{% trans "Items — tap to view product" %}</div>
     {% for item in order.items.all %}
-        <a href="{% url 'product_detail' item.product.pk %}" class="product-row">
+        {% comment %}
+        item.shop_product_id (set by _annotate_order_progress) is this
+        shop's *current* listing of item.product -- may be missing if the
+        shop has since stopped carrying it, in which case there's nothing
+        to link to.
+        {% endcomment %}
+        {% if item.shop_product_id %}<a href="{% url 'accounts:product_detail' item.shop_product_id %}" class="product-row">{% else %}<div class="product-row">{% endif %}
             <div class="item-photo">
-                {% if item.product.photo %}
-                    <img src="{{ item.product.photo.url }}" alt="{{ item.product_name }}">
+                {% if item.photo %}
+                    <img src="{{ item.photo.url }}" alt="{{ item.product_name }}">
                 {% else %}
                     <span class="no-photo">{% trans "No photo" %}</span>
                 {% endif %}
@@ -202,8 +209,8 @@
                 <div class="item-meta">{{ item.quantity }} × ₹{{ item.unit_price }}</div>
             </div>
             <div class="item-total">₹{{ item.line_total }}</div>
-            <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
-        </a>
+            {% if item.shop_product_id %}<svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>{% endif %}
+        {% if item.shop_product_id %}</a>{% else %}</div>{% endif %}
     {% endfor %}
 </div>
 
@@ -221,7 +228,7 @@
 
 {% if order.status == 'placed' or order.status == 'confirmed' or order.status == 'packed' %}
     <div class="cancel-form">
-        <a href="{% url 'cancel_order' order.pk %}" class="cancel-btn">{% trans "Cancel Order" %}</a>
+        <a href="{% url 'accounts:cancel_order' order.pk %}" class="cancel-btn">{% trans "Cancel Order" %}</a>
     </div>
 {% endif %}
 

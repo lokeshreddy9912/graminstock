@@ -1,4 +1,5 @@
 {% load i18n %}
+{% load product_i18n_tags %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,7 +7,8 @@
     <title>{% trans "Offers - GraminStock" %}</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     {% load static %}
-    <link rel="stylesheet" href="{% static 'css/components.css' %}">
+{% load versioned_static %}
+    <link rel="stylesheet" href="{% static_v 'css/components.css' %}">
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; }
         body { max-width: 480px; margin: 0 auto; padding-bottom: 76px; background: #fff; color: #1f2937; }
@@ -68,12 +70,12 @@
 
         .nav-item.disabled { color: #d1d5db; }
     </style>
-     <link rel="stylesheet" href="{% static 'css/responsive.css' %}">
+     <link rel="stylesheet" href="{% static_v 'css/responsive.css' %}">
 </head>
 <body>
 
 <div class="topbar">
-    <a href="{% url 'home' %}">
+    <a href="{% url 'accounts:home' %}">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg>
     </a>
     <h1>{% trans "Offers Near You" %}</h1>
@@ -82,11 +84,11 @@
 <div class="section">
     {% if offers %}
         {% for offer in offers %}
-        {% if offer.product %}<a class="offer-card" href="{% url 'product_detail' offer.product.pk %}">{% else %}<div class="offer-card">{% endif %}
+        {% if offer.shop_product %}<a class="offer-card" href="{% url 'accounts:product_detail' offer.shop_product.pk %}">{% else %}<div class="offer-card">{% endif %}
             <div class="offer-img-wrap">
-                <span class="discount-ribbon">{{ offer.discount_percent }}% OFF</span>
-                {% if offer.product and offer.product.photo %}
-                    <img src="{{ offer.product.photo.url }}" alt="{{ offer.product.name }}">
+                <span class="discount-ribbon">{% blocktrans with percent=offer.discount_percent %}{{ percent }}% OFF{% endblocktrans %}</span>
+                {% if offer.shop_product and offer.shop_product.photo %}
+                    <img src="{{ offer.shop_product.photo.url }}" alt="{{ offer.shop_product|localized_name }}">
                 {% elif offer.shopkeeper.shop_logo %}
                     <img src="{{ offer.shopkeeper.shop_logo.url }}" alt="{{ offer.shopkeeper.shop_name }}">
                 {% else %}
@@ -97,11 +99,11 @@
                 <h3>{{ offer.title }}</h3>
                 <p class="shop-name">{{ offer.shopkeeper.shop_name }}</p>
 
-                {% if offer.product %}
-                    <p class="product-name">{{ offer.product.name }}</p>
+                {% if offer.shop_product %}
+                    <p class="product-name">{{ offer.shop_product|localized_name }}</p>
                     <div class="price-row">
                         <span class="new-price">₹{{ offer.discounted_price }}</span>
-                        <span class="old-price">₹{{ offer.product.price }}</span>
+                        <span class="old-price">₹{{ offer.shop_product.price }}</span>
                     </div>
                     <p class="date-range">{{ offer.start_date|date:"d M" }} – {{ offer.end_date|date:"d M Y" }}</p>
                 {% else %}
@@ -109,7 +111,7 @@
                     <p class="date-range">{{ offer.start_date|date:"d M" }} – {{ offer.end_date|date:"d M Y" }}</p>
                 {% endif %}
             </div>
-        {% if offer.product %}</a>{% else %}</div>{% endif %}
+        {% if offer.shop_product %}</a>{% else %}</div>{% endif %}
         {% endfor %}
     {% else %}
         <p class="empty">{% trans "No active offers right now. Check back soon!" %}</p>
@@ -118,19 +120,19 @@
 
 <!-- Bottom nav -->
 <div class="bottom-nav">
-    <a href="{% url 'home' %}" class="nav-item">
+    <a href="{% url 'accounts:home' %}" class="nav-item">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><path d="M9 22V12h6v10"/></svg>
         {% trans "Home" %}
     </a>
-    <a href="{% url 'home' %}#categories" class="nav-item">
+    <a href="{% url 'accounts:home' %}#categories" class="nav-item">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
         {% trans "Categories" %}
     </a>
-    <a href="{% url 'customer_offers' %}" class="nav-item active">
+    <a href="{% url 'accounts:customer_offers' %}" class="nav-item active">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 12V8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v4"/><path d="M4 12h16l-1.4 8.4a2 2 0 0 1-2 1.6H7.4a2 2 0 0 1-2-1.6Z"/></svg>
         {% trans "Offers" %}
     </a>
-    <a href="{% url 'nearby_shops' %}" class="nav-item">
+    <a href="{% url 'accounts:nearby_shops' %}" class="nav-item">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0Z"/><circle cx="12" cy="10" r="3"/></svg>
         {% trans "Nearby" %}
     </a>
@@ -138,7 +140,7 @@
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"/></svg>
         {% trans "Cart" %}
     </span>
-    <a href="{% url 'profile' %}" class="nav-item">
+    <a href="{% url 'accounts:profile' %}" class="nav-item">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
         {% trans "Profile" %}
     </a>

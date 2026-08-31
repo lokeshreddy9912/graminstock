@@ -22,6 +22,24 @@ msgstr ""
 msgid "Login"
 msgstr "लॉगिन"
 
+msgid "Forgot password?"
+msgstr "पासवर्ड भूल गए?"
+
+msgid "Forgot Password"
+msgstr "पासवर्ड भूल गए"
+
+msgid "Forgot Password?"
+msgstr "पासवर्ड भूल गए?"
+
+msgid "Continue"
+msgstr "जारी रखें"
+
+msgid "Email Address"
+msgstr "ईमेल पता"
+
+msgid "Back to Login"
+msgstr "लॉगिन पर वापस जाएं"
+
 msgid "Welcome to GraminStock!"
 msgstr "ग्रामीणस्टॉक में आपका स्वागत है!"
 
@@ -54,6 +72,15 @@ msgstr "अपना खाता बनाएं"
 
 msgid "Delivery Location"
 msgstr "डिलीवरी स्थान"
+
+msgid "Keep my pin"
+msgstr "मेरा पिन रखें"
+
+msgid "Use GPS instead"
+msgstr "इसके बजाय GPS का उपयोग करें"
+
+msgid "Shop Location on Map"
+msgstr "मानचित्र पर दुकान का स्थान"
 
 msgid "Detect again"
 msgstr "फिर से पता लगाएं"
@@ -139,6 +166,18 @@ msgstr "सड़क का नाम दर्ज करें"
 msgid "Village"
 msgstr "गाँव"
 
+msgid "Sold by %(shop)s"
+msgstr "%(shop)s द्वारा बेचा गया"
+
+msgid "In cart"
+msgstr "कार्ट में"
+
+msgid "View all products from this shop"
+msgstr "इस दुकान के सभी उत्पाद देखें"
+
+msgid "Select your village"
+msgstr "अपना गाँव चुनें"
+
 msgid "Enter village name"
 msgstr "गाँव का नाम दर्ज करें"
 
@@ -177,6 +216,9 @@ msgstr "दुकान की फोटो"
 
 msgid "Shop Logo"
 msgstr "दुकान का लोगो"
+
+msgid "(leave blank to keep current)"
+msgstr "(वर्तमान बनाए रखने के लिए खाली छोड़ें)"
 
 msgid "Opening Time"
 msgstr "खुलने का समय"
@@ -412,6 +454,27 @@ msgstr "होम पर वापस जाएं"
 msgid "Brand"
 msgstr "ब्रांड"
 
+msgid "(optional)"
+msgstr "(वैकल्पिक)"
+
+msgid "Photo"
+msgstr "फोटो"
+
+msgid "Product Name (Hindi)"
+msgstr "उत्पाद नाम (हिंदी)"
+
+msgid "Product Name (Tamil)"
+msgstr "उत्पाद नाम (तमिल)"
+
+msgid "Product Name (Telugu)"
+msgstr "उत्पाद नाम (तेलुगु)"
+
+msgid "If this exact product and category already exist in the shared catalogue, your listing joins it -- otherwise it's added as a new catalogue item."
+msgstr "यदि यह ठीक वही उत्पाद और श्रेणी साझा सूची में पहले से मौजूद है, तो आपकी लिस्टिंग उससे जुड़ जाएगी -- अन्यथा इसे एक नए सूची आइटम के रूप में जोड़ा जाएगा।"
+
+msgid "The translated names and brand only apply if this creates a new catalogue item -- they're not used if your listing joins an existing one."
+msgstr "अनुवादित नाम और ब्रांड केवल तभी लागू होते हैं जब यह एक नया सूची आइटम बनाता है -- यदि आपकी लिस्टिंग किसी मौजूदा आइटम से जुड़ती है तो इनका उपयोग नहीं किया जाता।"
+
 msgid "Cancel"
 msgstr "रद्द करें"
 
@@ -524,6 +587,20 @@ msgstr "बिक्री की तारीख"
 msgid "Delete"
 msgstr "हटाएं"
 
+msgid "Delete __NAME__?"
+msgstr "__NAME__ हटाएं?"
+
+msgid "%(stock)s left"
+msgstr "%(stock)s बचे"
+
+msgid "%(stock)s in stock"
+msgstr "%(stock)s स्टॉक में"
+
+msgid "%(counter)s result for \"%(query)s\""
+msgid_plural "%(counter)s results for \"%(query)s\""
+msgstr[0] "\"%(query)s\" के लिए %(counter)s परिणाम"
+msgstr[1] "\"%(query)s\" के लिए %(counter)s परिणाम"
+
 msgid "Delete Notification"
 msgstr "सूचना हटाएं"
 
@@ -583,6 +660,12 @@ msgstr "अपने स्थान के पास स्टोर खोज�
 
 msgid "Distance N/A"
 msgstr "दूरी उपलब्ध नहीं"
+
+msgid "%(distance)s km away"
+msgstr "%(distance)s किमी दूर"
+
+msgid "Open %(opens)s – %(closes)s"
+msgstr "खुला %(opens)s – %(closes)s"
 
 msgid "Edit"
 msgstr "संपादित करें"
@@ -805,6 +888,9 @@ msgstr "कोई फोटो नहीं"
 msgid "No products added yet."
 msgstr "अभी तक कोई उत्पाद नहीं जोड़ा गया।"
 
+msgid "No products found for \"%(query)s\"."
+msgstr "\"%(query)s\" के लिए कोई उत्पाद नहीं मिला।"
+
 msgid "No products yet"
 msgstr "अभी तक कोई उत्पाद नहीं"
 
@@ -835,6 +921,9 @@ msgstr "ठीक है"
 msgid "OUT OF STOCK"
 msgstr "स्टॉक खत्म"
 
+msgid "%(stock)s LEFT"
+msgstr "%(stock)s बचे"
+
 msgid "Offer Title"
 msgstr "ऑफर शीर्षक"
 
@@ -849,6 +938,15 @@ msgstr "आपके पास के ऑफर"
 
 msgid "Offline Sales"
 msgstr "ऑफलाइन बिक्री"
+
+msgid "%(percent)s%% OFF"
+msgstr "%(percent)s%% छूट"
+
+msgid "Open"
+msgstr "खुला"
+
+msgid "Closed"
+msgstr "बंद"
 
 msgid "Order Details"
 msgstr "ऑर्डर विवरण"
@@ -907,6 +1005,12 @@ msgstr "पासवर्ड बदल दिया गया - ग्राम
 msgid "Paused"
 msgstr "रोका गया"
 
+msgid "Pause"
+msgstr "रोकें"
+
+msgid "Resume"
+msgstr "फिर से शुरू करें"
+
 msgid "Pay in cash when your order arrives at your doorstep."
 msgstr "जब आपका ऑर्डर आपके दरवाजे पर पहुंचे तो नकद भुगतान करें।"
 
@@ -939,11 +1043,17 @@ msgstr "ऑर्डर दें"
 msgid "Placed"
 msgstr "दिया गया"
 
+msgid "Placed on %(placed_at)s"
+msgstr "%(placed_at)s को दिया गया"
+
 msgid "Plants & Seeds"
 msgstr "पौधे और बीज"
 
 msgid "Popular Category"
 msgstr "लोकप्रिय श्रेणी"
+
+msgid "Popular Products"
+msgstr "लोकप्रिय उत्पाद"
 
 msgid "Price (₹)"
 msgstr "मूल्य (₹)"
@@ -999,6 +1109,9 @@ msgstr "पता हटाएं - ग्रामीणस्टॉक"
 msgid "Remove this address?"
 msgstr "इस पते को हटाएं?"
 
+msgid "Results for \"%(search_query)s\""
+msgstr "\"%(search_query)s\" के लिए परिणाम"
+
 msgid "Restock"
 msgstr "पुनः स्टॉक करें"
 
@@ -1035,6 +1148,9 @@ msgstr "स्थान खोजें"
 msgid "Search your products..."
 msgstr "अपने उत्पाद खोजें..."
 
+msgid "Select a category"
+msgstr "एक श्रेणी चुनें"
+
 msgid "See product availability in nearby shops"
 msgstr "आस-पास की दुकानों में उत्पाद उपलब्धता देखें"
 
@@ -1049,6 +1165,12 @@ msgstr "अपनी भाषा चुनें"
 
 msgid "Self Pickup"
 msgstr "स्वयं पिकअप"
+
+msgid "Cash on Delivery"
+msgstr "डिलीवरी पर नकद"
+
+msgid "Home Delivery"
+msgstr "होम डिलीवरी"
 
 msgid "Self pickup"
 msgstr "स्वयं पिकअप"
@@ -1123,6 +1245,12 @@ msgstr "कुल उत्पाद"
 msgid "Total Sales"
 msgstr "कुल बिक्री"
 
+msgid "Online (%(count)s delivered)"
+msgstr "ऑनलाइन (%(count)s डिलीवर हुए)"
+
+msgid "Offline (%(count)s sales)"
+msgstr "ऑफलाइन (%(count)s बिक्री)"
+
 msgid "Total paid on delivery"
 msgstr "डिलीवरी पर भुगतान किया गया कुल"
 
@@ -1147,6 +1275,15 @@ msgstr "पासवर्ड अपडेट करें"
 msgid "Use current location"
 msgstr "वर्तमान स्थान का उपयोग करें"
 
+msgid "Use my current location"
+msgstr "मेरा वर्तमान स्थान उपयोग करें"
+
+msgid "Tap or drag the pin on the map to mark your shop's exact location. This helps customers and delivery find you."
+msgstr "अपनी दुकान का सटीक स्थान चिह्नित करने के लिए मानचित्र पर पिन को टैप करें या खींचें। इससे ग्राहकों और डिलीवरी को आपको ढूंढने में मदद मिलती है।"
+
+msgid "Pinned location:"
+msgstr "पिन किया गया स्थान:"
+
 msgid "View"
 msgstr "देखें"
 
@@ -1170,6 +1307,9 @@ msgstr "अपनी दुकान पर वापसी पर स्वा�
 
 msgid "Whole shop"
 msgstr "पूरी दुकान"
+
+msgid "On %(name)s"
+msgstr "%(name)s पर"
 
 msgid "Whole shop (all products)"
 msgstr "पूरी दुकान (सभी उत्पाद)"

@@ -1,4 +1,4 @@
-{% load i18n static %}
+{% load i18n static product_i18n_tags %}
 <!DOCTYPE html>
 <html lang="{{ LANGUAGE_CODE|default:'en' }}">
 <head>
@@ -146,16 +146,16 @@
                 <p>{% trans "Welcome back to your store" %}</p>
             </div>
             <div class="hero-actions">
-                <a href="{% url 'shop_notifications' %}" class="icon-btn" aria-label="{% trans 'Notifications' %}">
+                <a href="{% url 'shops:shop_notifications' %}" class="icon-btn" aria-label="{% trans 'Notifications' %}">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
                     {% if unread_shop_notifications_count > 0 %}
                     <span class="badge">{{ unread_shop_notifications_count }}</span>
                     {% endif %}
                 </a>
-                <a href="{% url 'shopkeeper_dashboard' %}" class="icon-btn avatar" aria-label="{% trans 'Dashboard Home' %}">
+                <a href="{% url 'shops:shopkeeper_dashboard' %}" class="icon-btn avatar" aria-label="{% trans 'Dashboard Home' %}">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9.5 12 3l9 6.5V21a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z"/></svg>
                 </a>
-                <a href="{% url 'shopkeeper_profile' %}" class="icon-btn" aria-label="{% trans 'Profile' %}">
+                <a href="{% url 'shops:shopkeeper_profile' %}" class="icon-btn" aria-label="{% trans 'Profile' %}">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M6 21v-1a6 6 0 0 1 12 0v1"/></svg>
                 </a>
             </div>
@@ -207,7 +207,7 @@
                     </div>
                     <div class="num">{{ total_products|default:"0" }}</div>
                     <div class="label">{% trans "Total Products" %}</div>
-                    <a href="{% url 'product_list' %}" class="action green-link">{% trans "Manage" %}</a>
+                    <a href="{% url 'products:product_list' %}" class="action green-link">{% trans "Manage" %}</a>
                 </div>
                 <div class="stat-card">
                     <div class="stat-icon amber">
@@ -215,7 +215,7 @@
                     </div>
                     <div class="num">{{ low_stock|default:"0" }}</div>
                     <div class="label">{% trans "Low Stock" %}</div>
-                    <a href="{% url 'product_list' %}?stock=low" class="action green-link">{% trans "View" %}</a>
+                    <a href="{% url 'products:product_list' %}?stock=low" class="action green-link">{% trans "View" %}</a>
                 </div>
                 <div class="stat-card">
                     <div class="stat-icon red">
@@ -223,7 +223,7 @@
                     </div>
                     <div class="num">{{ out_of_stock|default:"0" }}</div>
                     <div class="label">{% trans "Out of Stock" %}</div>
-                    <a href="{% url 'product_list' %}?stock=out" class="action green-link">{% trans "Restock" %}</a>
+                    <a href="{% url 'products:product_list' %}?stock=out" class="action green-link">{% trans "Restock" %}</a>
                 </div>
                 <div class="stat-card">
                     <div class="stat-icon grey">
@@ -231,7 +231,7 @@
                     </div>
                     <div class="num">{{ new_orders|default:"0" }}</div>
                     <div class="label">{% trans "New Orders" %}</div>
-                    <a href="{% url 'shop_orders' %}" class="action green-link">{% trans "Review" %}</a>
+                    <a href="{% url 'shops:shop_orders' %}" class="action green-link">{% trans "Review" %}</a>
                 </div>
             </div>
         </div>
@@ -242,19 +242,19 @@
                 <h3>{% trans "Quick Actions" %}</h3>
             </div>
             <div class="quick-grid" style="margin-bottom: 12px;">
-                <a href="{% url 'add_product' %}" class="quick-item">
+                <a href="{% url 'products:add_product' %}" class="quick-item">
                     <div class="quick-icon">
                         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
                     </div>
                     <span>{% trans "Add Product" %}</span>
                 </a>
-                <a href="{% url 'product_list' %}" class="quick-item">
+                <a href="{% url 'products:product_list' %}" class="quick-item">
                     <div class="quick-icon">
                         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
                     </div>
                     <span>{% trans "Manage Products" %}</span>
                 </a>
-                <a href="{% url 'offer_list' %}" class="quick-item">
+                <a href="{% url 'products:offer_list' %}" class="quick-item">
                     <div class="quick-icon purple">
                         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m20.59 13.41-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82Z"/><circle cx="7" cy="7" r="1"/></svg>
                     </div>
@@ -262,19 +262,19 @@
                 </a>
             </div>
             <div class="quick-grid">
-                <a href="{% url 'shop_orders' %}" class="quick-item">
+                <a href="{% url 'shops:shop_orders' %}" class="quick-item">
                     <div class="quick-icon blue">
                         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 18V6a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h1"/><path d="M15 18H9"/><path d="M19 18h1a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.62L18 8h-4v10"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg>
                     </div>
                     <span>{% trans "Orders" %}</span>
                 </a>
-                <a href="{% url 'sales_report' %}" class="quick-item">
+                <a href="{% url 'shops:sales_report' %}" class="quick-item">
                     <div class="quick-icon amber">
                         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-3"/></svg>
                     </div>
                     <span>{% trans "Sales Report" %}</span>
                 </a>
-                <a href="{% url 'add_offline_sale' %}" class="quick-item">
+                <a href="{% url 'shops:add_offline_sale' %}" class="quick-item">
                     <div class="quick-icon purple">
                         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
                     </div>
@@ -287,19 +287,19 @@
         <div class="section">
             <div class="section-head">
                 <h3>{% trans "Recently Added Products" %}</h3>
-                <a href="{% url 'product_list' %}">{% trans "View All" %}</a>
+                <a href="{% url 'products:product_list' %}">{% trans "View All" %}</a>
             </div>
             {% if recent_products %}
                 {% for product in recent_products %}
                 <div class="item-row">
                     {% if product.photo %}
-                        <img src="{{ product.photo.url }}" alt="{{ product.name }}">
+                        <img src="{{ product.photo.url }}" alt="{{ product|localized_name }}">
                     {% else %}
                         <div class="no-img">{% trans "No img" %}</div>
                     {% endif %}
                     <div class="details">
-                        <h4>{{ product.name }}</h4>
-                        <p>{{ product.get_category_display }} · {% trans "Stock" %}: {{ product.stock }}</p>
+                        <h4>{{ product|localized_name }}</h4>
+                        <p>{{ product.category|localized_name }} · {% trans "Stock" %}: {{ product.stock }}</p>
                     </div>
                     <div class="price">₹{{ product.price|floatformat:2 }}</div>
                 </div>

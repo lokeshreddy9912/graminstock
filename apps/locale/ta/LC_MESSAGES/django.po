@@ -22,6 +22,24 @@ msgstr ""
 msgid "Login"
 msgstr "உள்நுழைவு"
 
+msgid "Forgot password?"
+msgstr "கடவுச்சொல்லை மறந்துவிட்டீர்களா?"
+
+msgid "Forgot Password"
+msgstr "கடவுச்சொல்லை மறந்துவிட்டீர்கள்"
+
+msgid "Forgot Password?"
+msgstr "கடவுச்சொல்லை மறந்துவிட்டீர்களா?"
+
+msgid "Continue"
+msgstr "தொடரவும்"
+
+msgid "Email Address"
+msgstr "மின்னஞ்சல் முகவரி"
+
+msgid "Back to Login"
+msgstr "உள்நுழைவுக்குத் திரும்பு"
+
 msgid "Welcome to GraminStock!"
 msgstr "கிராமின்ஸ்டாக்கிற்கு வரவேற்கிறோம்!"
 
@@ -54,6 +72,15 @@ msgstr "உங்கள் கணக்கை உருவாக்கவும�
 
 msgid "Delivery Location"
 msgstr "விநியோக இடம்"
+
+msgid "Keep my pin"
+msgstr "எனது பின்னை வைத்திருங்கள்"
+
+msgid "Use GPS instead"
+msgstr "அதற்குப் பதிலாக GPS ஐப் பயன்படுத்தவும்"
+
+msgid "Shop Location on Map"
+msgstr "வரைபடத்தில் கடையின் இருப்பிடம்"
 
 msgid "Detect again"
 msgstr "மீண்டும் கண்டறியவும்"
@@ -140,6 +167,18 @@ msgstr "தெருவின் பெயரை உள்ளிடவும்"
 msgid "Village"
 msgstr "கிராமம்"
 
+msgid "Sold by %(shop)s"
+msgstr "%(shop)s விற்பனை செய்கிறது"
+
+msgid "In cart"
+msgstr "கார்ட்டில்"
+
+msgid "View all products from this shop"
+msgstr "இந்த கடையின் அனைத்து தயாரிப்புகளையும் காண்க"
+
+msgid "Select your village"
+msgstr "உங்கள் கிராமத்தைத் தேர்ந்தெடுக்கவும்"
+
 msgid "Enter village name"
 msgstr "கிராமத்தின் பெயரை உள்ளிடவும்"
 
@@ -178,6 +217,9 @@ msgstr "கடை புகைப்படம்"
 
 msgid "Shop Logo"
 msgstr "கடை லோகோ"
+
+msgid "(leave blank to keep current)"
+msgstr "(தற்போதையதை வைத்திருக்க வெறுமையாக விடவும்)"
 
 msgid "Opening Time"
 msgstr "திறக்கும் நேரம்"
@@ -417,6 +459,27 @@ msgstr "முகப்புக்குத் திரும்பு"
 msgid "Brand"
 msgstr "பிராண்ட்"
 
+msgid "(optional)"
+msgstr "(விருப்பமானது)"
+
+msgid "Photo"
+msgstr "புகைப்படம்"
+
+msgid "Product Name (Hindi)"
+msgstr "தயாரிப்பு பெயர் (இந்தி)"
+
+msgid "Product Name (Tamil)"
+msgstr "தயாரிப்பு பெயர் (தமிழ்)"
+
+msgid "Product Name (Telugu)"
+msgstr "தயாரிப்பு பெயர் (தெலுங்கு)"
+
+msgid "If this exact product and category already exist in the shared catalogue, your listing joins it -- otherwise it's added as a new catalogue item."
+msgstr "இந்த சரியான தயாரிப்பும் பிரிவும் ஏற்கனவே பகிரப்பட்ட பட்டியலில் இருந்தால், உங்கள் பட்டியல் அதனுடன் இணையும் -- இல்லையெனில் அது ஒரு புதிய பட்டியல் உருப்படியாகச் சேர்க்கப்படும்."
+
+msgid "The translated names and brand only apply if this creates a new catalogue item -- they're not used if your listing joins an existing one."
+msgstr "மொழிபெயர்க்கப்பட்ட பெயர்களும் பிராண்டும் இது ஒரு புதிய பட்டியல் உருப்படியை உருவாக்கினால் மட்டுமே பொருந்தும் -- உங்கள் பட்டியல் ஏற்கனவே உள்ள ஒன்றுடன் இணைந்தால் அவை பயன்படுத்தப்படாது."
+
 msgid "Cancel"
 msgstr "ரத்து செய்"
 
@@ -529,6 +592,20 @@ msgstr "விற்பனை தேதி"
 msgid "Delete"
 msgstr "நீக்கு"
 
+msgid "Delete __NAME__?"
+msgstr "__NAME__ ஐ நீக்கவா?"
+
+msgid "%(stock)s left"
+msgstr "%(stock)s மீதம்"
+
+msgid "%(stock)s in stock"
+msgstr "%(stock)s கையிருப்பில்"
+
+msgid "%(counter)s result for \"%(query)s\""
+msgid_plural "%(counter)s results for \"%(query)s\""
+msgstr[0] "\"%(query)s\" க்கு %(counter)s முடிவு"
+msgstr[1] "\"%(query)s\" க்கு %(counter)s முடிவுகள்"
+
 msgid "Change Language"
 msgstr "மொழியை மாற்றவும்"
 
@@ -597,6 +674,12 @@ msgstr "உங்கள் இருப்பிடத்திற்கு அ�
 
 msgid "Distance N/A"
 msgstr "தூரம் இல்லை"
+
+msgid "%(distance)s km away"
+msgstr "%(distance)s கிமீ தொலைவில்"
+
+msgid "Open %(opens)s – %(closes)s"
+msgstr "திறந்துள்ளது %(opens)s – %(closes)s"
 
 msgid "Edit"
 msgstr "திருத்து"
@@ -820,6 +903,9 @@ msgstr "புகைப்படம் இல்லை"
 msgid "No products added yet."
 msgstr "இதுவரை பொருட்கள் சேர்க்கப்படவில்லை."
 
+msgid "No products found for \"%(query)s\"."
+msgstr "\"%(query)s\" க்கு தயாரிப்புகள் எதுவும் கிடைக்கவில்லை."
+
 msgid "No products yet"
 msgstr "இதுவரை பொருட்கள் இல்லை"
 
@@ -850,6 +936,9 @@ msgstr "சரி"
 msgid "OUT OF STOCK"
 msgstr "கையிருப்பு இல்லை"
 
+msgid "%(stock)s LEFT"
+msgstr "%(stock)s மீதம்"
+
 msgid "Offer Title"
 msgstr "சலுகை தலைப்பு"
 
@@ -864,6 +953,15 @@ msgstr "உங்களுக்கு அருகிலுள்ள சலு�
 
 msgid "Offline Sales"
 msgstr "ஆஃப்லைன் விற்பனை"
+
+msgid "%(percent)s%% OFF"
+msgstr "%(percent)s%% தள்ளுபடி"
+
+msgid "Open"
+msgstr "திறந்துள்ளது"
+
+msgid "Closed"
+msgstr "மூடப்பட்டது"
 
 msgid "Order Details"
 msgstr "ஆர்டர் விவரங்கள்"
@@ -922,6 +1020,12 @@ msgstr "கடவுச்சொல் மாற்றப்பட்டது -
 msgid "Paused"
 msgstr "இடைநிறுத்தப்பட்டது"
 
+msgid "Pause"
+msgstr "இடைநிறுத்து"
+
+msgid "Resume"
+msgstr "மீண்டும் தொடங்கு"
+
 msgid "Pay in cash when your order arrives at your doorstep."
 msgstr "உங்கள் ஆர்டர் உங்கள் வீட்டு வாசலுக்கு வரும்போது பணமாக செலுத்தவும்."
 
@@ -954,11 +1058,17 @@ msgstr "ஆர்டர் செய்யவும்"
 msgid "Placed"
 msgstr "செய்யப்பட்டது"
 
+msgid "Placed on %(placed_at)s"
+msgstr "%(placed_at)s அன்று வைக்கப்பட்டது"
+
 msgid "Plants & Seeds"
 msgstr "செடிகள் & விதைகள்"
 
 msgid "Popular Category"
 msgstr "பிரபலமான வகை"
+
+msgid "Popular Products"
+msgstr "பிரபலமான தயாரிப்புகள்"
 
 msgid "Price (₹)"
 msgstr "விலை (₹)"
@@ -1014,6 +1124,9 @@ msgstr "முகவரியை அகற்று - கிராமின்�
 msgid "Remove this address?"
 msgstr "இந்த முகவரியை அகற்றவா?"
 
+msgid "Results for \"%(search_query)s\""
+msgstr "\"%(search_query)s\" க்கான முடிவுகள்"
+
 msgid "Restock"
 msgstr "மீண்டும் கையிருப்பு செய்"
 
@@ -1050,6 +1163,9 @@ msgstr "இருப்பிடத்தைத் தேடு"
 msgid "Search your products..."
 msgstr "உங்கள் பொருட்களைத் தேடுங்கள்..."
 
+msgid "Select a category"
+msgstr "ஒரு பிரிவைத் தேர்ந்தெடுக்கவும்"
+
 msgid "See product availability in nearby shops"
 msgstr "அருகிலுள்ள கடைகளில் பொருள் கிடைக்கும் தன்மையைப் பார்க்கவும்"
 
@@ -1064,6 +1180,12 @@ msgstr "உங்கள் மொழியைத் தேர்ந்தெட�
 
 msgid "Self Pickup"
 msgstr "சுய பிக்அப்"
+
+msgid "Cash on Delivery"
+msgstr "டெலிவரியில் பணம் செலுத்துதல்"
+
+msgid "Home Delivery"
+msgstr "வீட்டு விநியோகம்"
 
 msgid "Self pickup"
 msgstr "சுய பிக்அப்"
@@ -1138,6 +1260,12 @@ msgstr "மொத்த பொருட்கள்"
 msgid "Total Sales"
 msgstr "மொத்த விற்பனை"
 
+msgid "Online (%(count)s delivered)"
+msgstr "ஆன்லைன் (%(count)s விநியோகிக்கப்பட்டது)"
+
+msgid "Offline (%(count)s sales)"
+msgstr "ஆஃப்லைன் (%(count)s விற்பனை)"
+
 msgid "Total paid on delivery"
 msgstr "விநியோகத்தில் செலுத்தப்பட்ட மொத்தம்"
 
@@ -1162,6 +1290,15 @@ msgstr "கடவுச்சொல்லைப் புதுப்பிக�
 msgid "Use current location"
 msgstr "தற்போதைய இருப்பிடத்தைப் பயன்படுத்தவும்"
 
+msgid "Use my current location"
+msgstr "எனது தற்போதைய இருப்பிடத்தைப் பயன்படுத்தவும்"
+
+msgid "Tap or drag the pin on the map to mark your shop's exact location. This helps customers and delivery find you."
+msgstr "உங்கள் கடையின் சரியான இருப்பிடத்தைக் குறிக்க வரைபடத்தில் பின்னைத் தட்டவும் அல்லது இழுக்கவும். இது வாடிக்கையாளர்களும் டெலிவரியும் உங்களைக் கண்டறிய உதவும்."
+
+msgid "Pinned location:"
+msgstr "குறிக்கப்பட்ட இருப்பிடம்:"
+
 msgid "View"
 msgstr "காண்க"
 
@@ -1185,6 +1322,9 @@ msgstr "உங்கள் கடைக்கு மீண்டும் வர
 
 msgid "Whole shop"
 msgstr "முழு கடை"
+
+msgid "On %(name)s"
+msgstr "%(name)s இல்"
 
 msgid "Whole shop (all products)"
 msgstr "முழு கடை (அனைத்து பொருட்களும்)"

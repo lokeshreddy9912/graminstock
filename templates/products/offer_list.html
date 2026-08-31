@@ -1,12 +1,14 @@
 {% load i18n %}
+{% load product_i18n_tags %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <title>{% trans "My Offers - GraminStock" %}</title>
     {% load static %}
+{% load versioned_static %}
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="{% static 'css/components.css' %}">
+    <link rel="stylesheet" href="{% static_v 'css/components.css' %}">
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; }
         body { max-width: 480px; margin: 0 auto; padding: 20px; }
@@ -132,10 +134,10 @@
         .modal-cancel { background: #f3f4f6; color: #374151; }
         .modal-confirm { background: #c62828; color: #fff; }
     </style>
-     <link rel="stylesheet" href="{% static 'css/responsive.css' %}">
+     <link rel="stylesheet" href="{% static_v 'css/responsive.css' %}">
 </head>
 <body>
-    <a href="{% url 'shopkeeper_dashboard' %}" class="back-link" aria-label="{% trans 'Back' %}">
+    <a href="{% url 'shops:shopkeeper_dashboard' %}" class="back-link" aria-label="{% trans 'Back' %}">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg>
     </a>
     <h1>{% trans "My Offers" %}</h1>
@@ -147,7 +149,7 @@
         {% endfor %}
     {% endif %}
 
-    <a href="{% url 'add_offer' %}" class="add-link">{% trans "+ Create Offer" %}</a>
+    <a href="{% url 'products:add_offer' %}" class="add-link">{% trans "+ Create Offer" %}</a>
 
     {% if offers %}
         {% for offer in offers %}
@@ -159,7 +161,7 @@
             <div class="offer-info">
                 <h3>{{ offer.title }}</h3>
                 <p>
-                    {% if offer.product %}On {{ offer.product.name }}{% else %}Whole shop{% endif %}
+                    {% if offer.product %}{% blocktrans with name=offer.product|localized_name %}On {{ name }}{% endblocktrans %}{% else %}{% trans "Whole shop" %}{% endif %}
                     · {{ offer.start_date|date:"d M" }} – {{ offer.end_date|date:"d M Y" }}
                 </p>
 
@@ -175,14 +177,14 @@
 
                 <div class="row-actions">
                     {% if not offer.is_expired %}
-                    <form class="row-form" method="POST" action="{% url 'toggle_offer' offer.pk %}">
+                    <form class="row-form" method="POST" action="{% url 'products:toggle_offer' offer.pk %}">
                         {% csrf_token %}
                         <button type="submit" class="toggle-btn">
-                            {% if offer.is_active %}Pause{% else %}Resume{% endif %}
+                            {% if offer.is_active %}{% trans "Pause" %}{% else %}{% trans "Resume" %}{% endif %}
                         </button>
                     </form>
                     {% endif %}
-                    <form id="delete-form-{{ offer.pk }}" class="row-form" method="POST" action="{% url 'delete_offer' offer.pk %}">
+                    <form id="delete-form-{{ offer.pk }}" class="row-form" method="POST" action="{% url 'products:delete_offer' offer.pk %}">
                         {% csrf_token %}
                         <button type="button" class="delete-btn"
                                 onclick="openDeleteModal('{{ offer.pk }}', '{{ offer.title|escapejs }}')">
@@ -208,28 +210,10 @@
         </div>
     </div>
 
+    <script src="{% static_v 'js/confirm_delete_modal.js' %}"></script>
     <script>
-        let pendingDeletePk = null;
-
-        function openDeleteModal(pk, title) {
-            pendingDeletePk = pk;
-            document.getElementById('deleteModalTitle').textContent = 'Delete ' + title + '?';
-            document.getElementById('deleteModal').classList.add('open');
-        }
-
-        function closeDeleteModal() {
-            pendingDeletePk = null;
-            document.getElementById('deleteModal').classList.remove('open');
-        }
-
-        document.getElementById('deleteModalConfirm').addEventListener('click', function () {
-            if (pendingDeletePk) {
-                document.getElementById('delete-form-' + pendingDeletePk).submit();
-            }
-        });
-
-        document.getElementById('deleteModal').addEventListener('click', function (e) {
-            if (e.target === this) closeDeleteModal();
+        initConfirmDeleteModal({
+            titleTemplate: "{% trans 'Delete this offer?' %}",
         });
     </script>
 </body>

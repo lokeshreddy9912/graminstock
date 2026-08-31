@@ -6,7 +6,8 @@
     <title>{% trans "Sales Report - GraminStock" %}</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     {% load static %}
-    <link rel="stylesheet" href="{% static 'css/components.css' %}">
+{% load versioned_static %}
+    <link rel="stylesheet" href="{% static_v 'css/components.css' %}">
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; }
         body { max-width: 480px; margin: 0 auto; padding-bottom: 30px; background: #fff; color: #1f2937; }
@@ -60,12 +61,12 @@
 
         .empty-note { font-size: 13px; color: #9ca3af; text-align: center; padding: 20px 0; }
     </style>
-     <link rel="stylesheet" href="{% static 'css/responsive.css' %}">
+     <link rel="stylesheet" href="{% static_v 'css/responsive.css' %}">
 </head>
 <body>
 
 <div class="topbar">
-    <a href="{% url 'shopkeeper_dashboard' %}" class="back-btn">
+    <a href="{% url 'shops:shopkeeper_dashboard' %}" class="back-btn">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg>
     </a>
     <h1>{% trans "Sales Report" %}</h1>
@@ -88,21 +89,21 @@
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
         </div>
         <div class="amt">₹{{ online_total }}</div>
-        <div class="lbl">Online ({{ online_count }} delivered)</div>
+        <div class="lbl">{% blocktrans with count=online_count %}Online ({{ count }} delivered){% endblocktrans %}</div>
     </div>
     <div class="split-card offline">
         <div class="icon">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg>
         </div>
         <div class="amt">₹{{ offline_total }}</div>
-        <div class="lbl">Offline ({{ offline_count }} sales)</div>
+        <div class="lbl">{% blocktrans with count=offline_count %}Offline ({{ count }} sales){% endblocktrans %}</div>
     </div>
 </div>
 
 <div class="section">
     <div class="section-head">
         <h3>{% trans "Offline Sales" %}</h3>
-        <a href="{% url 'add_offline_sale' %}" class="add-link">
+        <a href="{% url 'shops:add_offline_sale' %}" class="add-link">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
             {% trans "Add Sale" %}
         </a>

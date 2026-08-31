@@ -6,7 +6,8 @@
     <title>{% trans "My Profile - GraminStock" %}</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     {% load static %}
-    <link rel="stylesheet" href="{% static 'css/components.css' %}">
+{% load versioned_static %}
+    <link rel="stylesheet" href="{% static_v 'css/components.css' %}">
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; }
         body { max-width: 480px; margin: 0 auto; padding-bottom: 40px; background: #fff; color: #1f2937; }
@@ -60,12 +61,12 @@
         
         .logout-btn:hover { background: #fdecea; }
     </style>
-    <link rel="stylesheet" href="{% static 'css/responsive.css' %}">
+    <link rel="stylesheet" href="{% static_v 'css/responsive.css' %}">
 </head>
 <body>
 
 <div class="topbar">
-    <a class="back" href="{% url 'home' %}">
+    <a class="back" href="{% url 'accounts:home' %}">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg>
     </a>
     <h1>{% trans "My Profile" %}</h1>
@@ -89,11 +90,11 @@
     </div>
 
     <div class="stats-row">
-        <a class="stat-box" href="{% url 'my_orders' %}">
+        <a class="stat-box" href="{% url 'accounts:my_orders' %}">
             <div class="num">{{ orders_count }}</div>
             <div class="lbl">{% trans "Orders" %}</div>
         </a>
-        <a class="stat-box" href="{% url 'manage_addresses' %}">
+        <a class="stat-box" href="{% url 'accounts:manage_addresses' %}">
             <div class="num">{{ addresses_count }}</div>
             <div class="lbl">{% trans "Addresses" %}</div>
         </a>
@@ -119,7 +120,8 @@
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v16H4z" style="display:none"/><path d="M22 6c0-1.1-.9-2-2-2H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6Z"/><path d="m2 7 10 6 10-6"/></svg>
             <div>
                 <div class="lbl">{% trans "Email address" %}</div>
-                <div class="val">{{ customer.email }}</div>
+                {% trans "Not provided" as not_provided %}
+                <div class="val">{{ customer.email|default:not_provided }}</div>
             </div>
         </div>
         {% if customer.address %}
@@ -135,14 +137,14 @@
 
     <div class="section-title">{% trans "Settings" %}</div>
     <div class="menu-list">
-        <a class="menu-item" href="{% url 'edit_profile' %}">
+        <a class="menu-item" href="{% url 'accounts:edit_profile' %}">
             <span class="icon-wrap">
                 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
             </span>
             <span class="label">{% trans "Edit Profile" %}</span>
             <svg class="chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
         </a>
-        <a class="menu-item" href="{% url 'change_password' %}">
+        <a class="menu-item" href="{% url 'accounts:change_password' %}">
             <span class="icon-wrap">
                 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
             </span>
@@ -150,7 +152,7 @@
             <svg class="chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
         </a>
 
-        <a class="menu-item" href="{% url 'select_language' %}?next={% url 'profile' %}">
+        <a class="menu-item" href="{% url 'accounts:select_language' %}?next={% url 'accounts:profile' %}">
             <span class="icon-wrap">
                 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10Z"/></svg>
             </span>
@@ -158,21 +160,21 @@
             <svg class="chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
         </a>
 
-        <a class="menu-item" href="{% url 'manage_addresses' %}">
+        <a class="menu-item" href="{% url 'accounts:manage_addresses' %}">
             <span class="icon-wrap">
                 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0Z"/><circle cx="12" cy="10" r="3"/></svg>
             </span>
             <span class="label">{% trans "Delivery Addresses" %}</span>
             <svg class="chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
         </a>
-        <a class="menu-item" href="{% url 'my_orders' %}">
+        <a class="menu-item" href="{% url 'accounts:my_orders' %}">
             <span class="icon-wrap">
                 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="16" x2="16" y2="16"/></svg>
             </span>
             <span class="label">{% trans "My Orders" %}</span>
             <svg class="chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
         </a>
-        <a class="menu-item" href="{% url 'customer_offers' %}">
+        <a class="menu-item" href="{% url 'accounts:customer_offers' %}">
             <span class="icon-wrap">
                 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 12V8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v4"/><path d="M4 12h16l-1.4 8.4a2 2 0 0 1-2 1.6H7.4a2 2 0 0 1-2-1.6Z"/></svg>
             </span>
@@ -180,7 +182,7 @@
             <svg class="chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
         </a>
                 {% if matching_shopkeeper %}
-        <a class="menu-item" href="{% url 'shopkeeper_login' %}">
+        <a class="menu-item" href="{% url 'shops:shopkeeper_login' %}">
             <span class="icon-wrap">
                 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 10v9a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-9"/><path d="M2 6l1.5-3h17L22 6"/></svg>
             </span>
@@ -190,7 +192,7 @@
         {% endif %}
     </div>
 
-    <a class="logout-btn" href="{% url 'logout' %}">
+    <a class="logout-btn" href="{% url 'accounts:logout' %}">
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
         {% trans "Logout" %}
     </a>

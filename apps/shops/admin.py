@@ -10,7 +10,17 @@ class ShopkeeperAdmin(admin.ModelAdmin):
         'is_approved', 'created_at',
     ]
     list_editable = ['is_approved']
-    list_filter = ['is_approved', 'delivery_available', 'pickup_available', 'district', 'state']
+    # district/state are properties resolved through `village` now (see
+    # apps.shops.models.Shopkeeper), not real fields -- list_filter needs an
+    # actual DB-queryable path, so filter through the FK chain instead.
+    list_filter = [
+        'is_approved', 'delivery_available', 'pickup_available',
+        'village__panchayat__mandal__district', 'village__panchayat__mandal__district__state',
+    ]
+    autocomplete_fields = ['village']
+    # mobile_number/email are properties resolved through `user` now, not
+    # real fields -- search_fields needs an actual DB-queryable path.
+    search_fields = ['shop_name', 'owner_name', 'user__mobile_number', 'user__email']
 
 
 admin.site.register(Shopkeeper, ShopkeeperAdmin)

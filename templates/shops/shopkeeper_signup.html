@@ -1,15 +1,22 @@
 {% load i18n %}
 {% load static %}
+{% load versioned_static %}
 <!DOCTYPE html>
 <html lang="en" xmlns="http://www.w3.org/1999/html">
 <head>
     <meta charset="UTF-8">
     <title>{% trans "Shopkeeper Signup" %} - GraminStock</title>
-    <link rel="stylesheet" href="{% static 'css/login.css' %}">
+    <link rel="stylesheet" href="{% static_v 'css/login.css' %}">
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
           integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <style>
+    .hint {
+        font-size: 12px;
+        color: #6b7280;
+        margin-top: -2px;
+        margin-bottom: 14px;
+    }
     .delivery-toggle {
     display: flex;
     gap: 10px;
@@ -126,7 +133,7 @@
             {% endfor %}
         {% endif %}
 
-        <form method="POST" action="{% url 'shopkeeper_signup' %}" autocomplete="off" enctype="multipart/form-data" data-prevent-double-submit>
+        <form method="POST" action="{% url 'shops:shopkeeper_signup' %}" autocomplete="off" enctype="multipart/form-data" data-prevent-double-submit>
             {% csrf_token %}
 
             <h2>{% trans "Owner details" %}</h2>
@@ -142,8 +149,9 @@
             <input type="tel" id="alternate_mobile_number" name="alternate_mobile_number" placeholder="{% trans 'Enter an alternate mobile number' %}"
                    pattern="[6-9][0-9]{9}" maxlength="10" title="{% trans 'Enter a valid 10-digit mobile number' %}" autocomplete="off">
 
-            <label for="email">{% trans "Email" %}</label>
-            <input type="email" id="email" name="email" placeholder="{% trans 'Enter your email address' %}" required autocomplete="off">
+            <label for="email">{% trans "Email" %} <span style="font-weight:400; color:#9ca3af;">({% trans "optional" %})</span></label>
+            <input type="email" id="email" name="email" placeholder="{% trans 'Enter your email address' %}" autocomplete="off">
+            <p class="hint">{% trans "Only used to email you a code if you ever need to reset your password." %}</p>
 
             <label for="password">{% trans "Password" %}</label>
             <input type="password" id="password" name="password" placeholder="{% trans 'Enter your password' %}"
@@ -173,16 +181,12 @@
             <input type="text" id="street" name="street" placeholder="{% trans 'Enter street name' %}" required>
 
             <label for="village">{% trans "Village" %}</label>
-            <input type="text" id="village" name="village" placeholder="{% trans 'Enter village name' %}" required>
-
-            <label for="mandal">{% trans "Mandal" %}</label>
-            <input type="text" id="mandal" name="mandal" placeholder="{% trans 'Enter mandal' %}" required>
-
-            <label for="district">{% trans "District" %}</label>
-            <input type="text" id="district" name="district" placeholder="{% trans 'Enter district' %}" required>
-
-            <label for="state">{% trans "State" %}</label>
-            <input type="text" id="state" name="state" placeholder="{% trans 'Enter state' %}" required>
+            <select id="village" name="village" required>
+                <option value="" disabled selected>{% trans "Select your village" %}</option>
+                {% for v in villages %}
+                <option value="{{ v.id }}">{{ v.full_path }}</option>
+                {% endfor %}
+            </select>
 
             <label for="pincode">{% trans "Pincode" %}</label>
             <input type="text" id="pincode" name="pincode" placeholder="{% trans '6-digit pincode' %}" pattern="[0-9]{6}" maxlength="6" title="{% trans 'Enter a valid 6-digit pincode' %}" required>
@@ -276,7 +280,7 @@
             <button type="submit">{% trans "Create Shop Account" %}</button>
         </form>
 
-        <p>{% trans "Already have a shop account?" %} <a href="{% url 'shopkeeper_login' %}">{% trans "Login" %}</a></p>
+        <p>{% trans "Already have a shop account?" %} <a href="{% url 'shops:shopkeeper_login' %}">{% trans "Login" %}</a></p>
     </div>
 
     <div id="confirmOverlay" class="confirm-overlay">
@@ -294,212 +298,17 @@
 
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
             integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
-    <script src="{% static 'js/reverse_geocode.js' %}"></script>
-    <script src="{% static 'js/prevent_double_submit.js' %}"></script>
+    <script src="{% static_v 'js/reverse_geocode.js' %}"></script>
+    <script src="{% static_v 'js/prevent_double_submit.js' %}"></script>
+    <script src="{% static_v 'js/shop_hours_toggle.js' %}"></script>
+    <script src="{% static_v 'js/shopkeeper_signup_map.js' %}"></script>
+    {{ js_messages|json_script:"signup-map-messages" }}
     <script>
-        const yesRadio = document.querySelector('input[name="delivery_available"][value="yes"]');
-        const noRadio = document.querySelector('input[name="delivery_available"][value="no"]');
-        const yesLabel = document.getElementById('delivery_yes_label');
-        const noLabel = document.getElementById('delivery_no_label');
-        const radiusWrap = document.getElementById('delivery_radius_wrap');
-        const radiusInput = document.getElementById('delivery_radius_km');
-
-        function updateDeliveryUI() {
-            yesLabel.classList.toggle('selected', yesRadio.checked);
-            noLabel.classList.toggle('selected', noRadio.checked);
-
-            if (yesRadio.checked) {
-                radiusWrap.style.display = 'block';
-                radiusInput.setAttribute('required', 'required');
-            } else {
-                radiusWrap.style.display = 'none';
-                radiusInput.removeAttribute('required');
-                radiusInput.value = '';
-            }
-        }
-
-        yesRadio.addEventListener('change', updateDeliveryUI);
-        noRadio.addEventListener('change', updateDeliveryUI);
-        updateDeliveryUI();
-
-        const pickupYesRadio = document.querySelector('input[name="pickup_available"][value="yes"]');
-        const pickupNoRadio = document.querySelector('input[name="pickup_available"][value="no"]');
-        const pickupYesLabel = document.getElementById('pickup_yes_label');
-        const pickupNoLabel = document.getElementById('pickup_no_label');
-
-        function updatePickupUI() {
-            pickupYesLabel.classList.toggle('selected', pickupYesRadio.checked);
-            pickupNoLabel.classList.toggle('selected', pickupNoRadio.checked);
-        }
-
-        pickupYesRadio.addEventListener('change', updatePickupUI);
-        pickupNoRadio.addEventListener('change', updatePickupUI);
-        updatePickupUI();
-        // --- Detect current location (lat/lng) and best-effort autofill address ---
-const detectBtn = document.getElementById('detect-location-btn');
-const locStatus = document.getElementById('location-status');
-const latField = document.getElementById('latitude');
-const lngField = document.getElementById('longitude');
-
-function reverseGeocodeAndFill(lat, lng, force = false) {
-    return reverseGeocodeAndFillAddress(lat, lng, { force: force });
-}
-
-// --- Map: lets the shopkeeper see and fine-tune the exact pin location ---
-const DEFAULT_MAP_CENTER = [20.5937, 78.9629]; // India, used until we know a real location
-const DEFAULT_MAP_ZOOM = 5;
-const PINNED_MAP_ZOOM = 17; // close enough to see the street/area without being too tight
-
-const map = L.map('location-map', { keyboard: false }).setView(DEFAULT_MAP_CENTER, DEFAULT_MAP_ZOOM);
-
-const streetLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    maxZoom: 19,
-    attribution: '&copy; OpenStreetMap contributors',
-});
-
-// Satellite imagery shows real rooftops/houses, which plain street tiles
-// don't render until you're extremely zoomed in.
-const satelliteLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
-    maxZoom: 19,
-    attribution: 'Tiles &copy; Esri',
-});
-
-streetLayer.addTo(map);
-L.control.layers({ '{% trans "Street map" %}': streetLayer, '{% trans "Satellite" %}': satelliteLayer }).addTo(map);
-
-let marker = null;
-let pinnedManually = false;
-
-function setPin(lat, lng, { recenter = true, zoom = null } = {}) {
-    latField.value = lat;
-    lngField.value = lng;
-
-    if (marker) {
-        marker.setLatLng([lat, lng]);
-    } else {
-        marker = L.marker([lat, lng], { draggable: true, keyboard: false }).addTo(map);
-        marker.on('dragend', function () {
-            const pos = marker.getLatLng();
-            pinnedManually = true;
-            setPin(pos.lat, pos.lng, { recenter: false });
-            locStatus.textContent = '{% trans "Pin moved. Updating address..." %}';
-            locStatus.className = 'ok';
-            reverseGeocodeAndFill(pos.lat, pos.lng, true).then(() => {
-                locStatus.textContent = '{% trans "Location updated. Please check the address fields below." %}';
-                locStatus.className = 'ok';
-            });
+        initShopHoursToggle();
+        initShopkeeperSignupMap({
+            nearestVillageUrl: "{% url 'geography:nearest_village' %}",
+            messages: JSON.parse(document.getElementById('signup-map-messages').textContent),
         });
-    }
-
-    if (recenter) {
-        map.setView([lat, lng], zoom || map.getZoom());
-    }
-}
-
-// Tapping/clicking anywhere on the map drops (or moves) the pin there.
-map.on('click', function (e) {
-    pinnedManually = true;
-    setPin(e.latlng.lat, e.latlng.lng, { recenter: false });
-    locStatus.textContent = '{% trans "Pin placed. Updating address..." %}';
-    locStatus.className = 'ok';
-    reverseGeocodeAndFill(e.latlng.lat, e.latlng.lng, true).then(() => {
-        locStatus.textContent = '{% trans "Location set. Please check the address fields below." %}';
-        locStatus.className = 'ok';
-    });
-});
-
-function detectLocation(isAutomatic) {
-    if (!navigator.geolocation) {
-        if (!isAutomatic) {
-            locStatus.textContent = '{% trans "Location is not supported on this browser." %}';
-            locStatus.className = 'error';
-        }
-        return;
-    }
-
-    detectBtn.disabled = true;
-    detectBtn.textContent = '{% trans "Detecting..." %}';
-    locStatus.textContent = '{% trans "Finding your location..." %}';
-    locStatus.className = '';
-
-    navigator.geolocation.getCurrentPosition(
-        function (position) {
-            if (isAutomatic && pinnedManually) {
-                // The shopkeeper already placed a pin manually while this
-                // silent, automatic lookup was still in flight -- don't
-                // clobber their choice. (The button's own click handler
-                // already asks for confirmation before ever calling this
-                // with isAutomatic=false, so this only guards the quiet
-                // page-load call.)
-                detectBtn.disabled = false;
-                detectBtn.textContent = '📍 {% trans "Location captured" %}';
-                return;
-            }
-            const lat = position.coords.latitude;
-            const lng = position.coords.longitude;
-            setPin(lat, lng, { recenter: true, zoom: PINNED_MAP_ZOOM });
-
-            locStatus.textContent = '{% trans "Location captured. Filling address..." %}';
-            locStatus.className = 'ok';
-
-            reverseGeocodeAndFill(lat, lng, !isAutomatic).then(() => {
-                detectBtn.disabled = false;
-                detectBtn.textContent = '📍 {% trans "Location captured" %}';
-
-                const houseField = document.getElementById('house_number');
-                if (houseField && !houseField.value) {
-                    locStatus.textContent = '{% trans "Address filled. Map data has no house/shop number for this spot -- please type it in manually." %}';
-                    locStatus.className = 'ok';
-                    // Only pull focus (and scroll the page) to the house-number
-                    // field when the shopkeeper clicked the button themselves --
-                    // not on the silent, automatic page-load detect.
-                    if (!isAutomatic) {
-                        houseField.focus();
-                    }
-                } else {
-                    locStatus.textContent = '{% trans "Location captured. Drag the pin if it is not exact." %}';
-                    locStatus.className = 'ok';
-                }
-            });
-        },
-        function () {
-            if (!isAutomatic) {
-                locStatus.textContent = '{% trans "Could not access your location. Tap the map to set it manually." %}';
-                locStatus.className = 'error';
-            }
-            detectBtn.disabled = false;
-            detectBtn.textContent = '📍 {% trans "Detect my current location" %}';
-        },
-        { enableHighAccuracy: true, timeout: 8000 }
-    );
-}
-
-// Auto-run on page load, so the map opens on the shopkeeper's own location
-// instead of a zoomed-out India view. This runs quietly -- no error message
-// and no field focus -- so it never disrupts someone already typing at the
-// top of the form. They can still press the button or drag the pin later.
-detectLocation(true);
-
-const confirmOverlay = document.getElementById('confirmOverlay');
-const confirmKeepBtn = document.getElementById('confirmKeepBtn');
-const confirmReplaceBtn = document.getElementById('confirmReplaceBtn');
-
-detectBtn.addEventListener('click', function () {
-    if (pinnedManually) {
-        confirmOverlay.classList.add('show');
-        return;
-    }
-    detectLocation(false);
-});
-
-confirmKeepBtn.addEventListener('click', function () {
-    confirmOverlay.classList.remove('show');
-});
-
-confirmReplaceBtn.addEventListener('click', function () {
-    confirmOverlay.classList.remove('show');
-    detectLocation(false);
-});
     </script>
 </body>
 </html>

@@ -7,7 +7,8 @@
     <title>{% trans "Home - GraminStock" %}</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     {% load static %}
-    <link rel="stylesheet" href="{% static 'css/components.css' %}">
+{% load versioned_static %}
+    <link rel="stylesheet" href="{% static_v 'css/components.css' %}">
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; }
         img { max-width: 100%; display: block; }
@@ -266,7 +267,7 @@
             .section { padding-left: 0; padding-right: 0; }
         }
     </style>
-    <link rel="stylesheet" href="{% static 'css/responsive.css' %}">
+    <link rel="stylesheet" href="{% static_v 'css/responsive.css' %}">
     <!-- Home page only: responsive.css re-caps body width with !important
          for the tablet/desktop breakpoints (shared by many other pages),
          so override it here to keep this page full-width. -->
@@ -282,7 +283,7 @@
 {% if not search_query %}
 <div class="topbar">
     <div class="location-wrap">
-        <a class="location" href="{% url 'manage_addresses' %}" style="text-decoration:none; color:inherit;">
+        <a class="location" href="{% url 'accounts:manage_addresses' %}" style="text-decoration:none; color:inherit;">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0Z"/><circle cx="12" cy="10" r="3"/></svg>
             <div>
                 <div class="label">{% trans "Current location" %}</div>
@@ -294,7 +295,7 @@
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
         </button>
     </div>
-    <a href="{% url 'notifications' %}" class="bell-wrap">
+    <a href="{% url 'accounts:notifications' %}" class="bell-wrap">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
         {% if unread_notifications_count > 0 %}
         <span class="bell-badge">{{ unread_notifications_count }}</span>
@@ -306,11 +307,11 @@
 <!-- Search -->
 <div class="search-wrap">
     {% if search_query %}
-    <a href="{% url 'home' %}" class="search-back-btn" aria-label="{% trans 'Back to home' %}">
+    <a href="{% url 'accounts:home' %}" class="search-back-btn" aria-label="{% trans 'Back to home' %}">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg>
     </a>
     {% endif %}
-    <form method="get" action="{% url 'home' %}" id="searchForm">
+    <form method="get" action="{% url 'accounts:home' %}" id="searchForm">
         <div class="search-box">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
             <input type="text" id="searchInput" name="q" value="{{ search_query }}" placeholder="{% trans 'Search for products, categories...' %}" autocomplete="off">
@@ -340,7 +341,7 @@
                 <h3>{% trans "Your quick picks" %}</h3>
                 <div class="quick-scroll">
                     {% for product in popular_products|slice:":8" %}
-                    <a href="{% url 'product_detail' product.pk %}" class="quick-card">
+                    <a href="{% url 'accounts:product_detail' product.pk %}" class="quick-card">
                         {% if product.photo %}
                             <img class="quick-card-img" src="{{ product.photo.url }}" alt="{{ product.name }}">
                         {% else %}
@@ -358,7 +359,7 @@
                 <h3>{% trans "Popular Category" %}</h3>
                 <div class="popcat-scroll">
                     {% for card in category_cards %}
-                    <a href="{% url 'category_products' card.value %}" class="popcat-item">
+                    <a href="{% url 'accounts:category_shops' card.value %}" class="popcat-item">
                         <div class="popcat-circle">
                             {% if card.value == 'groceries' %}
                                 <img src="{% static 'images/groceries.png' %}" alt="{{ card.label }}">
@@ -387,12 +388,12 @@
     <div class="section-head">
         <h2>{% trans "Shop by Categories" %}</h2>
         {% if selected_category or search_query %}
-        <a href="{% url 'home' %}" class="clear-link">{% trans "Clear" %}</a>
+        <a href="{% url 'accounts:home' %}" class="clear-link">{% trans "Clear" %}</a>
         {% endif %}
     </div>
     <div class="cat-grid">
         {% for card in category_cards %}
-        <a href="{% url 'category_products' card.value %}" class="cat-card {% if card.active %}active{% endif %}" title="{{ card.label }} ({{ card.count }})">
+        <a href="{% url 'accounts:category_shops' card.value %}" class="cat-card {% if card.active %}active{% endif %}" title="{{ card.label }} ({{ card.count }})">
             {% if card.value == 'groceries' %}
                 <img src="{% static 'images/groceries.png' %}" alt="{{ card.label }}">
             {% elif card.value == 'tools' %}
@@ -412,7 +413,7 @@
 <!-- Products -->
 <div class="section">
     <div class="section-head">
-        <h2>{% if search_query %}Results for "{{ search_query }}"{% elif selected_category_label %}{{ selected_category_label }}{% else %}Popular Products{% endif %}</h2>
+        <h2>{% if search_query %}{% blocktrans %}Results for "{{ search_query }}"{% endblocktrans %}{% elif selected_category_label %}{{ selected_category_label }}{% else %}{% trans "Popular Products" %}{% endif %}</h2>
     </div>
 
     {% if popular_products %}
@@ -422,14 +423,14 @@
         {% if not product.in_stock %}
     <span class="stock-pill out">{% trans "OUT OF STOCK" %}</span>
 {% elif product.is_low_stock %}
-    <span class="stock-pill low">{{ product.stock }} LEFT</span>
+    <span class="stock-pill low">{% blocktrans with stock=product.stock %}{{ stock }} LEFT{% endblocktrans %}</span>
 {% else %}
     <span class="stock-pill in">{% trans "IN STOCK" %}</span>
 {% endif %}
 {% if product.active_offer %}
-    <span class="offer-pill">{{ product.active_offer.discount_percent }}% OFF</span>
+    <span class="offer-pill">{% blocktrans with percent=product.active_offer.discount_percent %}{{ percent }}% OFF{% endblocktrans %}</span>
 {% endif %}
-<a href="{% url 'product_detail' product.pk %}">
+<a href="{% url 'accounts:product_detail' product.pk %}">
     {% if product.photo %}
         <div class="product-img-wrap">
             <img src="{{ product.photo.url }}" alt="{{ product|localized_name }}">
@@ -438,7 +439,7 @@
         <div class="no-photo">{% trans "No photo" %}</div>
     {% endif %}
 </a>
-<a href="{% url 'product_detail' product.pk %}" style="text-decoration:none; color:inherit;">
+<a href="{% url 'accounts:product_detail' product.pk %}" style="text-decoration:none; color:inherit;">
     <h3>{{ product|localized_name }}</h3>
     <p class="spec">{% if product.brand %}{{ product.brand }}{% else %}{{ product.shopkeeper.shop_name }}{% endif %}</p>
     {% if product.active_offer %}
@@ -478,273 +479,58 @@
 <!-- Bottom nav (hidden while showing search results) -->
 {% if not search_query %}
 <div class="bottom-nav">
-    <a href="{% url 'home' %}" class="nav-item active">
+    <a href="{% url 'accounts:home' %}" class="nav-item active">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><path d="M9 22V12h6v10"/></svg>
         {% trans "Home" %}
     </a>
-    <a href="{% url 'my_orders' %}" class="nav-item">
+    <a href="{% url 'accounts:my_orders' %}" class="nav-item">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="16" x2="16" y2="16"/></svg>
         {% trans "My Orders" %}
     </a>
-    <a href="{% url 'customer_offers' %}" class="nav-item">
+    <a href="{% url 'accounts:customer_offers' %}" class="nav-item">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 12V8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v4"/><path d="M4 12h16l-1.4 8.4a2 2 0 0 1-2 1.6H7.4a2 2 0 0 1-2-1.6Z"/></svg>
         {% trans "Offers" %}
     </a>
-    <a href="{% url 'nearby_shops' %}" class="nav-item">
+    <a href="{% url 'accounts:nearby_shops' %}" class="nav-item">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0Z"/><circle cx="12" cy="10" r="3"/></svg>
         {% trans "Nearby" %}
     </a>
-    <a href="{% url 'cart' %}" class="nav-item">
+    <a href="{% url 'accounts:cart' %}" class="nav-item">
         <span class="nav-icon-wrap">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"/></svg>
             <span class="nav-cart-badge {% if cart_count > 0 %}show{% endif %}">{{ cart_count }}</span>
         </span>
         {% trans "Cart" %}
     </a>
-    <a href="{% url 'profile' %}" class="nav-item">
+    <a href="{% url 'accounts:profile' %}" class="nav-item">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
         {% trans "Profile" %}
     </a>
 </div>
 {% endif %}
 
+{{ js_messages|json_script:"home-location-messages" }}
+<script src="{% static_v 'js/geolocation_address.js' %}"></script>
+<script src="{% static_v 'js/home_page.js' %}"></script>
 <script>
-function toggleShowMore() {
-    const grid = document.getElementById('productGrid');
-    const btn = document.getElementById('showMoreBtn');
-    const hidden = grid.querySelectorAll('.product-card.hidden-product');
-    const isExpanded = btn.dataset.expanded === 'true';
-
-    if (!isExpanded) {
-        hidden.forEach(card => card.classList.remove('hidden-product'));
-        btn.textContent = 'Show less';
-        btn.dataset.expanded = 'true';
-    } else {
-        const cards = grid.querySelectorAll('.product-card');
-        cards.forEach((card, i) => {
-            if (i >= 9) card.classList.add('hidden-product');
-        });
-        btn.textContent = 'Show more';
-        btn.dataset.expanded = 'false';
-        grid.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-}
-function detectAndSetLocation(force) {
-    const btn = document.getElementById('useCurrentLocationBtn');
-    if (!navigator.geolocation) {
-        if (force) alert("{% trans 'Location services are not available on this device.' %}");
-        return;
-    }
-    if (btn) btn.classList.add('locating');
-
-    navigator.geolocation.getCurrentPosition(function(position) {
-        const lat = position.coords.latitude;
-        const lng = position.coords.longitude;
-
-        // Reverse-geocoding (for a human-readable address label) is
-        // best-effort and must not block saving the coordinates -- a slow,
-        // rate-limited, or failing Nominatim response falls back to an
-        // empty address instead of the location fix we already have.
-        fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}`)
-            .then(res => res.ok ? res.json() : {})
-            .catch(() => ({}))
-            .then(data => {
-                const csrftoken = document.querySelector('[name=csrfmiddlewaretoken]').value;
-                const formData = new FormData();
-                formData.append('latitude', lat);
-                formData.append('longitude', lng);
-                formData.append('address', data.display_name || '');
-
-                return fetch("{% url 'update_location' %}", {
-                    method: 'POST',
-                    headers: { 'X-CSRFToken': csrftoken },
-                    body: formData
-                });
-            })
-            .then(() => {
-                if (force) {
-                    // Reload so the page (nearby shops, delivery estimates, etc.)
-                    // reflects the newly detected location.
-                    window.location.reload();
-                } else if (btn) {
-                    btn.classList.remove('locating');
-                }
-            })
-            .catch(() => {
-                if (btn) btn.classList.remove('locating');
-                if (force) alert("{% trans 'Could not update your location. Please try again.' %}");
-            });
-    }, function() {
-        if (btn) btn.classList.remove('locating');
-        if (force) alert("{% trans 'Could not access your location. Please check location permissions and try again.' %}");
+    initHomeLocationAutoDetect({
+        updateUrl: "{% url 'accounts:update_location' %}",
+        autoDetectOnLoad: {% if not customer.address %}true{% else %}false{% endif %},
+        messages: JSON.parse(document.getElementById('home-location-messages').textContent),
     });
-}
-
-document.addEventListener('DOMContentLoaded', function() {
-    {% if not customer.address %}
-    // No saved address yet — silently try to detect location on load.
-    detectAndSetLocation(false);
-    {% endif %}
-
-    const locateBtn = document.getElementById('useCurrentLocationBtn');
-    if (locateBtn) {
-        locateBtn.addEventListener('click', function(e) {
-            e.preventDefault();
-            e.stopPropagation();
-            detectAndSetLocation(true);
-        });
-    }
-});
 </script>
 
+<script src="{% static_v 'js/home_search_overlay.js' %}"></script>
+<script src="{% static_v 'js/notify_me.js' %}"></script>
 <script>
-    // ---- Full-screen search overlay ----
-    const searchInput = document.getElementById('searchInput');
-    const searchForm = document.getElementById('searchForm');
-    const searchWrap = document.querySelector('.search-wrap');
-    const overlay = document.getElementById('searchOverlay');
-    const overlaySearchSlot = document.getElementById('overlaySearchSlot');
-    const overlayBack = document.getElementById('overlayBack');
-    const overlayResults = document.getElementById('overlayResults');
-    const overlayEmptyState = document.getElementById('overlayEmptyState');
-    const suggestionsUrl = "{% url 'home_search_suggestions' %}";
-    const productDetailUrlTemplate = "{% url 'product_detail' 0 %}";
-
-    let debounceTimer = null;
-    // Bumped on every renderForCurrentQuery() call so a slower, superseded
-    // response (from an earlier, broader query) can tell it arrived late
-    // and skip overwriting the suggestion list with results for the wrong
-    // query.
-    let suggestionsRequestId = 0;
-
-    function openOverlay() {
-        overlaySearchSlot.appendChild(searchForm);
-        overlay.classList.add('open');
-        document.body.style.overflow = 'hidden';
-        searchInput.focus();
-        renderForCurrentQuery();
-    }
-
-    function closeOverlay() {
-        searchWrap.appendChild(searchForm);
-        overlay.classList.remove('open');
-        document.body.style.overflow = '';
-        searchInput.blur();
-    }
-
-    function renderForCurrentQuery() {
-        const query = searchInput.value.trim();
-        if (query.length < 2) {
-            overlayResults.classList.remove('open');
-            overlayEmptyState.style.display = '';
-            return;
-        }
-        overlayEmptyState.style.display = 'none';
-        overlayResults.classList.add('open');
-
-        const requestId = ++suggestionsRequestId;
-
-        fetch(suggestionsUrl + '?q=' + encodeURIComponent(query))
-            .then(function (res) { return res.ok ? res.json() : { suggestions: [] }; })
-            .then(function (data) {
-                if (requestId !== suggestionsRequestId) return;
-                renderOverlaySuggestions(data.suggestions || []);
-            })
-            .catch(function () {
-                if (requestId !== suggestionsRequestId) return;
-                renderOverlaySuggestions([]);
-            });
-    }
-
-    function renderOverlaySuggestions(suggestions) {
-        if (!suggestions.length) {
-            overlayResults.innerHTML = '<div class="overlay-suggestion-empty">No matches yet — try a different word, or press Enter to search anyway.</div>';
-            return;
-        }
-        overlayResults.innerHTML = suggestions.map((s) =>
-            `<div class="overlay-suggestion-item" data-value="${s.value.replace(/"/g, '&quot;')}" data-pk="${s.pk}">
-                ${s.photo
-                    ? `<img class="overlay-suggestion-thumb" src="${s.photo}" alt="${s.label.replace(/"/g, '&quot;')}">`
-                    : `<div class="overlay-suggestion-noimg"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></div>`
-                }
-                <span>${s.label}</span>
-            </div>`
-        ).join('');
-
-        overlayResults.querySelectorAll('.overlay-suggestion-item').forEach(function (el) {
-            el.addEventListener('click', function () {
-                window.location.href = productDetailUrlTemplate.replace('/0/', '/' + this.dataset.pk + '/');
-            });
-        });
-    }
-
-    searchInput.addEventListener('focus', openOverlay);
-    overlayBack.addEventListener('click', closeOverlay);
-
-    searchInput.addEventListener('input', function () {
-        clearTimeout(debounceTimer);
-        debounceTimer = setTimeout(renderForCurrentQuery, 250);
-    });
-
-    searchInput.addEventListener('keydown', function (e) {
-        if (e.key === 'Escape') {
-            closeOverlay();
-        }
-    });
-
-    // --- Notify Me (out-of-stock alerts) ---
-    (function () {
-        var csrfToken = document.querySelector('#csrfForm [name=csrfmiddlewaretoken]').value;
-        var NOTIFY_URL_TEMPLATE = "{% url 'notify_me' 0 %}";
-        var CANCEL_URL_TEMPLATE = "{% url 'cancel_notify_me' 0 %}";
-
-        document.body.addEventListener('click', function (e) {
-            var btn = e.target.closest('.notify-btn');
-            if (!btn) return;
-
-            var mode = btn.dataset.mode;
-            var pk = btn.dataset.productId;
-            var url = (mode === 'cancel' ? CANCEL_URL_TEMPLATE : NOTIFY_URL_TEMPLATE).replace('/0/', '/' + pk + '/');
-
-            btn.disabled = true;
-            var originalText = btn.textContent;
-            btn.textContent = mode === 'cancel' ? 'Cancelling...' : 'Submitting...';
-
-            var formData = new FormData();
-            formData.append('csrfmiddlewaretoken', csrfToken);
-
-            fetch(url, {
-                method: 'POST',
-                headers: { 'X-Requested-With': 'XMLHttpRequest' },
-                body: formData,
-            })
-                .then(function (res) { return res.json(); })
-                .then(function (data) {
-                    btn.disabled = false;
-                    if (data.status === 'ok') {
-                        if (mode === 'cancel') {
-                            btn.dataset.mode = 'notify';
-                            btn.classList.remove('subscribed');
-                            btn.textContent = 'Notify Me';
-                        } else {
-                            btn.dataset.mode = 'cancel';
-                            btn.classList.add('subscribed');
-                            btn.textContent = 'Notifying ✓';
-                        }
-                    } else if (data.status === 'already_in_stock') {
-                        btn.textContent = 'Back in stock!';
-                    } else {
-                        btn.textContent = originalText;
-                        alert(data.message || 'Something went wrong');
-                    }
-                })
-                .catch(function () {
-                    btn.disabled = false;
-                    btn.textContent = originalText;
-                    alert('Network error - please try again');
-                });
-        });
-    })();
+    initHomeSearchOverlay(
+        "{% url 'accounts:home_search_suggestions' %}",
+        "{% url 'accounts:product_detail' 0 %}"
+    );
+    initNotifyMe(
+        "{% url 'products:notify_me' 0 %}",
+        "{% url 'products:cancel_notify_me' 0 %}"
+    );
 </script>
 
 <style>

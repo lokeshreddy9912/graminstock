@@ -6,70 +6,116 @@
     <meta charset="UTF-8">
     <title>{% trans "Edit Product - GraminStock" %}</title>
     {% load static %}
-    <link rel="stylesheet" href="{% static 'css/login.css' %}">
-    <link rel="stylesheet" href="{% static 'css/components.css' %}">
+{% load versioned_static %}
+    <link rel="stylesheet" href="{% static_v 'css/login.css' %}">
+    <link rel="stylesheet" href="{% static_v 'css/components.css' %}">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <style>
-        textarea {
-            width: 100%;
-            border: 1px solid #ccc;
-            border-radius: 8px;
-            padding: 10px;
-            font-family: inherit;
-            font-size: 14px;
-            resize: vertical;
-            min-height: 70px;
-            margin-bottom: 14px;
-        }
         .hint {
             font-size: 12px;
             color: #6b7280;
             margin-top: -10px;
             margin-bottom: 14px;
         }
-        .current-photo {
-            width: 90px;
-            height: 90px;
+        .catalogue-info {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            background: #f4f7f4;
+            border-radius: 8px;
+            padding: 10px;
+            margin-bottom: 16px;
+        }
+        .catalogue-info img {
+            width: 56px;
+            height: 56px;
             border-radius: 8px;
             object-fit: cover;
-            background: #f4f7f4;
-            margin-bottom: 10px;
-            display: block;
+            background: #fff;
+            flex-shrink: 0;
         }
-        
-        
-        
-        .photo-btn:active {
-            background: #e5e9e5;
+        .catalogue-info .name {
+            font-weight: 600;
         }
-        
-        .photo-preview-wrap.has-photo {
+        .catalogue-info .meta {
+            font-size: 12px;
+            color: #6b7280;
+        }
+        .yes-no-row {
             display: flex;
+            gap: 16px;
+            margin-bottom: 14px;
         }
-        
-        
-        
-        .camera-modal.open {
-            display: flex;
+
+        /* Photo capture: two entry buttons (live camera / gallery),
+           three hidden file inputs feeding the one real #photo field
+           (see product_photo_camera.js), and a preview -- pre-filled
+           with the current effective photo below, replaced if a new
+           one is picked. */
+        .photo-options { display: flex; gap: 10px; margin-bottom: 10px; }
+        .photo-btn {
+            flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px;
+            border: 1px solid #e5e7eb; border-radius: 10px; padding: 12px;
+            background: #fff; color: #2e7d32; font-size: 13px; font-weight: 600; cursor: pointer;
         }
-        
-        
-        
+        .photo-btn:active { background: #e5e9e5; }
+
+        .photo-preview-wrap {
+            display: none; align-items: center; gap: 12px; margin-bottom: 14px;
+            border: 1px solid #e5e7eb; border-radius: 10px; padding: 10px;
+        }
+        .photo-preview-wrap.has-photo { display: flex; }
+        .photo-preview-wrap img {
+            width: 64px; height: 64px; border-radius: 8px; object-fit: cover; background: #f4f7f4;
+        }
+        .remove-photo {
+            margin-left: auto; background: none; border: none; color: #c62828;
+            font-size: 13px; font-weight: 600; cursor: pointer;
+        }
+
+        /* Live in-page camera -- a full-screen overlay, same pattern as
+           this app's other custom modals (see shopkeeper_signup.html's
+           .confirm-overlay). */
+        .camera-modal {
+            display: none;
+            position: fixed !important;
+            top: 0; left: 0; right: 0; bottom: 0;
+            width: 100vw; height: 100vh;
+            z-index: 9999;
+            background: #000;
+            align-items: center; justify-content: center;
+            flex-direction: column;
+        }
+        .camera-modal.open { display: flex; }
+        #cameraVideo {
+            width: 100%; height: 100%; object-fit: cover;
+        }
+        .camera-flash {
+            position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none;
+        }
+        .camera-flash.flash { animation: camera-flash-anim 0.25s ease-out; }
         @keyframes camera-flash-anim {
             0% { opacity: .85; }
             100% { opacity: 0; }
         }
-        
-        
-        
-        .camera-controls .shutter-btn:active {
-            background: #ddd !important;
+        .camera-controls {
+            position: absolute; bottom: 28px; left: 0; right: 0;
+            display: flex; align-items: center; justify-content: space-between; padding: 0 28px;
         }
+        .camera-controls button {
+            background: rgba(255,255,255,0.15); color: #fff; border: none; border-radius: 8px;
+            padding: 10px 16px; font-size: 13px; font-weight: 600; cursor: pointer;
+        }
+        .camera-controls .shutter-btn {
+            width: 64px; height: 64px; border-radius: 50%; background: #fff;
+            border: 4px solid rgba(255,255,255,0.4); padding: 0;
+        }
+        .camera-controls .shutter-btn:active { background: #ddd !important; }
     </style>
 </head>
 <body>
     <div class="auth-container">
-        <a href="{% url 'product_list' %}" class="back-link" aria-label="{% trans 'Back' %}">
+        <a href="{% url 'products:product_list' %}" class="back-link" aria-label="{% trans 'Back' %}">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg>
         </a>
         <img src="{% static 'images/Graminstocklogo.png' %}" alt="{% trans 'GraminStock' %}" class="logo">
@@ -83,45 +129,44 @@
             {% endfor %}
         {% endif %}
 
-        <form method="POST" action="{% url 'edit_product' product.pk %}" enctype="multipart/form-data" autocomplete="off">
+        <!-- Brand/category are catalogue-level and managed by
+             GraminStock administrators, not editable here -- this page
+             only manages this shop's own listing of it. Name/photo/
+             description are the exceptions: product.name/photo/
+             description already resolve to this shop's own override if
+             it has one, else the catalogue's, so this preview is always
+             what customers actually see for this listing (the catalogue
+             item's own true name is shown underneath either way, so
+             it's clear what this listing is linked to). -->
+        <div class="catalogue-info">
+            {% if product.photo %}<img src="{{ product.photo.url }}" alt="{{ product|localized_name }}">{% endif %}
+            <div>
+                <div class="name">{{ product|localized_name }}{% if product.brand %} · {{ product.brand }}{% endif %}</div>
+                <div class="meta">
+                    {{ product.category|localized_name }}
+                    {% if product.custom_name %}· {% trans "Catalogue item" %}: {{ product.product|localized_name }}{% endif %}
+                </div>
+                {% with catalogue=product.product %}
+                {% if catalogue.name_hi or catalogue.name_ta or catalogue.name_te %}
+                <div class="meta">
+                    {% if catalogue.name_hi %}{% trans "Product Name (Hindi)" %}: {{ catalogue.name_hi }}{% endif %}
+                    {% if catalogue.name_ta %}{% if catalogue.name_hi %}· {% endif %}{% trans "Product Name (Tamil)" %}: {{ catalogue.name_ta }}{% endif %}
+                    {% if catalogue.name_te %}{% if catalogue.name_hi or catalogue.name_ta %}· {% endif %}{% trans "Product Name (Telugu)" %}: {{ catalogue.name_te }}{% endif %}
+                </div>
+                {% endif %}
+                {% endwith %}
+            </div>
+        </div>
+
+        <form method="POST" action="{% url 'products:edit_product' product.pk %}" autocomplete="off" enctype="multipart/form-data">
             {% csrf_token %}
 
-            <label for="name">{% trans "Product Name" %}</label>
+            <label for="name">{% trans "Display Name" %}</label>
             <input type="text" id="name" name="name" value="{{ product|localized_name }}" minlength="2" required>
+            <p class="hint">{% trans "Uses the catalogue product's own name unless you change it here -- only affects your own listing, not the shared catalogue entry." %}</p>
 
-            <label for="brand">{% trans "Brand" %}</label>
-            <input type="text" id="brand" name="brand" value="{{ product.brand }}" placeholder="{% trans 'optional' %}">
-
-            <label for="category">{% trans "Category" %}</label>
-            <select id="category" name="category" required>
-                <option value="">{% trans "Select category" %}</option>
-                <option value="groceries" {% if product.category == 'groceries' %}selected{% endif %}>{% trans "Groceries" %}</option>
-                <option value="tools" {% if product.category == 'tools' %}selected{% endif %}>{% trans "Tools" %}</option>
-                <option value="pumps_pipes" {% if product.category == 'pumps_pipes' %}selected{% endif %}>{% trans "Pumps & Pipes" %}</option>
-                <option value="plants_seeds" {% if product.category == 'plants_seeds' %}selected{% endif %}>{% trans "Plants & Seeds" %}</option>
-                <option value="medicine" {% if product.category == 'medicine' %}selected{% endif %}>{% trans "Medicine" %}</option>
-            </select>
-
-            <label for="description">{% trans "Description" %}</label>
-            <textarea id="description" name="description" placeholder="{% trans 'Short details about the product (optional)' %}">{{ product.description }}</textarea>
-
-            <label for="price">{% trans "Price (₹)" %}</label>
-            <input type="number" id="price" name="price" value="{{ product.price }}" min="0.01" step="0.01" required>
-
-            <label for="stock">{% trans "Stock Quantity" %}</label>
-            <input type="number" id="stock" name="stock" value="{{ product.stock }}" min="0" step="1" required>
-
-            <label for="low_stock_threshold">{% trans "Low Stock Alert" %}</label>
-            <input type="number" id="low_stock_threshold" name="low_stock_threshold" value="{{ product.low_stock_threshold }}" min="0" step="1">
-            <p class="hint">{% trans "You'll be flagged when stock falls to or below this number." %}</p>
-
-            {% if product.photo %}
-                <label>{% trans "Current Photo" %}</label>
-                <img src="{{ product.photo.url }}" alt="{{ product|localized_name}}" class="current-photo">
-            {% endif %}
-
-            <label>{% if product.photo %}{% trans "Replace Photo" %}{% else %}{% trans "Product Photo" %}{% endif %}</label>
-            <p class="hint">{% trans "Place the product on a plain white background for best results, whether you take a new photo or upload one." %}</p>
+            <label>{% trans "Photo" %} <span style="font-weight:400;color:#9ca3af;">({% trans "optional" %})</span></label>
+            <p class="hint">{% trans "Uses the catalogue product's own photo unless you upload one here." %}</p>
 
             <div class="photo-options">
                 <button type="button" class="photo-btn" id="takePhotoBtn">
@@ -141,12 +186,41 @@
             <!-- Actual field submitted with the form -->
             <input type="file" id="photo" name="photo" accept="image/*" style="display:none;">
 
-            <div class="photo-preview-wrap" id="photoPreviewWrap">
-                <img id="photoPreviewImg" src="" alt="{% trans 'Selected product photo' %}">
+            <!-- Pre-filled with the current effective photo (custom
+                 override or catalogue fallback) when one exists;
+                 product_photo_camera.js replaces this preview if a new
+                 photo is taken/chosen, but leaves it alone otherwise --
+                 not submitting a new file here leaves the current photo
+                 untouched (see _validate_shop_product_fields). -->
+            <!-- Remove clears the preview and (if this shop had its own
+                 photo) tells the server to fall back to the catalogue
+                 photo -- see product_photo_camera.js. -->
+            <input type="hidden" id="removeCustomPhotoFlag" name="remove_custom_photo" value="">
+            <div class="photo-preview-wrap{% if product.photo %} has-photo{% endif %}" id="photoPreviewWrap">
+                <img id="photoPreviewImg" src="{% if product.photo %}{{ product.photo.url }}{% endif %}" alt="{% trans 'Selected product photo' %}">
                 <button type="button" class="remove-photo" id="removePhotoBtn">{% trans "Remove" %}</button>
             </div>
 
-            <p class="hint">{% trans "Leave blank to keep the current photo." %}</p>
+            <label for="description">{% trans "Description" %} <span style="font-weight:400;color:#9ca3af;">({% trans "optional" %})</span></label>
+            <textarea id="description" name="description" rows="3">{{ product.description }}</textarea>
+            <p class="hint">{% trans "Uses the catalogue product's own description unless you enter one here. Clear this box to go back to the catalogue description." %}</p>
+
+            {% trans "You'll be flagged when stock falls to or below this number." as threshold_hint %}
+            {% include "products/_price_stock_fields.html" with price_value=product.price stock_value=product.stock threshold_value=product.low_stock_threshold threshold_hint=threshold_hint %}
+
+            <label>{% trans "Active" %}</label>
+            <div class="yes-no-row">
+                <label><input type="radio" name="is_active" value="yes" {% if product.is_active %}checked{% endif %} required> {% trans "Yes" %}</label>
+                <label><input type="radio" name="is_active" value="no" {% if not product.is_active %}checked{% endif %} required> {% trans "No" %}</label>
+            </div>
+            <p class="hint">{% trans "Inactive products are hidden from your listings and customers entirely." %}</p>
+
+            <label>{% trans "Available" %}</label>
+            <div class="yes-no-row">
+                <label><input type="radio" name="is_available" value="yes" {% if product.is_available %}checked{% endif %} required> {% trans "Yes" %}</label>
+                <label><input type="radio" name="is_available" value="no" {% if not product.is_available %}checked{% endif %} required> {% trans "No" %}</label>
+            </div>
+            <p class="hint">{% trans "Turn off to temporarily hide it from customers without changing stock or price -- e.g. a supplier delay." %}</p>
 
             <button type="submit">{% trans "Save Changes" %}</button>
         </form>
@@ -163,9 +237,10 @@
             </div>
         </div>
 
-        <script src="{% static 'js/product_photo_camera.js' %}"></script>
+        <script src="{% static_v 'js/product_photo_camera.js' %}"></script>
+        <script>initProductPhotoCamera();</script>
 
-        <p><a href="{% url 'product_list' %}">{% trans "Cancel and go back" %}</a></p>
+        <p><a href="{% url 'products:product_list' %}">{% trans "Cancel and go back" %}</a></p>
     </div>
 </body>
 </html>

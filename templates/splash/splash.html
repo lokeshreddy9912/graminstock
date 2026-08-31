@@ -1,5 +1,6 @@
 {% load i18n %}
 {% load static %}
+{% load versioned_static %}
 
 <!DOCTYPE html>
 <html lang="en">
@@ -12,7 +13,7 @@
     <title>{% trans "GraminStock" %}</title>
 
     <link rel="stylesheet"
-          href="{% static 'css/splash.css' %}">
+          href="{% static_v 'css/splash.css' %}">
 
     <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
@@ -54,7 +55,7 @@
 
         setTimeout(function () {
 
-            window.location.href = "{% url 'select_language' %}";
+            window.location.href = "{% url 'accounts:select_language' %}";
 
         }, 2500);
 

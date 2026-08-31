@@ -6,7 +6,10 @@ import sys
 
 def main():
     """Run administrative tasks."""
-    os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'config.settings')
+    # config.settings.dev unless DJANGO_SETTINGS_MODULE is already set in
+    # the environment (e.g. to config.settings.production) -- see
+    # config/settings/dev.py and config/settings/production.py.
+    os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'config.settings.dev')
     try:
         from django.core.management import execute_from_command_line
     except ImportError as exc:

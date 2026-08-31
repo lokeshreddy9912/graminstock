@@ -21,3 +21,8 @@ media/*
 # IDE
 .idea/
 .vscode/
+
+# Claude Code project config (if ever created inside this repo -- it
+# normally lives one directory up, outside the repo, but this covers it
+# either way)
+.claude/

@@ -7,15 +7,12 @@
     <title>{% trans "Notifications - GraminStock" %}</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     {% load static %}
-    <link rel="stylesheet" href="{% static 'css/components.css' %}">
+{% load versioned_static %}
+    <link rel="stylesheet" href="{% static_v 'css/components.css' %}">
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; }
         body { max-width: 480px; margin: 0 auto; padding-bottom: 40px; background: #fff; color: #1f2937; }
 
-
-        
-        
-        
         .clear-all-btn:hover { text-decoration: underline; }
 
         .content { padding: 10px 16px 16px; }
@@ -23,39 +20,26 @@
         .empty-state {
             text-align: center; padding: 70px 20px 20px; color: #9ca3af;
         }
-        
-        
         .empty-state p { font-size: 13px; }
 
-        
         .notif-row:last-child { border-bottom: none; }
 
-        
         .notif-delete-form { flex-shrink: 0; }
-        
         .notif-delete-btn:hover { background: #fdecea; color: #c62828; }
 
-        
-        .notif-icon.green { background: #e8f5e9; color: #2e7d32; }
-        .notif-icon.orange { background: #fff3e0; color: #ef6c00; }
-        .notif-icon.red { background: #fdecea; color: #c62828; }
-
         .notif-body { flex: 1; min-width: 0; }
-        
-        
-        
     </style>
-    <link rel="stylesheet" href="{% static 'css/responsive.css' %}">
+    <link rel="stylesheet" href="{% static_v 'css/responsive.css' %}">
 </head>
 <body>
 
 <div class="topbar">
-    <a class="back" href="{% url 'shopkeeper_dashboard' %}">
+    <a class="back" href="{% url 'shops:shopkeeper_dashboard' %}">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg>
     </a>
     <h1>{% trans "Notifications" %}</h1>
     {% if notifications %}
-        <a class="clear-all-btn" href="{% url 'clear_shop_notifications_confirm' %}">{% trans "Clear all" %}</a>
+        <a class="clear-all-btn" href="{% url 'shops:clear_shop_notifications_confirm' %}">{% trans "Clear all" %}</a>
     {% endif %}
 </div>
 
@@ -64,9 +48,9 @@
         {% for n in notifications %}
             <div class="notif-row">
             {% if n.order %}
-                <a class="notif-item" href="{% url 'shop_orders' %}?status=all#order-{{ n.order.pk }}">
+                <a class="notif-item" href="{% url 'shops:shop_orders' %}?status=all#order-{{ n.order.pk }}">
             {% elif n.product %}
-                <a class="notif-item" href="{% url 'edit_product' n.product.pk %}">
+                <a class="notif-item" href="{% url 'products:edit_product' n.product.pk %}">
             {% else %}
                 <div class="notif-item">
             {% endif %}
@@ -106,7 +90,7 @@
                 </div>
             {% endif %}
 
-                <form class="notif-delete-form" method="post" action="{% url 'delete_shop_notification' n.pk %}">
+                <form class="notif-delete-form" method="post" action="{% url 'shops:delete_shop_notification' n.pk %}">
                     {% csrf_token %}
                     <button type="submit" class="notif-delete-btn" aria-label="{% trans 'Delete notification' %}">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>

@@ -6,7 +6,8 @@
     <title>{% trans "Cancel Order - GraminStock" %}</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     {% load static %}
-    <link rel="stylesheet" href="{% static 'css/components.css' %}">
+{% load versioned_static %}
+    <link rel="stylesheet" href="{% static_v 'css/components.css' %}">
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; }
         body { max-width: 480px; margin: 0 auto; padding-bottom: 30px; background: #fff; color: #1f2937; }
@@ -67,12 +68,12 @@
         .btn-danger { background: #c62828; color: #fff; }
         .btn-keep { background: #f4f7f4; color: #1f2937; }
     </style>
-     <link rel="stylesheet" href="{% static 'css/responsive.css' %}">
+     <link rel="stylesheet" href="{% static_v 'css/responsive.css' %}">
 </head>
 <body>
 
 <div class="topbar">
-    <a href="{% url 'order_detail' order.pk %}" class="back-btn">
+    <a href="{% url 'accounts:order_detail' order.pk %}" class="back-btn">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg>
     </a>
     <h1>{% trans "Cancel Order" %}</h1>
@@ -108,7 +109,7 @@
     </div>
 </div>
 
-<form method="POST" action="{% url 'cancel_order' order.pk %}">
+<form method="POST" action="{% url 'accounts:cancel_order' order.pk %}">
     {% csrf_token %}
 
     <div class="reason-block">
@@ -125,7 +126,7 @@
 
     <div class="actions">
         <button type="submit" class="btn btn-danger">{% trans "Yes, Cancel Order" %}</button>
-        <a href="{% url 'order_detail' order.pk %}" class="btn btn-keep">{% trans "No, Keep Order" %}</a>
+        <a href="{% url 'accounts:order_detail' order.pk %}" class="btn btn-keep">{% trans "No, Keep Order" %}</a>
     </div>
 </form>
 

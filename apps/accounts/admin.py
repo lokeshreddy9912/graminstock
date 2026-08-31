@@ -7,7 +7,9 @@ from apps.accounts.models import Customer, Address, Order, OrderItem
 
 class CustomerAdmin(admin.ModelAdmin):
     list_display = ['name', 'mobile_number', 'email', 'address', 'view_on_map', 'location_updated_at', 'created_at']
-    search_fields = ['name', 'mobile_number', 'email']
+    # mobile_number/email are properties resolved through `user` now, not
+    # real fields -- search_fields needs an actual DB-queryable path.
+    search_fields = ['name', 'user__mobile_number', 'user__email']
 
     def view_on_map(self, obj):
         if obj.latitude and obj.longitude:

@@ -180,6 +180,16 @@ p.sub { font-size: 13px; color: #9ca3af; margin-bottom: 24px; }
 .notif-icon { width: 40px; height: 40px; border-radius: 50%; flex-shrink: 0;
             display: flex; align-items: center; justify-content: center; }
 
+/* Color variants -- byte-identical between templates/accounts/notifications.html
+   and templates/shops/shop_notifications.html (green/orange/red used by
+   both; blue/purple only by the customer page, harmless to keep here
+   since .notif-icon is always opted into explicitly by markup). */
+.notif-icon.green { background: #e8f5e9; color: #2e7d32; }
+.notif-icon.blue { background: #e3f2fd; color: #1565c0; }
+.notif-icon.orange { background: #fff3e0; color: #ef6c00; }
+.notif-icon.red { background: #fdecea; color: #c62828; }
+.notif-icon.purple { background: #f3e8fd; color: #7b1fa2; }
+
 .notif-title { font-size: 14px; font-weight: 700; margin-bottom: 2px; }
 
 .notif-msg { font-size: 13px; color: #6b7280; line-height: 1.4; }

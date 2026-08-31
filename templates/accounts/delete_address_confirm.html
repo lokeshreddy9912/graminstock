@@ -6,7 +6,8 @@
     <title>{% trans "Remove Address - GraminStock" %}</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     {% load static %}
-    <link rel="stylesheet" href="{% static 'css/components.css' %}">
+{% load versioned_static %}
+    <link rel="stylesheet" href="{% static_v 'css/components.css' %}">
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; }
         body { max-width: 480px; margin: 0 auto; background: #fff; color: #1f2937; }
@@ -34,12 +35,12 @@
 
 
     </style>
-     <link rel="stylesheet" href="{% static 'css/responsive.css' %}">
+     <link rel="stylesheet" href="{% static_v 'css/responsive.css' %}">
 </head>
 <body>
 
 <div class="topbar">
-    <a class="back" href="{% url 'manage_addresses' %}">
+    <a class="back" href="{% url 'accounts:manage_addresses' %}">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg>
     </a>
     <h1>{% trans "Remove Address" %}</h1>
@@ -58,11 +59,11 @@
     </div>
 
     <div class="btn-row">
-        <form method="POST" action="{% url 'delete_address' address.pk %}">
+        <form method="POST" action="{% url 'accounts:delete_address' address.pk %}">
             {% csrf_token %}
             <button type="submit" class="btn-delete" style="width:100%;">{% trans "Yes, remove it" %}</button>
         </form>
-        <a class="btn-cancel" href="{% url 'manage_addresses' %}">{% trans "Cancel" %}</a>
+        <a class="btn-cancel" href="{% url 'accounts:manage_addresses' %}">{% trans "Cancel" %}</a>
     </div>
 </div>
 

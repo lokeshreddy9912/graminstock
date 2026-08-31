@@ -5,7 +5,8 @@
     <meta charset="UTF-8">
     <title>{% trans "Under Review - GraminStock" %}</title>
     {% load static %}
-    <link rel="stylesheet" href="{% static 'css/login.css' %}">
+{% load versioned_static %}
+    <link rel="stylesheet" href="{% static_v 'css/login.css' %}">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <style>
         .pending-icon {
@@ -30,7 +31,7 @@
         <h1>{% trans "Your shop registration is under review" %}</h1>
         <p>{% blocktrans with shop_name=shopkeeper.shop_name %}This usually takes up to 2 days. We'll notify you once your shop, <strong>{{ shop_name }}</strong>, is approved.{% endblocktrans %}</p>
 
-        <p style="margin-top: 24px;"><a href="{% url 'shopkeeper_logout' %}">{% trans "Logout" %}</a></p>
+        <p style="margin-top: 24px;"><a href="{% url 'shops:shopkeeper_logout' %}">{% trans "Logout" %}</a></p>
     </div>
 </body>
 </html>

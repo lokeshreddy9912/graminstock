@@ -11,6 +11,9 @@ import os
 
 from django.core.asgi import get_asgi_application
 
-os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'config.settings')
+# config.settings.dev unless DJANGO_SETTINGS_MODULE is already set in
+# the environment (e.g. to config.settings.production) -- see
+# config/settings/dev.py and config/settings/production.py.
+os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'config.settings.dev')
 
 application = get_asgi_application()

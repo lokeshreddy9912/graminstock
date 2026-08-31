@@ -6,7 +6,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% trans "Allow Location - GraminStock" %}</title>
     {% load static %}
-    <link rel="stylesheet" href="{% static 'css/location.css' %}">
+{% load versioned_static %}
+    <link rel="stylesheet" href="{% static_v 'css/location.css' %}">
 </head>
 <body>
     <div class="auth-container">
@@ -41,7 +42,7 @@
 
         <p id="status" style="font-size:13px; color:#6b7280;"></p>
 
-        <form method="POST" action="{% url 'save_location' %}" id="location-form">
+        <form method="POST" action="{% url 'accounts:save_location' %}" id="location-form">
             {% csrf_token %}
             <input type="hidden" name="latitude" id="latitude">
             <input type="hidden" name="longitude" id="longitude">
@@ -49,57 +50,21 @@
             <button type="button" id="allow-btn">{% trans "Allow Location Access" %}</button>
         </form>
 
-        <a href="{% url 'signup' %}" class="not-now-link">{% trans "Not Now" %}</a>
+        <a href="{% url 'accounts:signup' %}" class="not-now-link">{% trans "Not Now" %}</a>
 
         <p class="privacy-note">{% trans "🔒 We value your privacy. Location is only used to improve your shopping experience." %}</p>
     </div>
 
+    <script src="{% static_v 'js/geolocation_address.js' %}"></script>
+    <script src="{% static_v 'js/location_permission_page.js' %}"></script>
     <script>
-    document.addEventListener('DOMContentLoaded', function() {
-        const statusEl = document.getElementById('status');
-        const btn = document.getElementById('allow-btn');
-
-        function requestLocation() {
-            btn.disabled = true;
-            btn.textContent = 'Detecting location...';
-            statusEl.textContent = '';
-
-            navigator.geolocation.getCurrentPosition(
-                function(position) {
-                    const lat = position.coords.latitude;
-                    const lng = position.coords.longitude;
-                    document.getElementById('latitude').value = lat;
-                    document.getElementById('longitude').value = lng;
-
-                    fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}`)
-                        .then(res => res.json())
-                        .then(data => {
-                            document.getElementById('address').value = data.display_name || '';
-                            document.getElementById('location-form').submit();
-                        })
-                        .catch(() => {
-                            document.getElementById('location-form').submit();
-                        });
-                },
-                function(error) {
-                    statusEl.textContent = 'Location access denied. You can continue without it.';
-                    statusEl.style.color = '#b71c1c';
-                    btn.disabled = false;
-                    btn.textContent = 'Allow Location Access';
-                }
-            );
-        }
-
-        if (!navigator.geolocation) {
-            statusEl.textContent = 'Location not supported on this browser';
-            statusEl.style.color = '#b71c1c';
-            btn.disabled = true;
-        }
-
-        btn.addEventListener('click', requestLocation);
-    });
-
-
+        initLocationPermissionPage({
+            noGeoSupport: "{% trans 'Location not supported on this browser' %}",
+            detecting: "{% trans 'Detecting location...' %}",
+            accessDenied: "{% trans 'Location access denied. You can continue without it.' %}",
+            allowLocationAccess: "{% trans 'Allow Location Access' %}",
+            locationImprecise: `{% trans "Your location doesn't seem precise. Try again, or tap 'Not Now' to skip and set it later." %}`,
+        });
     </script>
 </body>
 </html>

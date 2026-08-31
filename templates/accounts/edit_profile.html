@@ -6,7 +6,8 @@
     <title>{% trans "Edit Profile - GraminStock" %}</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     {% load static %}
-    <link rel="stylesheet" href="{% static 'css/components.css' %}">
+{% load versioned_static %}
+    <link rel="stylesheet" href="{% static_v 'css/components.css' %}">
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; }
         body { max-width: 480px; margin: 0 auto; padding-bottom: 40px; background: #fff; color: #1f2937; }
@@ -34,12 +35,12 @@
         
         
     </style>
-    <link rel="stylesheet" href="{% static 'css/responsive.css' %}">
+    <link rel="stylesheet" href="{% static_v 'css/responsive.css' %}">
 </head>
 <body>
 
 <div class="topbar">
-    <a class="back" href="{% url 'profile' %}">
+    <a class="back" href="{% url 'accounts:profile' %}">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg>
     </a>
     <h1>{% trans "Edit Profile" %}</h1>
@@ -57,14 +58,14 @@
         <div class="avatar">{{ customer.name|slice:":1"|upper }}</div>
     </div>
 
-    <form method="POST" action="{% url 'edit_profile' %}">
+    <form method="POST" action="{% url 'accounts:edit_profile' %}">
         {% csrf_token %}
 
         <label class="field-label">{% trans "Full name" %}</label>
         <input class="field" type="text" name="name" value="{{ customer.name }}" required minlength="3">
 
-        <label class="field-label">{% trans "Email address" %}</label>
-        <input class="field" type="email" name="email" value="{{ customer.email }}" required>
+        <label class="field-label">{% trans "Email address" %} <span style="font-weight:400;color:#9ca3af;">({% trans "optional" %})</span></label>
+        <input class="field" type="email" name="email" value="{{ customer.email|default:'' }}">
 
         <label class="field-label">{% trans "Mobile number" %}</label>
         <input class="field" type="text" name="mobile_number" value="{{ customer.mobile_number }}" required pattern="[6-9][0-9]{9}" maxlength="10" inputmode="numeric">

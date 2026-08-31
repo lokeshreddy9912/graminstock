@@ -1,7 +1,6 @@
 from django.shortcuts import render, redirect
 from django.contrib import messages
 
-from apps.shops.models import Shopkeeper
 from apps.accounts.models import Order
 from ._shared import _require_customer, _validate_customer_identity_fields
 
@@ -11,12 +10,9 @@ def profile_view(request):
     if bounce:
         return bounce
 
-    # Only offer "switch to shop owner" when a shopkeeper account is
-    # registered against this same phone number -- otherwise the link
-    # just dead-ends at a login screen for an account that isn't theirs.
-    matching_shopkeeper = Shopkeeper.objects.filter(
-        mobile_number=customer.mobile_number
-    ).first()
+    # Only offer "switch to shop owner" when this same account also holds
+    # a shop-owner profile.
+    matching_shopkeeper = getattr(customer.user, 'shopkeeper', None)
 
     context = {
         'customer': customer,
@@ -36,13 +32,19 @@ def edit_profile_view(request):
         data, error = _validate_customer_identity_fields(request, customer=customer)
         if error:
             messages.error(request, error)
-            return redirect('edit_profile')
+            return redirect('accounts:edit_profile')
+
+        # email/mobile_number are login identity -- they live on the
+        # linked User, not on Customer itself.
+        customer.user.email = data.pop('email')
+        customer.user.mobile_number = data.pop('mobile_number')
+        customer.user.save(update_fields=['email', 'mobile_number'])
 
         for field, value in data.items():
             setattr(customer, field, value)
         customer.save(update_fields=list(data.keys()))
 
         messages.success(request, "Profile updated")
-        return redirect('profile')
+        return redirect('accounts:profile')
 
     return render(request, 'accounts/edit_profile.html', {'customer': customer})

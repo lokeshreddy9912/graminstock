@@ -9,17 +9,14 @@ helper back from apps.shops.views would create a circular import.
 """
 from django.shortcuts import redirect
 
-from apps.shops.models import Shopkeeper
-
 
 def get_session_shopkeeper(request):
-    """Returns the shopkeeper logged in via this session (regardless of
-    approval status), or None if not logged in or the account no longer
-    exists."""
-    shopkeeper_id = request.session.get('shopkeeper_id')
-    if not shopkeeper_id:
+    """Returns the shopkeeper profile for whoever's logged in via Django
+    auth (request.user), or None if not logged in or they don't have a
+    shop-owner profile."""
+    if not request.user.is_authenticated:
         return None
-    return Shopkeeper.objects.filter(id=shopkeeper_id).first()
+    return getattr(request.user, 'shopkeeper', None)
 
 
 def require_approved_shopkeeper(request):
@@ -30,9 +27,9 @@ def require_approved_shopkeeper(request):
     (dashboard, not pending) once approved."""
     shopkeeper = get_session_shopkeeper(request)
     if not shopkeeper:
-        return None, redirect('shopkeeper_login')
+        return None, redirect('shops:shopkeeper_login')
     if not shopkeeper.is_approved:
-        return None, redirect('shopkeeper_pending')
+        return None, redirect('shops:shopkeeper_pending')
     return shopkeeper, None
 
 
