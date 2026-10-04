@@ -124,7 +124,7 @@ def notify_back_in_stock(shop_product):
             "Back in stock",
             f"{shop_product.name} is back in stock!",
             product=shop_product.product,
-            context={'product_name': shop_product.name},
+            context={'product_name': shop_product.name, 'shop_product_id': shop_product.pk},
         )
     alerts.delete()
 

@@ -160,6 +160,7 @@ p.sub { font-size: 13px; color: #9ca3af; margin-bottom: 24px; }
 
 .clear-all-btn { border: none; background: none; color: #2e7d32; font-size: 13px;
             font-weight: 600; cursor: pointer; padding: 6px 4px; text-decoration: none; }
+.clear-all-btn:hover { text-decoration: underline; }
 
 .empty-state .icon-circle { width: 72px; height: 72px; border-radius: 50%; background: #f3fbf3;
             display: flex; align-items: center; justify-content: center; color: #a7d7ab;
@@ -169,13 +170,17 @@ p.sub { font-size: 13px; color: #9ca3af; margin-bottom: 24px; }
 
 .notif-row { display: flex; align-items: center; gap: 4px;
             border-bottom: 1px solid #f3f4f6; }
+.notif-row:last-child { border-bottom: none; }
 
 .notif-item { display: flex; gap: 12px; padding: 14px 4px; flex: 1; min-width: 0;
             text-decoration: none; color: inherit; }
 
+.notif-delete-form { flex-shrink: 0; }
+
 .notif-delete-btn { border: none; background: none; color: #b0b6bd; cursor: pointer;
             width: 32px; height: 32px; border-radius: 50%;
             display: flex; align-items: center; justify-content: center; }
+.notif-delete-btn:hover { background: #fdecea; color: #c62828; }
 
 .notif-icon { width: 40px; height: 40px; border-radius: 50%; flex-shrink: 0;
             display: flex; align-items: center; justify-content: center; }
@@ -189,6 +194,8 @@ p.sub { font-size: 13px; color: #9ca3af; margin-bottom: 24px; }
 .notif-icon.orange { background: #fff3e0; color: #ef6c00; }
 .notif-icon.red { background: #fdecea; color: #c62828; }
 .notif-icon.purple { background: #f3e8fd; color: #7b1fa2; }
+
+.notif-body { flex: 1; min-width: 0; }
 
 .notif-title { font-size: 14px; font-weight: 700; margin-bottom: 2px; }
 

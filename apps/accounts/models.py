@@ -299,6 +299,31 @@ class Notification(models.Model):
     def localized_message(self, language):
         return self.localized(language)[1]
 
+    @property
+    def back_in_stock_target_pk(self):
+        """ShopProduct pk to link a 'back_in_stock' notification to, or
+        None if there's nowhere sensible to send the customer.
+
+        Notifications created after this was added carry the exact
+        listing that came back in stock in context['shop_product_id'].
+        Older ones (created before that context key existed) only know
+        the catalogue product -- fall back to whichever active,
+        in-stock listing for it exists *now*, so a stale notification
+        still goes somewhere useful instead of staying a dead end."""
+        if self.notif_type != 'back_in_stock':
+            return None
+        shop_product_id = (self.context or {}).get('shop_product_id')
+        if shop_product_id:
+            return shop_product_id
+        if not self.product_id:
+            return None
+        from apps.products.models import ShopProduct
+        fallback = ShopProduct.objects.filter(
+            product_id=self.product_id, is_active=True, is_available=True, stock__gt=0,
+            shopkeeper__is_approved=True,
+        ).values_list('pk', flat=True).first()
+        return fallback
+
     @classmethod
     def notify_customer(cls, customer, notif_type, title, message, order=None, offer=None, product=None, context=None):
         return cls.objects.create(

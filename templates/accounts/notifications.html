@@ -13,21 +13,12 @@
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; }
         body { max-width: 480px; margin: 0 auto; padding-bottom: 40px; background: #fff; color: #1f2937; }
 
-        .clear-all-btn:hover { text-decoration: underline; }
-
         .content { padding: 10px 16px 16px; }
 
         .empty-state {
             text-align: center; padding: 70px 20px 20px; color: #9ca3af;
         }
         .empty-state p { font-size: 13px; }
-
-        .notif-row:last-child { border-bottom: none; }
-
-        .notif-delete-form { flex-shrink: 0; }
-        .notif-delete-btn:hover { background: #fdecea; color: #c62828; }
-
-        .notif-body { flex: 1; min-width: 0; }
     </style>
     <link rel="stylesheet" href="{% static_v 'css/responsive.css' %}">
 </head>
@@ -51,6 +42,8 @@
                 <a class="notif-item" href="{% url 'accounts:order_detail' n.order.pk %}">
             {% elif n.offer %}
                 <a class="notif-item" href="{% url 'accounts:customer_offers' %}">
+            {% elif n.back_in_stock_target_pk %}
+                <a class="notif-item" href="{% url 'accounts:product_detail' n.back_in_stock_target_pk %}">
             {% else %}
                 <div class="notif-item">
             {% endif %}
@@ -92,7 +85,7 @@
                     <div class="notif-time">{{ n.created_at|timesince }} ago</div>
                 </div>
 
-            {% if n.order or n.offer %}
+            {% if n.order or n.offer or n.back_in_stock_target_pk %}
                 </a>
             {% else %}
                 </div>
